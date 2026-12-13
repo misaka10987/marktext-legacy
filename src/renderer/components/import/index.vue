@@ -35,7 +35,7 @@
 
 <script>
 import bus from '@/bus'
-import { ipcRenderer } from 'electron'
+import { ipcRenderer, webUtils } from 'electron'
 import importIcon from '@/assets/icons/import_file.svg'
 
 export default {
@@ -69,7 +69,8 @@ export default {
       if (e.dataTransfer.files) {
         const fileList = []
         for (const file of e.dataTransfer.files) {
-          fileList.push(file.path)
+          const path = webUtils.getPathForFile(file)
+          if (path) fileList.push(path)
         }
         ipcRenderer.send('mt::window::drop', fileList)
       }

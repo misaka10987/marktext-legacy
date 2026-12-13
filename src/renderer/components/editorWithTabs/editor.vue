@@ -73,7 +73,7 @@
 </template>
 
 <script>
-import { shell } from 'electron'
+import { shell, webUtils } from 'electron'
 import path from 'path'
 import log from 'electron-log'
 import { mapState } from 'vuex'
@@ -594,6 +594,7 @@ export default {
         autoCheck,
         sequenceTheme,
         spellcheckEnabled: spellcheckerEnabled,
+        getPathForFile: file => webUtils.getPathForFile(file),
         imageAction: this.imageAction.bind(this),
         imagePathPicker: this.imagePathPicker.bind(this),
         clipboardFilePath: guessClipboardFilePath,

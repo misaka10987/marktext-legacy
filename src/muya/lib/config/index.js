@@ -276,6 +276,7 @@ export const MUYA_DEFAULT_OPTION = Object.freeze({
   // implementation like in MarkText.
   spellcheckEnabled: false,
   // transform the image to local folder, cloud or just return the local path
+  getPathForFile: file => file.path,
   imageAction: null,
   // Call Electron open dialog or input element type is file.
   imagePathPicker: null,

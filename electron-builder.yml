@@ -4,6 +4,7 @@ appId: "com.github.marktext.marktext"
 asar: true
 asarUnpack:
 - "**/*.node"
+- "**/@vscode/ripgrep-*/bin/*"
 directories:
   output: "build"
 # Workaround: Don't download prebuilt libraries (GH#2953).

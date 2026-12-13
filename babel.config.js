@@ -1,7 +1,4 @@
-const proposalClassProperties = require('@babel/plugin-proposal-class-properties')
-const syntaxClassProperties = require('@babel/plugin-syntax-class-properties')
 const transformRuntime = require('@babel/plugin-transform-runtime')
-const syntaxDynamicImport = require('@babel/plugin-syntax-dynamic-import')
 const functionBind = require('@babel/plugin-proposal-function-bind')
 const exportDefault = require('@babel/plugin-proposal-export-default-from')
 const isTanbul = require('babel-plugin-istanbul')
@@ -34,7 +31,7 @@ const presetsHash = {
 }
 
 module.exports = function (api) {
-  const plugins = [ proposalClassProperties, syntaxClassProperties, transformRuntime, syntaxDynamicImport, functionBind, exportDefault ]
+  const plugins = [ transformRuntime, functionBind, exportDefault ]
   const env = api.env()
   const presets = presetsHash[env]
 

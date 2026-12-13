@@ -67,7 +67,7 @@ const rendererConfig = {
         test: /\.css$/,
         exclude: /(theme\-chalk(?:\/|\\)index|exportStyle|katex|github\-markdown|prism[\-a-z]*|\.theme|headerFooterStyle)\.css$/,
         use: [
-          isProduction ? MiniCssExtractPlugin.loader : 'style-loader',
+          isProduction ? { loader: MiniCssExtractPlugin.loader, options: { esModule: false } } : 'style-loader',
           {
             loader: 'css-loader',
             options: { importLoaders: 1 }

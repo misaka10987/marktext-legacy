@@ -10,7 +10,7 @@ git clone https://github.com/marktext/marktext.git
 
 Before you can get started developing, you need set up your build environment:
 
-- Bun 1.4.5 and Node.js 16.x (used by Webpack and the Electron build tools)
+- Bun 1.4.5 and Node.js 24.x (used by Webpack and the Electron build tools)
 - Python 3.11 for the legacy node-gyp toolchain
 - C++ compiler and development tools
 - Build is supported on Linux, macOS and Windows
