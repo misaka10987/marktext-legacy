@@ -91,7 +91,17 @@ jobs:
               if [ "$RUNNER_OS" == "Linux" ]; then
                 bun run release:linux --publish never
               elif [ "$RUNNER_OS" == "macOS" ]; then
-                PYTHON_PATH="$(command -v python3)" bun run release:mac --publish never
+                # The bundled DMG builder requires Python 2.
+                bun run release:mac zip --x64 --arm64 --publish never
+                for arch in x64 arm64; do
+                  folder=build/mac
+                  if [ "$arch" = arm64 ]; then
+                    folder=build/mac-arm64
+                  fi
+                  test -d "$folder/MarkText.app"
+                  ln -s /Applications "$folder/Applications"
+                  hdiutil create -volname MarkText -srcfolder "$folder" -format UDZO "build/marktext-$arch.dmg"
+                done
               else
                 echo "$RUNNER_OS not supported"
                 exit 1
