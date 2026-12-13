@@ -10,8 +10,8 @@ git clone https://github.com/marktext/marktext.git
 
 Before you can get started developing, you need set up your build environment:
 
-- Node.js `>=v16` but `<v17` and yarn
-- Python `>=v3.6` for node-gyp
+- Bun 1.4.5 and Node.js 16.x (used by Webpack and the Electron build tools)
+- Python 3.11 for the legacy node-gyp toolchain
 - C++ compiler and development tools
 - Build is supported on Linux, macOS and Windows
 
@@ -34,16 +34,18 @@ On Red Hat-based Linux: `sudo dnf install libX11-devel libxkbfile-devel libsecre
 ### Let's build
 
 1. Go to `marktext` folder
-2. Install dependencies: `yarn install` or `yarn install --frozen-lockfile`
-3. Build MarkText binaries and packages: `yarn run build`
+2. Install dependencies: `bun install`
+3. Build MarkText binaries and packages: `bun run build`
 4. MarkText binary is located under `build` folder
+
+Use `bun install --frozen-lockfile` to install the exact versions in `bun.lock`. If you are switching an existing checkout from Yarn, remove its old `node_modules` before installing. The install builds native modules for Electron.
 
 Copy the build app to applications folder, or if on Windows run the executable installer.
 
 ### Important scripts
 
 ```
-$ yarn run <script> # or npm run <script>
+$ bun run <script>
 ```
 
 | Script          | Description                                      |
@@ -52,6 +54,7 @@ $ yarn run <script> # or npm run <script>
 | `build:bin`     | Build MarkText binary for your OS                |
 | `dev`           | Build and run MarkText in developer mode         |
 | `lint`          | Lint code style                                  |
-| `test` / `unit` | Run unit tests                                   |
+| `test`          | Run unit and end-to-end tests                    |
+| `unit`          | Run unit tests                                   |
 
 For more scripts please see `package.json`.

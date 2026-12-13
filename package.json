@@ -1,6 +1,7 @@
 {
   "name": "marktext",
   "version": "0.17.1",
+  "packageManager": "bun@1.4.5",
   "homepage": "https://marktext.app/",
   "description": "Next generation markdown editor",
   "license": "MIT",
@@ -15,19 +16,19 @@
     "build:clean": "cross-env BUILD_TARGET=clean node .electron-vue/build.js",
     "build:dev": "node .electron-vue/build.js",
     "dev": "cross-env node .electron-vue/dev-runner.js",
-    "e2e": "yarn run pack && cross-env MARKTEXT_EXIT_ON_ERROR=1 playwright test -c test/e2e/playwright.config.js test/e2e",
+    "e2e": "bun run pack && cross-env MARKTEXT_EXIT_ON_ERROR=1 playwright test -c test/e2e/playwright.config.js test/e2e",
     "lint": "eslint --ext .js,.vue -f ./node_modules/eslint-friendly-formatter src test",
     "lint:fix": "eslint --ext .js,.vue -f ./node_modules/eslint-friendly-formatter --fix src test",
-    "pack": "yarn run pack:main && yarn run pack:renderer",
+    "pack": "bun run pack:main && bun run pack:renderer",
     "pack:main": "cross-env NODE_ENV=production webpack --progress --config .electron-vue/webpack.main.config.js",
     "pack:renderer": "cross-env NODE_ENV=production webpack --progress --config .electron-vue/webpack.renderer.config.js",
-    "postinstall": "node .electron-vue/postinstall.js && yarn run rebuild && yarn run lint:fix",
-    "test": "yarn run unit && yarn run e2e",
+    "postinstall": "node .electron-vue/postinstall.js && bun run rebuild",
+    "test": "bun run unit && bun run e2e",
     "test:specs": "node -r esm test/specs/commonMark/run.spec.js && node -r esm test/specs/gfm/run.spec.js",
     "unit": "cross-env NODE_ENV=test ELECTRON_DISABLE_SECURITY_WARNINGS=true karma start test/unit/karma.conf.js",
     "preinstall": "node .electron-vue/preinstall.js",
     "build:muya": "cd src/muya && webpack --progress --config webpack.config.js",
-    "release:muya": "yarn run build:muya && cd src/muya && yarn publish",
+    "release:muya": "bun run build:muya && cd src/muya && bun publish",
     "rebuild": "electron-rebuild -f",
     "gen-third-party": "node tools/generateThirdPartyLicense.js",
     "validate-licenses": "node tools/validateLicenses.js",
@@ -176,10 +177,14 @@
     "webpack-hot-middleware": "^2.25.1",
     "webpack-merge": "^5.8.0"
   },
-  "resolutions": {
+  "overrides": {
     "cld": "^2.7.1",
     "node-abi": "^3.5.0"
   },
+  "trustedDependencies": [
+    "electron",
+    "vscode-ripgrep"
+  ],
   "repository": {
     "type": "git",
     "url": "git@github.com:marktext/marktext.git"
