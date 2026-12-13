@@ -91,7 +91,7 @@ jobs:
               if [ "$RUNNER_OS" == "Linux" ]; then
                 bun run release:linux --publish never
               elif [ "$RUNNER_OS" == "macOS" ]; then
-                bun run release:mac --publish never
+                PYTHON_PATH="$(command -v python3)" bun run release:mac --publish never
               else
                 echo "$RUNNER_OS not supported"
                 exit 1
