@@ -135,7 +135,11 @@ jobs:
           key: ${{ runner.os }}-electron-builder-cache-${{ hashFiles('bun.lock') }}
 
       - name: Install dependencies
-        run: bun install --frozen-lockfile
+        # vscode-ripgrep invokes Windows PowerShell and needs its own Expand-Archive.
+        shell: powershell
+        run: |
+          $env:PSModulePath = "$PSHOME\Modules"
+          bun install --frozen-lockfile
 
       - name: Lint
         run: |
