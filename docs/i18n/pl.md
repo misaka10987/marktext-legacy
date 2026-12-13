@@ -136,8 +136,8 @@ Jeśli używasz systemu OS X, to możesz zainstalować MarkText za pomocą [**ho
 Jeżeli chciałbyś samodzielnie zbudować **MarkText**:
 
 - sklonuj to repozytorium.
-- uruchom komendę `npm install`
-- uruchom komendę `npm run build`
+- uruchom komendę `bun install`
+- uruchom komendę `bun run build`
 - skopiuj zbudowaną aplikację do folderu Applications lub jeśli używasz systemu Windows uruchom instalator.
 
 W przypadku jakichkolwiek pytań podczas korzystania z **MarkText** zaczęcamy do zgłoszenia problemu. Mamy nadzieję, że będziesz trzymał się ustalonego z góry formatu zgłaszania problemów. Wspaniale by było, jeżeli to właśnie ty naprawisz błąd i zgłosisz pull request.

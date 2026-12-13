@@ -1,0 +1,3 @@
+[install]
+# Legacy Webpack and electron-builder expect a hoisted node_modules tree.
+linker = "hoisted"

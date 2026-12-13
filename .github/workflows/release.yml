@@ -3,65 +3,71 @@ name: Release
 on:
   push:
     branches:
+      - main
       - 'release-v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   unix:
     runs-on: ${{ matrix.os }}
-    continue-on-error: false
     timeout-minutes: 45
 
     strategy:
       matrix:
-        os: [macos-11, ubuntu-latest]
+        os: [macos-15-intel, ubuntu-22.04]
 
     env:
       DISPLAY: ":99.0"
-      MARKTEXT_IS_STABLE: 1
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
       MARKTEXT_EXIT_ON_ERROR: 1
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
     steps:
       - name: Check out Git repository
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
+        with:
+          lfs: true
 
       - name: Install Node.js
-        uses: actions/setup-node@v2
+        uses: actions/setup-node@v4
         with:
-          node-version: 14
+          node-version: 16
           check-latest: true
-          cache: yarn
-          cache-dependency-path: yarn.lock
+
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Install Python for node-gyp
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
 
       - name: Install build dependencies
         if: runner.os == 'Linux'
         #                         electron-builder                 | keyboard-layout         | keytar                      | fontmanager     | RPM on Ubuntu
         run: |
           sudo apt-get -y update
-          sudo apt-get install -y icnsutils graphicsmagick xz-utils libx11-dev libxkbfile-dev gnome-keyring libsecret-1-dev libfontconfig-dev rpm
-
-      - name: Cache node_modules
-        uses: actions/cache@v2
-        with:
-          path: ${{ github.workspace }}/node_modules
-          key: ${{ runner.os }}-node_modules-cache-v1-${{ hashFiles(format('{0}{1}', github.workspace, '/yarn.lock')) }}
-          restore-keys: |
-            ${{ runner.os }}-node_modules-cache-v1-
+          sudo apt-get install -y icnsutils graphicsmagick xz-utils libx11-dev libxkbfile-dev gnome-keyring libsecret-1-dev libfontconfig-dev xvfb xauth rpm
 
       - name: Cache Electron
-        uses: actions/cache@v2
+        uses: actions/cache@v4
         with:
           path: ${{ env.HOME }}/.cache/electron
-          key: ${{ runner.os }}-electron-cache-v1-${{ hashFiles(format('{0}{1}', github.workspace, '/yarn.lock')) }}
+          key: ${{ runner.os }}-electron-cache-v1-${{ hashFiles('bun.lock') }}
 
       - name: Cache Electron-Builder
-        uses: actions/cache@v2
+        uses: actions/cache@v4
         with:
           path: ${{ env.HOME }}/.cache//electron-builder
-          key: ${{ runner.os }}-electron-builder-cache-v1-${{ hashFiles(format('{0}{1}', github.workspace, '/yarn.lock')) }}
+          key: ${{ runner.os }}-electron-builder-cache-v1-${{ hashFiles('bun.lock') }}
 
       - name: Install dependencies
-        run: yarn install --check-files --frozen-lockfile
+        run: bun install --frozen-lockfile
 
       - name: Strip ripgrep on Linux
         if: runner.os == 'Linux'
@@ -69,109 +75,147 @@ jobs:
 
       - name: Lint
         run: |
-          yarn run lint
-          yarn run validate-licenses
+          bun run lint
+          bun run validate-licenses
 
       - name: Run unit and E2E tests
-        uses: GabrielBB/xvfb-action@v1
-        with:
-          run: yarn run test
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            xvfb-run -a bun run test
+          else
+            bun run test
+          fi
 
-      - name: Build and release
+      - name: Build packages
         run: |
               if [ "$RUNNER_OS" == "Linux" ]; then
-                yarn run release:linux --publish always
+                bun run release:linux --publish never
               elif [ "$RUNNER_OS" == "macOS" ]; then
-                yarn run release:mac --publish always
+                # The bundled DMG builder requires Python 2.
+                bun run release:mac zip --x64 --arm64 --publish never
+                for arch in x64 arm64; do
+                  folder=build/mac
+                  if [ "$arch" = arm64 ]; then
+                    folder=build/mac-arm64
+                  fi
+                  test -d "$folder/MarkText.app"
+                  ln -s /Applications "$folder/Applications"
+                  hdiutil create -volname MarkText -srcfolder "$folder" -format UDZO "build/marktext-$arch.dmg"
+                done
               else
                 echo "$RUNNER_OS not supported"
                 exit 1
               fi
 
-      - name: Calculate checksums
-        if: runner.os == 'Linux'
-        run: |
-          sha256sum build/marktext-x64.tar.gz
-          sha256sum build/marktext-x86_64.AppImage
-          sha256sum build/marktext-*.deb
-          sha256sum build/marktext-*.rpm
-        shell: bash
-
-      - name: Calculate checksums
-        if: runner.os == 'macOS'
-        run: |
-          shasum -a 256 build/marktext-arm64-mac.zip
-          shasum -a 256 build/marktext-x64-mac.zip
-          shasum -a 256 build/marktext-arm64.dmg
-          shasum -a 256 build/marktext-x64.dmg
-        shell: bash
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages-${{ runner.os }}
+          if-no-files-found: error
+          path: |
+            build/*.AppImage
+            build/*.deb
+            build/*.rpm
+            build/*.tar.gz
+            build/*.dmg
+            build/*.zip
 
   windows:
-    runs-on: windows-latest
-    continue-on-error: false
+    runs-on: windows-2022
     timeout-minutes: 45
 
     env:
-      MARKTEXT_IS_STABLE: 1
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
       MARKTEXT_EXIT_ON_ERROR: 1
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
     steps:
       - name: Check out Git repository
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
+        with:
+          lfs: true
 
       - name: Install Node.js
-        uses: actions/setup-node@v2
+        uses: actions/setup-node@v4
         with:
-          node-version: 14
+          node-version: 16
           check-latest: true
-          cache: yarn
-          cache-dependency-path: yarn.lock
+
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Install Python for node-gyp
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
 
       # Workaround: Fix native build failure due to outdated node-gyp version.
       - name: Fix node-gyp
         run: |
-          npm install --global node-gyp@latest
-          npm prefix -g | % {npm config set node_gyp "$_\node_modules\node-gyp\bin\node-gyp.js"}
+          npm install --global node-gyp@9.4.1
+          "npm_config_node_gyp=$(npm root -g)\node-gyp\bin\node-gyp.js" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           node-gyp install
         shell: pwsh
 
-      - name: Cache node_modules
-        uses: actions/cache@v2
-        with:
-          path: ${{ github.workspace }}\node_modules
-          key: ${{ runner.os }}-node_modules-cache-v1-${{ hashFiles(format('{0}{1}', github.workspace, '\yarn.lock')) }}
-          restore-keys: |
-            ${{ runner.os }}-node_modules-cache-v1-
-
       - name: Cache Electron
-        uses: actions/cache@v2
+        uses: actions/cache@v4
         with:
           path: ${{ env.LOCALAPPDATA }}\electron\Cache
-          key: ${{ runner.os }}-electron-cache-v1-${{ hashFiles(format('{0}{1}', github.workspace, '\yarn.lock')) }}
+          key: ${{ runner.os }}-electron-cache-v1-${{ hashFiles('bun.lock') }}
 
       - name: Cache Electron-Builder
-        uses: actions/cache@v2
+        uses: actions/cache@v4
         with:
           path: ${{ env.LOCALAPPDATA }}\electron-builder\cache
-          key: ${{ runner.os }}-electron-builder-cache-v1-${{ hashFiles(format('{0}{1}', github.workspace, '\yarn.lock')) }}
+          key: ${{ runner.os }}-electron-builder-cache-v1-${{ hashFiles('bun.lock') }}
 
       - name: Install dependencies
-        run: yarn install --check-files --frozen-lockfile
+        # vscode-ripgrep invokes Windows PowerShell and needs its own Expand-Archive.
+        shell: powershell
+        run: |
+          $env:PSModulePath = "$PSHOME\Modules"
+          bun install --frozen-lockfile
 
       - name: Lint
         run: |
-          yarn run lint
-          yarn run validate-licenses
+          bun run lint
+          bun run validate-licenses
 
       - name: Run unit and E2E tests
-        run: yarn run test
+        run: bun run test
 
-      - name: Build and release
-        run: yarn run release:win --publish always
+      - name: Build packages
+        run: bun run release:win --publish never
 
-      - name: Calculate checksums
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages-Windows
+          if-no-files-found: error
+          path: |
+            build/*.exe
+            build/*.zip
+
+  publish:
+    needs: [unix, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: packages-*
+          merge-multiple: true
+          path: packages
+
+      - name: Verify packages and publish to this repository
+        working-directory: packages
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          get-filehash -Algorithm SHA256 "build\marktext-setup.exe"
-          get-filehash -Algorithm SHA256 "build\marktext-*-win.zip"
-        shell: pwsh
+          sha256sum -- *.AppImage *.deb *.rpm *.tar.gz *.dmg *-mac.zip *.exe *-win.zip > SHA256SUMS
+          tag="build-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$tag" ./* --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --prerelease \
+            --title "MarkText ${GITHUB_SHA:0:8} (build $GITHUB_RUN_NUMBER)" \
+            --notes "Automated build from $GITHUB_SHA. Packages are unsigned."
