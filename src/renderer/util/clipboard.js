@@ -1,5 +1,5 @@
 import { isLinux, isOsx, isWindows } from './index'
-import plist from 'plist'
+import * as plist from 'plist'
 import { clipboard as remoteClipboard } from '@electron/remote'
 
 const hasClipboardFiles = () => {

@@ -1,7 +1,7 @@
 // This file is copy from marked and modified.
 import { removeCustomClass, padding } from '../help'
 import { MT_MARKED_OPTIONS } from '../config'
-const markedJs = require('marked')
+const { marked: markedJs } = require('marked')
 const marked = require('../../../src/muya/lib/parser/marked/index.js').default
 const HtmlDiffer = require('@markedjs/html-differ').HtmlDiffer
 const fs = require('fs')
@@ -107,7 +107,7 @@ export const writeResult = (version, specs, markedSpecs, type = 'commonmark') =>
       compareResult += 'Actural Html\n'
       compareResult += `${acturalHtml}\n`
       compareResult += 'marked.js html\n'
-      compareResult += `${markedJs(spec.markdown, { headerIds: false })}\n`
+      compareResult += `${markedJs(spec.markdown)}\n`
       compareResult += '```\n\n'
     }
   })

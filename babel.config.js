@@ -1,6 +1,4 @@
 const transformRuntime = require('@babel/plugin-transform-runtime')
-const functionBind = require('@babel/plugin-proposal-function-bind')
-const exportDefault = require('@babel/plugin-proposal-export-default-from')
 const isTanbul = require('babel-plugin-istanbul')
 const component = require('babel-plugin-component')
 const presetEnv = require('@babel/preset-env')
@@ -31,7 +29,7 @@ const presetsHash = {
 }
 
 module.exports = function (api) {
-  const plugins = [ transformRuntime, functionBind, exportDefault ]
+  const plugins = [ transformRuntime ]
   const env = api.env()
   const presets = presetsHash[env]
 
