@@ -1,8 +1,6 @@
 {
   "name": "marktext",
   "version": "0.17.1",
-  "packageManager": "bun@1.4.5",
-  "homepage": "https://marktext.app/",
   "description": "Next generation markdown editor",
   "license": "MIT",
   "main": "./dist/electron/main.js",
@@ -184,29 +182,5 @@
   "trustedDependencies": [
     "electron",
     "vscode-ripgrep"
-  ],
-  "repository": {
-    "type": "git",
-    "url": "git@github.com:marktext/marktext.git"
-  },
-  "bugs": {
-    "url": "https://github.com/marktext/marktext/issues"
-  },
-  "author": {
-    "name": "Jocs",
-    "email": "ransixi@gmail.com",
-    "url": "https://github.com/Jocs"
-  },
-  "maintainer": [
-    {
-      "name": "Jocs",
-      "email": "ransixi@gmail.com",
-      "url": "https://github.com/Jocs"
-    },
-    {
-      "name": "Felix Häusler",
-      "email": "hfelix@protonmail.ch",
-      "url": "https://github.com/fxha"
-    }
   ]
 }
