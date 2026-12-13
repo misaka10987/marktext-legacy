@@ -1,5 +1,5 @@
 import { generateKeyHash, genUpper2LowerKeyHash, getLongUniqueId } from '../utils'
-import htmlTags, { voidHtmlTags } from 'html-tags'
+const { default: htmlTags, voidHtmlTags } = require('html-tags')
 
 // [0.25, 0.5, 1, 2, 4, 8] <—?—> [256M, 500M/768M, 1G/1000M, 2G, 4G, 8G]
 // Electron 2.0.2 not support yet! So give a default value 4

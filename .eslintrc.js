@@ -1,8 +1,7 @@
 module.exports = {
   root: true,
   parserOptions: {
-    parser: '@babel/eslint-parser',
-    ecmaVersion: 8,
+    ecmaVersion: 2024,
     ecmaFeatures: {
       impliedStrict: true
     },

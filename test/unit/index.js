@@ -1,4 +1,6 @@
+import { expect } from 'chai'
 import Vue from 'vue'
+window.expect = expect
 Vue.config.devtools = false
 Vue.config.productionTip = false
 
