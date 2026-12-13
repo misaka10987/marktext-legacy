@@ -1,0 +1,18 @@
+diff --git a/deps/cld/internal/scoreonescriptspan.h b/deps/cld/internal/scoreonescriptspan.h
+--- a/deps/cld/internal/scoreonescriptspan.h
++++ b/deps/cld/internal/scoreonescriptspan.h
+@@ -116,3 +116,3 @@
+ // Context for boosting several languages
+-typedef struct {
++typedef struct LangBoosts {
+    int32 n;
+@@ -131,3 +131,3 @@
+ // ScoringContext also has read-only scoring tables mapping grams to qprobs
+-typedef struct {
++typedef struct ScoringContext {
+   FILE* debug_file;                   // Non-NULL if debug output wanted
+@@ -185,3 +185,3 @@
+ // Holds arrays of scoring-table lookup hits for (part of) a scriptspan
+-typedef struct {
++typedef struct ScoringHitBuffer {
+   ULScript ulscript;        // langprobs below are with respect to this script

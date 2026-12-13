@@ -1,5 +1,5 @@
 import { MenuItem as RemoteMenuItem } from '@electron/remote'
-import log from 'electron-log'
+import log from 'electron-log/node'
 import bus from '@/bus'
 import { getLanguageName } from '@/spellchecker/languageMap'
 import { SEPARATOR } from './menuItems'

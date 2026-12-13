@@ -34,7 +34,7 @@ jobs:
       - name: Install Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 16
+          node-version: 24
           check-latest: true
 
       - name: Install Bun
@@ -71,7 +71,7 @@ jobs:
 
       - name: Strip ripgrep on Linux
         if: runner.os == 'Linux'
-        run: strip node_modules/vscode-ripgrep/bin/rg
+        run: strip node_modules/@vscode/ripgrep-linux-*/bin/rg
 
       - name: Lint
         run: |
@@ -81,7 +81,7 @@ jobs:
       - name: Run unit and E2E tests
         run: |
           if [ "$RUNNER_OS" = Linux ]; then
-            xvfb-run -a bun run test
+            ELECTRON_DISABLE_SANDBOX=1 xvfb-run -a bun run test
           else
             bun run test
           fi
@@ -137,7 +137,7 @@ jobs:
       - name: Install Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 16
+          node-version: 24
           check-latest: true
 
       - name: Install Bun
@@ -171,11 +171,7 @@ jobs:
           key: ${{ runner.os }}-electron-builder-cache-v1-${{ hashFiles('bun.lock') }}
 
       - name: Install dependencies
-        # vscode-ripgrep invokes Windows PowerShell and needs its own Expand-Archive.
-        shell: powershell
-        run: |
-          $env:PSModulePath = "$PSHOME\Modules"
-          bun install --frozen-lockfile
+        run: bun install --frozen-lockfile
 
       - name: Lint
         run: |

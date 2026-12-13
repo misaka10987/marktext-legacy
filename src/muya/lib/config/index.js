@@ -1,6 +1,5 @@
 import { generateKeyHash, genUpper2LowerKeyHash, getLongUniqueId } from '../utils'
-import htmlTags from 'html-tags'
-import voidHtmlTags from 'html-tags/void'
+const { default: htmlTags, voidHtmlTags } = require('html-tags')
 
 // [0.25, 0.5, 1, 2, 4, 8] <—?—> [256M, 500M/768M, 1G/1000M, 2G, 4G, 8G]
 // Electron 2.0.2 not support yet! So give a default value 4
@@ -276,6 +275,7 @@ export const MUYA_DEFAULT_OPTION = Object.freeze({
   // implementation like in MarkText.
   spellcheckEnabled: false,
   // transform the image to local folder, cloud or just return the local path
+  getPathForFile: file => file.path,
   imageAction: null,
   // Call Electron open dialog or input element type is file.
   imagePathPicker: null,

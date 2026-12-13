@@ -1,0 +1,1 @@
+Before starting new work, fetch main from https://github.com/misaka10987/marktext-legacy.git and integrate it into the working branch. Preserve fork-specific commits and local changes. Verify the fetched commit is an ancestor of HEAD before editing.

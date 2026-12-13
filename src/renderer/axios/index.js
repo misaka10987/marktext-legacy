@@ -1,10 +1,4 @@
 import axios from 'axios'
-import adapter from 'axios/lib/adapters/http'
 
-axios.defaults.adapter = adapter
-
-const http = axios.create({
-  adapter
-})
-
-export default http
+// Dictionary downloads use Node streams in the Electron renderer.
+export default axios.create({ adapter: 'http' })

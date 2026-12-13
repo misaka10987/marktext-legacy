@@ -1,13 +1,13 @@
 'use strict'
 
-const chalk = require('chalk')
+const chalk = require('chalk').default
 const electron = require('electron')
 const path = require('path')
 const { say } = require('cfonts')
 const { spawn } = require('child_process')
 const webpack = require('webpack')
 const HtmlWebpackPlugin = require('html-webpack-plugin')
-const WebpackDevServer = require('webpack-dev-server')
+const WebpackDevServer = require('webpack-dev-server').default
 const webpackHotMiddleware = require('webpack-hot-middleware')
 
 const mainConfig = require('./webpack.main.config')
@@ -77,15 +77,13 @@ function startRenderer () {
           watch: false
         }
       ],
-      onBeforeSetupMiddleware ({ app, middleware }) {
-        app.use(hotMiddleware)
-        middleware.waitUntilValid(() => {
-          resolve()
-        })
+      setupMiddlewares (middlewares) {
+        middlewares.unshift(hotMiddleware)
+        return middlewares
       }
     }, compiler)
 
-    server.start()
+    server.start().then(() => server.middleware.waitUntilValid(() => resolve())).catch(reject)
   })
 }
 

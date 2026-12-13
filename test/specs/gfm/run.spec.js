@@ -3,7 +3,6 @@
 import { removeCustomClass } from '../help'
 import { writeResult } from '../commonMark/run.spec'
 import { MT_MARKED_OPTIONS } from '../config'
-const fetch = require('node-fetch')
 const cheerio = require('cheerio')
 const marked = require('../../../src/muya/lib/parser/marked/index.js').default
 const HtmlDiffer = require('@markedjs/html-differ').HtmlDiffer

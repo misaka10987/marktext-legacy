@@ -10,19 +10,15 @@ const baseConfig = require('../../.electron-vue/webpack.renderer.config')
 // Set BABEL_ENV to use proper preset config
 process.env.BABEL_ENV = 'test'
 
-// We need to create the build directory before launching Karma.
-try {
-  fs.mkdirSync(path.join('dist', 'electron'), { recursive: true })
-} catch(e) {
-  if (e.code !== 'EEXIST') {
-    throw e
-  }
-}
+// Keep Karma's HTML and scripts separate from the application bundle.
+const outputPath = path.resolve(__dirname, '../../dist/unit')
+fs.mkdirSync(outputPath, { recursive: true })
 
 let webpackConfig = merge(baseConfig, {
   devtool: 'inline-source-map',
   cache: false,
   output: {
+    path: outputPath,
     publicPath: '/'
   },
   plugins: [
@@ -32,9 +28,9 @@ let webpackConfig = merge(baseConfig, {
   ]
 })
 
-// don't treat dependencies as externals
+// ripgrep resolves the platform-specific executable relative to its own package.
 delete webpackConfig.entry
-delete webpackConfig.externals
+webpackConfig.externals = { '@vscode/ripgrep': 'commonjs @vscode/ripgrep' }
 delete webpackConfig.output.libraryTarget
 
 // BUG: TypeError: Cannot read property 'loaders' of undefined
@@ -72,7 +68,7 @@ module.exports = config => {
         { type: 'text-summary' }
       ]
     },
-    frameworks: ['mocha', 'chai', 'webpack'],
+    frameworks: ['mocha', 'webpack'],
     files: ['./index.js'],
     preprocessors: {
       './index.js': ['webpack', 'sourcemap']

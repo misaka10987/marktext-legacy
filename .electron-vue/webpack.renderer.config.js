@@ -23,7 +23,7 @@ const isProduction = process.env.NODE_ENV === 'production'
  * that provide pure *.vue files that need compiling
  * https://simulatedgreg.gitbooks.io/electron-vue/content/en/webpack-configurations.html#white-listing-externals
  */
-const whiteListedModules = ['vue']
+const whiteListedModules = ['vue', 'vega-embed', 'mermaid']
 
 /** @type {import('webpack').Configuration} */
 const rendererConfig = {
@@ -45,7 +45,7 @@ const rendererConfig = {
     rules: [
       {
         test: require.resolve(path.join(__dirname, '../src/muya/lib/assets/libs/snap.svg-min.js')),
-        use: 'imports-loader?this=>window,fix=>module.exports=0'
+        use: { loader: 'imports-loader', options: { wrapper: 'window', additionalCode: 'var module = { exports: 0 }' } }
       },
       {
         test: /\.vue$/,
@@ -188,11 +188,6 @@ const rendererConfig = {
         : false
     }),
     new webpack.DefinePlugin(getRendererEnvironmentDefinitions()),
-    // Use node http request instead axios's XHR adapter.
-    new webpack.NormalModuleReplacementPlugin(
-      /.+[\/\\]node_modules[\/\\]axios[\/\\]lib[\/\\]adapters[\/\\]xhr\.js$/,
-      'http.js'
-    ),
     new VueLoaderPlugin()
   ],
   cache: false,
