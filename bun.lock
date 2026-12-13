@@ -132,6 +132,9 @@
   "trustedDependencies": [
     "electron",
   ],
+  "patchedDependencies": {
+    "@hfelix/spellchecker@4.1.0": "patches/@hfelix%2Fspellchecker@4.1.0.patch",
+  },
   "overrides": {
     "cld": "^2.7.1",
     "graceful-fs": "4.2.11",

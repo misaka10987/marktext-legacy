@@ -163,5 +163,8 @@
   "trustedDependencies": [
     "electron"
   ],
-  "packageManager": "bun@1.4.5"
+  "packageManager": "bun@1.4.5",
+  "patchedDependencies": {
+    "@hfelix/spellchecker@4.1.0": "patches/@hfelix%2Fspellchecker@4.1.0.patch"
+  }
 }

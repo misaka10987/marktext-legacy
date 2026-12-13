@@ -78,7 +78,7 @@ jobs:
       - name: Run unit and E2E tests
         run: |
           if [ "$RUNNER_OS" = Linux ]; then
-            xvfb-run -a bun run test
+            ELECTRON_DISABLE_SANDBOX=1 xvfb-run -a bun run test
           else
             bun run test
           fi
