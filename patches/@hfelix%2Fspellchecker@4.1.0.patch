@@ -10,3 +10,24 @@ diff --git a/src/spellchecker_win.cc b/src/spellchecker_win.cc
    IEnumString* words = NULL;
 
    HRESULT hr = this->currentSpellchecker->Suggest(wword.c_str(), &words);
+diff --git a/vendor/hunspell/src/base/stl_util.h b/vendor/hunspell/src/base/stl_util.h
+--- a/vendor/hunspell/src/base/stl_util.h
++++ b/vendor/hunspell/src/base/stl_util.h
+@@ -165,6 +165,6 @@
+ class STLElementDeleter {
+  public:
+-  STLElementDeleter<T>(T* container) : container_(container) {}
+-  ~STLElementDeleter<T>() { STLDeleteElements(container_); }
++  STLElementDeleter(T* container) : container_(container) {}
++  ~STLElementDeleter() { STLDeleteElements(container_); }
+
+  private:
+@@ -177,6 +177,6 @@
+ class STLValueDeleter {
+  public:
+-  STLValueDeleter<T>(T* container) : container_(container) {}
+-  ~STLValueDeleter<T>() { STLDeleteValues(container_); }
++  STLValueDeleter(T* container) : container_(container) {}
++  ~STLValueDeleter() { STLDeleteValues(container_); }
+
+  private:

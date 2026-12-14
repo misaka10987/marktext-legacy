@@ -6,6 +6,15 @@ on:
       - main
       - 'release-v*'
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Build and verify packages without publishing
+        type: boolean
+        default: false
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
 
 permissions:
   contents: read
@@ -193,6 +202,7 @@ jobs:
             build/*.zip
 
   publish:
+    if: github.event_name != 'pull_request' && !inputs.dry_run
     needs: [unix, windows]
     runs-on: ubuntu-latest
     permissions:
