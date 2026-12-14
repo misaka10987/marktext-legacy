@@ -72,5 +72,5 @@ ${summary}
 
 ${licenseList}
 `
-  fs.writeFileSync(path.resolve(rootDir, 'resources', 'THIRD-PARTY-LICENSES.txt'), output)
+  fs.writeFileSync(path.resolve(rootDir, 'resources', 'THIRD-PARTY-LICENSES.txt'), output.replace(/[ \t\r]+$/gm, ''))
 })

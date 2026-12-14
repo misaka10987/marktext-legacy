@@ -1,4 +1,3 @@
-import execAll from 'execall'
 import { defaultSearchOption } from '../config'
 
 const matchString = (text, value, options) => {
@@ -27,7 +26,11 @@ const matchString = (text, value, options) => {
   try {
     // Add try catch expression because not all string can generate a valid RegExp. for example `\`.
     SEARCH_REG = new RegExp(regStr, flag)
-    return execAll(SEARCH_REG, text)
+    return Array.from(text.matchAll(SEARCH_REG), result => ({
+      match: result[0],
+      index: result.index,
+      subMatches: result.slice(1)
+    }))
   } catch (err) {
     return []
   }
