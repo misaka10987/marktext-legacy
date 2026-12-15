@@ -48,7 +48,19 @@ module.exports = {
     'template-curly-spacing': 'off',
     indent: 'off'
   },
+  overrides: [
+    {
+      files: ['*.ts'],
+      parser: '@typescript-eslint/parser',
+      rules: {
+        'no-undef': 'off'
+      }
+    }
+  ],
   settings: {
+    'import/parsers': {
+      '@typescript-eslint/parser': ['.ts']
+    },
     'import/resolver': {
       alias: {
         map: [
@@ -57,7 +69,7 @@ module.exports = {
           ['@', './src/renderer'],
           ['muya', './src/muya']
         ],
-        extensions: ['.js', '.vue', '.json', '.css', '.node']
+        extensions: ['.js', '.ts', '.vue', '.json', '.css', '.node']
       }
     }
   },

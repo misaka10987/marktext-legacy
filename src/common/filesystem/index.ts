@@ -8,7 +8,7 @@ import path from 'path'
  * @param {string} p The path to the file or directory.
  * @returns {boolean}
  */
-export const exists = async p => {
+export const exists = async (p: string) => {
   try {
     await fsPromises.access(p)
     return true
@@ -22,11 +22,11 @@ export const exists = async p => {
  *
  * @param {string} dirPath The directory path.
  */
-export const ensureDirSync = dirPath => {
+export const ensureDirSync = (dirPath: string) => {
   try {
     fs.ensureDirSync(dirPath)
   } catch (e) {
-    if (e.code !== 'EEXIST') {
+    if ((e as NodeJS.ErrnoException).code !== 'EEXIST') {
       throw e
     }
   }
@@ -37,7 +37,7 @@ export const ensureDirSync = dirPath => {
  *
  * @param {string} dirPath The directory path.
  */
-export const isDirectory = dirPath => {
+export const isDirectory = (dirPath: string) => {
   try {
     return fs.existsSync(dirPath) && fs.lstatSync(dirPath).isDirectory()
   } catch (_) {
@@ -50,7 +50,7 @@ export const isDirectory = dirPath => {
  *
  * @param {string} dirPath The directory path.
  */
-export const isDirectory2 = dirPath => {
+export const isDirectory2 = (dirPath: string) => {
   try {
     if (!fs.existsSync(dirPath)) {
       return false
@@ -74,7 +74,7 @@ export const isDirectory2 = dirPath => {
  *
  * @param {string} filepath The file path.
  */
-export const isFile = filepath => {
+export const isFile = (filepath: string) => {
   try {
     return fs.existsSync(filepath) && fs.lstatSync(filepath).isFile()
   } catch (_) {
@@ -87,7 +87,7 @@ export const isFile = filepath => {
  *
  * @param {string} filepath The file path.
  */
-export const isFile2 = filepath => {
+export const isFile2 = (filepath: string) => {
   try {
     if (!fs.existsSync(filepath)) {
       return false
@@ -111,7 +111,7 @@ export const isFile2 = filepath => {
  *
  * @param {string} filepath The link path.
  */
-export const isSymbolicLink = filepath => {
+export const isSymbolicLink = (filepath: string) => {
   try {
     return fs.existsSync(filepath) && fs.lstatSync(filepath).isSymbolicLink()
   } catch (_) {

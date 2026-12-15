@@ -89,7 +89,7 @@ const rendererConfig = {
         use: 'vue-html-loader'
       },
       {
-        test: /\.js$/,
+        test: /\.[jt]s$/,
         use: [
           {
             loader: 'babel-loader',
@@ -154,7 +154,7 @@ const rendererConfig = {
   plugins: [
     new ESLintPlugin({
       cache: !isProduction,
-      extensions: ['js', 'vue'],
+      extensions: ['js', 'ts', 'vue'],
       files: [
         'src',
         'test'
@@ -207,7 +207,7 @@ const rendererConfig = {
       snapsvg: path.join(__dirname, '../src/muya/lib/assets/libs/snap.svg-min.js'),
       'vue$': 'vue/dist/vue.esm.js'
     },
-    extensions: ['.js', '.vue', '.json', '.css', '.node']
+    extensions: ['.js', '.ts', '.vue', '.json', '.css', '.node']
   },
   target: 'electron-renderer'
 }

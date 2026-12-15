@@ -1,4 +1,4 @@
-export const ENCODING_NAME_MAP = Object.freeze({
+export const ENCODING_NAME_MAP: Readonly<Record<string, string | undefined>> = Object.freeze({
   utf8: 'UTF-8',
   utf16be: 'UTF-16 BE',
   utf16le: 'UTF-16 LE',
@@ -42,7 +42,7 @@ export const ENCODING_NAME_MAP = Object.freeze({
  *
  * @param {Encoding} enc The encoding object.
  */
-export const getEncodingName = enc => {
+export const getEncodingName = (enc: { encoding: string, isBom?: boolean }) => {
   const { encoding, isBom } = enc
   let str = ENCODING_NAME_MAP[encoding] || encoding
   if (isBom) {

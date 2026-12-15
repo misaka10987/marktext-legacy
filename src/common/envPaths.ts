@@ -1,11 +1,18 @@
 import path from 'path'
 
 class EnvPaths {
+  declare private readonly _electronUserDataPath: string
+  declare private readonly _userDataPath: string
+  declare private readonly _logPath: string
+  declare private readonly _preferencesPath: string
+  declare private readonly _dataCenterPath: string
+  declare private readonly _preferencesFilePath: string
+
   /**
    * @param {string} userDataPath The user data path.
    * @returns
    */
-  constructor (userDataPath) {
+  constructor (userDataPath: string) {
     const currentDate = new Date()
     if (!userDataPath) {
       throw new Error('"userDataPath" is not set.')

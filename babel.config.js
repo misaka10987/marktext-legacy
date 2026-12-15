@@ -45,6 +45,9 @@ module.exports = function (api) {
 
   return {
     presets,
+    overrides: [
+      { test: /\.ts$/, presets: [require('@babel/preset-typescript')] }
+    ],
     plugins
   }
 }
