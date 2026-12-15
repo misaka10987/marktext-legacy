@@ -2,7 +2,8 @@ name: release
 
 on:
   workflow_run:
-    workflows: [package]
+    # The build run includes the reusable package workflow and its artifacts.
+    workflows: [build]
     types: [completed]
     branches: [main]
 

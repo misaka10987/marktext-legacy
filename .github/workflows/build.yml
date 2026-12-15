@@ -3,6 +3,7 @@ name: build
 on:
   push:
     branches: ['**']
+  pull_request:
 
 permissions:
   contents: read
@@ -29,3 +30,8 @@ jobs:
       - run: bun run typecheck
       - run: bun run lint
       - run: bun run build:dev
+
+  package:
+    needs: build
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/package.yml
