@@ -91,7 +91,7 @@ jobs:
       - *checkout
       - *setup
       - run: bun run test
-      - run: bun run release:win -c.npmRebuild=false --publish never
+      - run: bun run release:win '-c.npmRebuild=false' --publish never
       - *upload
 
   publish:
