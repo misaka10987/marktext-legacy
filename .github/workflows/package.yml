@@ -1,0 +1,99 @@
+name: package
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+  MARKTEXT_EXIT_ON_ERROR: '1'
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - &checkout
+        uses: actions/checkout@v7
+        with:
+          lfs: true
+          persist-credentials: false
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y icnsutils graphicsmagick xz-utils libx11-dev libxkbfile-dev \
+            gnome-keyring libsecret-1-dev libfontconfig-dev xvfb xauth rpm
+      - &setup
+        uses: ./.github/actions/setup
+      - run: bun run validate-licenses
+      - run: ELECTRON_DISABLE_SANDBOX=1 xvfb-run -a bun run test
+      - name: Package Linux
+        run: |
+          strip node_modules/@vscode/ripgrep-linux-*/bin/rg
+          bun run release:linux -c.npmRebuild=false --publish never
+      - uses: ./.github/actions/upload-package
+        with:
+          os: linux
+          format: AppImage
+      - uses: ./.github/actions/upload-package
+        with:
+          os: linux
+          format: deb
+      - uses: ./.github/actions/upload-package
+        with:
+          os: linux
+          format: rpm
+      - uses: ./.github/actions/upload-package
+        with:
+          os: linux
+          format: tar.gz
+
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-latest, macos-26-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - *checkout
+      - *setup
+      - run: bun run test
+      - name: Package macOS
+        run: |
+          arch=$(node -p process.arch)
+          bun run release:mac zip "--$arch" -c.npmRebuild=false --publish never
+          folder=build/mac
+          if [[ "$arch" == arm64 ]]; then folder=build/mac-arm64; fi
+          test -d "$folder/MarkText.app"
+          ln -s /Applications "$folder/Applications"
+          hdiutil create -volname MarkText -srcfolder "$folder" -format UDZO "build/marktext-$arch.dmg"
+      - uses: ./.github/actions/upload-package
+        with:
+          os: mac
+          format: dmg
+      - uses: ./.github/actions/upload-package
+        with:
+          os: mac
+          format: zip
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - *checkout
+      - *setup
+      - run: bun run test
+      - run: bun run release:win '-c.npmRebuild=false' --publish never
+      - uses: ./.github/actions/upload-package
+        with:
+          os: windows
+          format: setup.exe
+      - uses: ./.github/actions/upload-package
+        with:
+          os: windows
+          format: zip
