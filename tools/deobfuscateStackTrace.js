@@ -1,8 +1,8 @@
-const fs = require('fs')
-const readline = require('readline')
-const arg = require('arg')
-const sourceMap = require('source-map')
-const stackTraceParser = require('stacktrace-parser')
+import fs from 'node:fs'
+import readline from 'node:readline'
+import arg from 'arg'
+import sourceMap from 'source-map'
+import stackTraceParser from 'stacktrace-parser'
 
 const spec = {
   '--map': String,

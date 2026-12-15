@@ -1,13 +1,12 @@
-'use strict'
+import formatter from 'eslint-friendly-formatter'
+import path from 'node:path'
+import webpack from 'webpack'
+import ESLintPlugin from 'eslint-webpack-plugin'
 
-process.env.BABEL_ENV = 'main'
+import { getEnvironmentDefinitions } from './marktextEnvironment.js'
+import pkg from '../package.json' with { type: 'json' }
 
-const path = require('path')
-const webpack = require('webpack')
-const ESLintPlugin = require('eslint-webpack-plugin')
-
-const { getEnvironmentDefinitions } = require('./marktextEnvironment')
-const { dependencies } = require('../package.json')
+const { dependencies } = pkg
 
 const isProduction = process.env.NODE_ENV === 'production'
 
@@ -19,7 +18,7 @@ const mainConfig = {
     emitOnErrors: false
   },
   entry: {
-    main: path.join(__dirname, '../src/main/index.js')
+    main: path.join(import.meta.dirname, '../src/main/index.js')
   },
   externals: [
     ...Object.keys(dependencies || {})
@@ -27,8 +26,8 @@ const mainConfig = {
   module: {
     rules: [
       {
-        test: /\.[jt]s$/,
-        use: 'babel-loader',
+        test: /\.ts$/,
+        loader: path.join(import.meta.dirname, 'strip-types.js'),
         exclude: /node_modules/
       },
       {
@@ -48,7 +47,7 @@ const mainConfig = {
   output: {
     filename: '[name].js',
     libraryTarget: 'commonjs2',
-    path: path.join(__dirname, '../dist/electron')
+    path: path.join(import.meta.dirname, '../dist/electron')
   },
   plugins: [
     new ESLintPlugin({
@@ -64,16 +63,17 @@ const mainConfig = {
       failOnError: true,
       // NB: Threads must be disabled, otherwise no errors are emitted.
       threads: false,
-      formatter: require('eslint-friendly-formatter'),
-      context: path.resolve(__dirname, '../'),
-      overrideConfigFile: '.eslintrc.js'
+      formatter,
+      context: path.resolve(import.meta.dirname, '../'),
+      overrideConfigFile: '.eslintrc.json',
+      overrideConfig: { rules: { 'no-debugger': isProduction ? 'error' : 'off' } }
     }),
     // Add global environment definitions.
     new webpack.DefinePlugin(getEnvironmentDefinitions())
   ],
   resolve: {
     alias: {
-      'common': path.join(__dirname, '../src/common')
+      'common': path.join(import.meta.dirname, '../src/common')
     },
     extensions: ['.js', '.ts', '.json', '.node']
   },
@@ -95,7 +95,7 @@ if (!isProduction) {
   }
   mainConfig.plugins.push(
     new webpack.DefinePlugin({
-      '__static': `"${path.join(__dirname, '../static').replace(/\\/g, '\\\\')}"`
+      '__static': `"${path.join(import.meta.dirname, '../static').replace(/\\/g, '\\\\')}"`
     })
   )
 }
@@ -109,4 +109,4 @@ if (isProduction) {
   mainConfig.optimization.minimize = true
 }
 
-module.exports = mainConfig
+export default mainConfig

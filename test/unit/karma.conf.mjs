@@ -1,22 +1,26 @@
-'use strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import { merge } from 'webpack-merge'
+import webpack from 'webpack'
 
-const fs = require('fs')
-const path = require('path')
-const { merge } = require('webpack-merge')
-const webpack = require('webpack')
-
-const baseConfig = require('../../.electron-vue/webpack.renderer.config')
-
-// Set BABEL_ENV to use proper preset config
-process.env.BABEL_ENV = 'test'
+import baseConfig from '../../.electron-vue/webpack.renderer.config.js'
 
 // Keep Karma's HTML and scripts separate from the application bundle.
-const outputPath = path.resolve(__dirname, '../../dist/unit')
+const outputPath = path.resolve(import.meta.dirname, '../../dist/unit')
 fs.mkdirSync(outputPath, { recursive: true })
 
-let webpackConfig = merge(baseConfig, {
+const webpackConfig = merge(baseConfig, {
   devtool: 'inline-source-map',
   cache: false,
+  module: {
+    rules: [{
+      enforce: 'post',
+      test: /\.[jt]s$/,
+      include: path.resolve(import.meta.dirname, '../../src'),
+      exclude: /assets[\\/]libs/,
+      loader: path.resolve(import.meta.dirname, 'coverage-loader.mjs')
+    }]
+  },
   output: {
     path: outputPath,
     publicPath: '/'
@@ -33,12 +37,7 @@ delete webpackConfig.entry
 webpackConfig.externals = { '@vscode/ripgrep': 'commonjs @vscode/ripgrep' }
 delete webpackConfig.output.libraryTarget
 
-// BUG: TypeError: Cannot read property 'loaders' of undefined
-// // apply vue option to apply isparta-loader on js
-// webpackConfig.module.rules
-//   .find(rule => rule.use.loader === 'vue-loader').use.options.loaders.js = 'babel-loader'
-
-module.exports = config => {
+export default config => {
   config.set({
     browserNoActivityTimeout: 120000,
     browserDisconnectTimeout: 60000,

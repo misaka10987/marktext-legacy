@@ -1,4 +1,4 @@
-import zlib from 'zlib'
+import { strFromU8, strToU8, zlibSync } from 'fflate'
 import { toHTML, h } from './snabbdom'
 
 const PLANTUML_URL = 'https://www.plantuml.com/plantuml'
@@ -38,9 +38,8 @@ export default class Diagram {
     const tableOut =
       '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_'
 
-    const utf8Value = decodeURIComponent(encodeURIComponent(value))
-    const compressedValue = zlib.deflateSync(utf8Value, { level: 3 })
-    const base64Value = compressedValue.toString('base64')
+    const compressedValue = zlibSync(strToU8(value), { level: 3 })
+    const base64Value = btoa(strFromU8(compressedValue, true))
     return maketrans(tableIn, tableOut, base64Value)
   }
 

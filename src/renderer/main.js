@@ -1,3 +1,4 @@
+import './environment'
 import Vue from 'vue'
 import VueElectron from 'vue-electron'
 import sourceMapSupport from 'source-map-support'
@@ -8,32 +9,30 @@ import locale from 'element-ui/lib/locale'
 import axios from './axios'
 import store from './store'
 import './assets/symbolIcon'
-import {
-  Dialog,
-  Form,
-  FormItem,
-  InputNumber,
-  Button,
-  Tooltip,
-  Upload,
-  Slider,
-  Checkbox,
-  ColorPicker,
-  Col,
-  Row,
-  Tree,
-  Autocomplete,
-  Switch,
-  Select,
-  Option,
-  Radio,
-  RadioGroup,
-  Table,
-  TableColumn,
-  Tabs,
-  TabPane,
-  Input
-} from 'element-ui'
+import Dialog from 'element-ui/lib/dialog'
+import Form from 'element-ui/lib/form'
+import FormItem from 'element-ui/lib/form-item'
+import InputNumber from 'element-ui/lib/input-number'
+import Button from 'element-ui/lib/button'
+import Tooltip from 'element-ui/lib/tooltip'
+import Upload from 'element-ui/lib/upload'
+import Slider from 'element-ui/lib/slider'
+import Checkbox from 'element-ui/lib/checkbox'
+import ColorPicker from 'element-ui/lib/color-picker'
+import Col from 'element-ui/lib/col'
+import Row from 'element-ui/lib/row'
+import Tree from 'element-ui/lib/tree'
+import Autocomplete from 'element-ui/lib/autocomplete'
+import Switch from 'element-ui/lib/switch'
+import Select from 'element-ui/lib/select'
+import Option from 'element-ui/lib/option'
+import Radio from 'element-ui/lib/radio'
+import RadioGroup from 'element-ui/lib/radio-group'
+import Table from 'element-ui/lib/table'
+import TableColumn from 'element-ui/lib/table-column'
+import Tabs from 'element-ui/lib/tabs'
+import TabPane from 'element-ui/lib/tab-pane'
+import Input from 'element-ui/lib/input'
 import services from './services'
 import routes from './router'
 import { addElementStyle } from '@/util/theme'

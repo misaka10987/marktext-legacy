@@ -1,7 +1,7 @@
-const os = require('os')
-const path = require('path')
-const { _electron } = require('playwright')
-const electronPath = require('electron')
+import os from 'os'
+import path from 'path'
+import { _electron } from 'playwright'
+import electronPath from 'electron'
 
 const mainEntrypoint = 'dist/electron/main.js'
 
@@ -29,4 +29,4 @@ const launchElectron = async userArgs => {
   return { app, page }
 }
 
-module.exports = { launchElectron }
+export { launchElectron }

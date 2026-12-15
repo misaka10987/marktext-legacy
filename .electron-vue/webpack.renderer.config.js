@@ -1,20 +1,19 @@
-'use strict'
+import formatter from 'eslint-friendly-formatter'
+import path from 'node:path'
+import webpack from 'webpack'
+import CopyWebpackPlugin from 'copy-webpack-plugin'
+import MiniCssExtractPlugin from 'mini-css-extract-plugin'
+import HtmlWebpackPlugin from 'html-webpack-plugin'
+import VueLoaderPlugin from 'vue-loader/lib/plugin.js'
+import SpritePlugin from 'svg-sprite-loader/plugin.js'
+import postcssPresetEnv from 'postcss-preset-env'
+import { BundleAnalyzerPlugin } from 'webpack-bundle-analyzer'
+import ESLintPlugin from 'eslint-webpack-plugin'
 
-process.env.BABEL_ENV = 'renderer'
+import { getRendererEnvironmentDefinitions } from './marktextEnvironment.js'
+import pkg from '../package.json' with { type: 'json' }
 
-const path = require('path')
-const webpack = require('webpack')
-const CopyWebpackPlugin = require('copy-webpack-plugin')
-const MiniCssExtractPlugin = require("mini-css-extract-plugin")
-const HtmlWebpackPlugin = require('html-webpack-plugin')
-const VueLoaderPlugin = require('vue-loader/lib/plugin')
-const SpritePlugin = require('svg-sprite-loader/plugin')
-const postcssPresetEnv = require('postcss-preset-env')
-const { BundleAnalyzerPlugin } = require('webpack-bundle-analyzer')
-const ESLintPlugin = require('eslint-webpack-plugin')
-
-const { getRendererEnvironmentDefinitions } = require('./marktextEnvironment')
-const { dependencies } = require('../package.json')
+const { dependencies } = pkg
 
 const isProduction = process.env.NODE_ENV === 'production'
 /**
@@ -36,7 +35,7 @@ const rendererConfig = {
     level: 'warn',
   },
   entry: {
-    renderer: path.join(__dirname, '../src/renderer/main.js')
+    renderer: path.join(import.meta.dirname, '../src/renderer/main.js')
   },
   externals: [
     ...Object.keys(dependencies || {}).filter(d => !whiteListedModules.includes(d))
@@ -44,7 +43,7 @@ const rendererConfig = {
   module: {
     rules: [
       {
-        test: require.resolve(path.join(__dirname, '../src/muya/lib/assets/libs/snap.svg-min.js')),
+        test: path.join(import.meta.dirname, '../src/muya/lib/assets/libs/snap.svg-min.js'),
         use: { loader: 'imports-loader', options: { wrapper: 'window', additionalCode: 'var module = { exports: 0 }' } }
       },
       {
@@ -89,15 +88,8 @@ const rendererConfig = {
         use: 'vue-html-loader'
       },
       {
-        test: /\.[jt]s$/,
-        use: [
-          {
-            loader: 'babel-loader',
-            options: {
-              cacheDirectory: true
-            }
-          }
-        ],
+        test: /\.ts$/,
+        loader: path.join(import.meta.dirname, 'strip-types.js'),
         exclude: /node_modules/
       },
       {
@@ -166,26 +158,22 @@ const rendererConfig = {
       failOnError: true,
       // NB: Threads must be disabled, otherwise no errors are emitted.
       threads: false,
-      formatter: require('eslint-friendly-formatter'),
-      context: path.resolve(__dirname, '../'),
-      overrideConfigFile: '.eslintrc.js'
+      formatter,
+      context: path.resolve(import.meta.dirname, '../'),
+      overrideConfigFile: '.eslintrc.json',
+      overrideConfig: { rules: { 'no-debugger': isProduction ? 'error' : 'off' } }
     }),
     new SpritePlugin(),
     new HtmlWebpackPlugin({
       filename: 'index.html',
-      template: path.resolve(__dirname, '../src/index.ejs'),
+      template: path.resolve(import.meta.dirname, '../src/index.ejs'),
       minify: {
         collapseWhitespace: true,
         removeAttributeQuotes: true,
         removeComments: true,
         minifyJS: true,
         minifyCSS: true
-      },
-      isBrowser: false,
-      isDevelopment: !isProduction,
-      nodeModules: !isProduction
-        ? path.resolve(__dirname, '../node_modules')
-        : false
+      }
     }),
     new webpack.DefinePlugin(getRendererEnvironmentDefinitions()),
     new VueLoaderPlugin()
@@ -194,17 +182,17 @@ const rendererConfig = {
   output: {
     filename: '[name].js',
     libraryTarget: 'commonjs2',
-    path: path.join(__dirname, '../dist/electron'),
+    path: path.join(import.meta.dirname, '../dist/electron'),
     assetModuleFilename: 'assets/[name].[contenthash:8][ext]',
     asyncChunks: true
   },
   resolve: {
     alias: {
-      'main': path.join(__dirname, '../src/main'),
-      '@': path.join(__dirname, '../src/renderer'),
-      'common': path.join(__dirname, '../src/common'),
-      'muya': path.join(__dirname, '../src/muya'),
-      snapsvg: path.join(__dirname, '../src/muya/lib/assets/libs/snap.svg-min.js'),
+      'main': path.join(import.meta.dirname, '../src/main'),
+      '@': path.join(import.meta.dirname, '../src/renderer'),
+      'common': path.join(import.meta.dirname, '../src/common'),
+      'muya': path.join(import.meta.dirname, '../src/muya'),
+      snapsvg: path.join(import.meta.dirname, '../src/muya/lib/assets/libs/snap.svg-min.js'),
       'vue$': 'vue/dist/vue.esm.js'
     },
     extensions: ['.js', '.ts', '.vue', '.json', '.css', '.node']
@@ -224,7 +212,8 @@ if (!isProduction) {
   // }
   rendererConfig.plugins.push(
     new webpack.DefinePlugin({
-      '__static': `"${path.join(__dirname, '../static').replace(/\\/g, '\\\\')}"`
+      '__nodeModules': JSON.stringify(path.resolve(import.meta.dirname, '../node_modules')),
+      '__static': `"${path.join(import.meta.dirname, '../static').replace(/\\/g, '\\\\')}"`
     })
   )
 }
@@ -262,19 +251,19 @@ if (isProduction) {
     new CopyWebpackPlugin({
       patterns: [
         {
-          from: path.join(__dirname, '../static'),
-          to: path.join(__dirname, '../dist/electron/static'),
+          from: path.join(import.meta.dirname, '../static'),
+          to: path.join(import.meta.dirname, '../dist/electron/static'),
           globOptions: {
             ignore: ['.*']
           }
         },
         {
-          from: path.resolve(__dirname, '../node_modules/codemirror/mode/*/*').replace(/\\/g, '/'),
-          to: path.join(__dirname, '../dist/electron/codemirror/mode/[name]/[name][ext]')
+          from: path.resolve(import.meta.dirname, '../node_modules/codemirror/mode/*/*').replace(/\\/g, '/'),
+          to: path.join(import.meta.dirname, '../dist/electron/codemirror/mode/[name]/[name][ext]')
         }
       ]
     })
   )
 }
 
-module.exports = rendererConfig
+export default rendererConfig

@@ -1,17 +1,15 @@
-'use strict'
+import chalk from 'chalk'
+import electron from 'electron'
+import path from 'node:path'
+import cfonts from 'cfonts'
+import { spawn } from 'node:child_process'
+import webpack from 'webpack'
+import HtmlWebpackPlugin from 'html-webpack-plugin'
+import WebpackDevServer from 'webpack-dev-server'
+import webpackHotMiddleware from 'webpack-hot-middleware'
 
-const chalk = require('chalk').default
-const electron = require('electron')
-const path = require('path')
-const { say } = require('cfonts')
-const { spawn } = require('child_process')
-const webpack = require('webpack')
-const HtmlWebpackPlugin = require('html-webpack-plugin')
-const WebpackDevServer = require('webpack-dev-server').default
-const webpackHotMiddleware = require('webpack-hot-middleware')
-
-const mainConfig = require('./webpack.main.config')
-const rendererConfig = require('./webpack.renderer.config')
+import mainConfig from './webpack.main.config.js'
+import rendererConfig from './webpack.renderer.config.js'
 
 let electronProcess = null
 let manualRestart = false
@@ -41,7 +39,7 @@ function logStats (proc, data) {
 
 function startRenderer () {
   return new Promise((resolve, reject) => {
-    rendererConfig.entry.renderer = [path.join(__dirname, 'dev-client')].concat(rendererConfig.entry.renderer)
+    rendererConfig.entry.renderer = [path.join(import.meta.dirname, 'dev-client')].concat(rendererConfig.entry.renderer)
 
     const compiler = webpack(rendererConfig)
     hotMiddleware = webpackHotMiddleware(compiler, {
@@ -72,7 +70,7 @@ function startRenderer () {
       compress: true,
       static: [
         {
-          directory: path.join(__dirname, '../node_modules/codemirror/mode'),
+          directory: path.join(import.meta.dirname, '../node_modules/codemirror/mode'),
           publicPath: '/codemirror/mode',
           watch: false
         }
@@ -89,7 +87,7 @@ function startRenderer () {
 
 function startMain () {
   return new Promise((resolve, reject) => {
-    mainConfig.entry.main = [path.join(__dirname, '../src/main/index.dev.js')].concat(mainConfig.entry.main)
+    mainConfig.entry.main = [path.join(import.meta.dirname, '../src/main/index.dev.js')].concat(mainConfig.entry.main)
 
     const compiler = webpack(mainConfig)
 
@@ -128,7 +126,7 @@ function startElectron () {
     '--inspect=5858',
     '--remote-debugging-port=8315',
     '--nolazy',
-    path.join(__dirname, '../dist/electron/main.js')
+    path.join(import.meta.dirname, '../dist/electron/main.js')
   ])
 
   electronProcess.stdout.on('data', data => {
@@ -169,7 +167,7 @@ function greeting () {
   else text = false
 
   if (text) {
-    say(text, {
+    cfonts.say(text, {
       colors: ['yellow'],
       font: 'simple3d',
       space: false

@@ -4,20 +4,15 @@
  * but it can be used to extend your development environment.
  */
 
-/* eslint-disable */
-require('dotenv').config()
+import 'dotenv/config'
+import { app } from 'electron'
+import { installExtension, VUEJS_DEVTOOLS } from 'electron-devtools-installer'
 
 // Install `vue-devtools`
-require('electron').app.on('ready', () => {
-  const { default: installExtension, VUEJS_DEVTOOLS } = require('electron-devtools-installer')
+app.on('ready', () => {
   installExtension(VUEJS_DEVTOOLS)
     .then(() => {})
     .catch(err => {
       console.log('Unable to install `vue-devtools`: \n', err)
     })
 })
-
-/* eslint-enable */
-
-// Require `main` process to boot app
-require('./index')

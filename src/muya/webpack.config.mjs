@@ -1,13 +1,9 @@
-'use strict'
-
-process.env.BABEL_ENV = 'renderer'
-
-const path = require('path')
-const MiniCssExtractPlugin = require('mini-css-extract-plugin')
-const postcssPresetEnv = require('postcss-preset-env')
+import path from 'node:path'
+import MiniCssExtractPlugin from 'mini-css-extract-plugin'
+import postcssPresetEnv from 'postcss-preset-env'
 
 /** @type {import('webpack').Configuration} */
-module.exports = {
+export default {
   mode: 'production',
   devtool: 'hidden-nosources-source-map',
   optimization: {
@@ -15,12 +11,12 @@ module.exports = {
     minimize: true
   },
   entry: {
-    renderer: path.join(__dirname, './lib/index.js')
+    renderer: path.join(import.meta.dirname, './lib/index.js')
   },
   module: {
     rules: [
       {
-        test: require.resolve(path.join(__dirname, './lib/assets/libs/snap.svg-min.js')),
+        test: path.join(import.meta.dirname, './lib/assets/libs/snap.svg-min.js'),
         use: { loader: 'imports-loader', options: { wrapper: 'window', additionalCode: 'var module = { exports: 0 }' } }
       },
       {
@@ -53,11 +49,6 @@ module.exports = {
       {
         test: /\.html$/,
         use: 'vue-html-loader'
-      },
-      {
-        test: /\.js$/,
-        use: 'babel-loader',
-        exclude: /node_modules/
       },
       {
         test: /\.(png|jpe?g|gif|svg)(\?.*)?$/,
@@ -93,16 +84,16 @@ module.exports = {
     filename: 'index.min.js',
     libraryTarget: 'umd',
     library: 'Muya',
-    path: path.join(__dirname, './dist')
+    path: path.join(import.meta.dirname, './dist')
   },
   resolve: {
     alias: {
-      snapsvg: path.join(__dirname, './lib/assets/libs/snap.svg-min.js')
+      snapsvg: path.join(import.meta.dirname, './lib/assets/libs/snap.svg-min.js')
     },
     extensions: ['.js', '.vue', '.json', '.css', '.node'],
     fallback: {
       fs: false,
-      path: require.resolve('path-browserify')
+      path: 'path-browserify'
     }
   }
 }
