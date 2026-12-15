@@ -27,6 +27,7 @@
     "vue"
   ],
   "rules": {
+    "import/no-unresolved": ["error", { "ignore": ["[?](inline|raw|url)$"] }],
     "import/no-commonjs": "error",
     "arrow-parens": "off",
     "generator-star-spacing": "off",

@@ -1,3 +1,5 @@
+import path from 'path'
+import { pathToFileURL } from 'url'
 import EventEmitter from 'events'
 import { isLinux } from '../config'
 
@@ -79,13 +81,7 @@ class BaseWindow extends EventEmitter {
       titleBarStyle
     } = userPreference.getAll()
 
-    /* eslint-disable */
-    const baseUrl = process.env.NODE_ENV === 'development'
-      ? 'http://localhost:9091'
-      : `file://${__dirname}/index.html`
-    /* eslint-enable */
-
-    const url = new URL(baseUrl)
+    const url = pathToFileURL(path.join(__dirname, 'index.html'))
     url.searchParams.set('udp', paths.userDataPath)
     url.searchParams.set('debug', debug ? '1' : '0')
     url.searchParams.set('wid', windowId)

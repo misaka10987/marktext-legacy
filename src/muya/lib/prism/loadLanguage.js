@@ -1,6 +1,8 @@
 import components from 'prismjs/components.js'
 import getLoader from 'prismjs/dependencies'
-import { getDefer } from '../utils'
+
+const grammars = import.meta.glob('/node_modules/prismjs/components/prism-*.min.js')
+
 /**
  * The set of all languages which have been loaded using the below function.
  *
@@ -52,36 +54,29 @@ function initLoadLanguage (Prism) {
       langs = [langs]
     }
 
-    const promises = []
+    const results = []
     // The user might have loaded languages via some other way or used `prism.js` which already includes some
     // We don't need to validate the ids because `getLoader` will ignore invalid ones
     const loaded = [...loadedLanguages, ...Object.keys(Prism.languages)]
 
-    getLoader(components, langs, loaded).load(async lang => {
-      const defer = getDefer()
-      promises.push(defer.promise)
-      if (!(lang in components.languages)) {
-        defer.resolve({
-          lang,
-          status: 'noexist'
-        })
-      } else if (loadedLanguages.has(lang)) {
-        defer.resolve({
-          lang,
-          status: 'cached'
-        })
-      } else {
-        delete Prism.languages[lang]
-        await import('prismjs/components/prism-' + lang)
-        defer.resolve({
-          lang,
-          status: 'loaded'
-        })
-        loadedLanguages.add(lang)
-      }
-    })
+    const install = async lang => {
+      if (!(lang in components.languages)) return { lang, status: 'noexist' }
+      if (loadedLanguages.has(lang)) return { lang, status: 'cached' }
 
-    return Promise.all(promises)
+      const load = grammars[`/node_modules/prismjs/components/prism-${lang}.min.js`]
+      if (!load) return { lang, status: 'noexist' }
+      const { default: register } = await load()
+      delete Prism.languages[lang]
+      register(Prism)
+      loadedLanguages.add(lang)
+      return { lang, status: 'loaded' }
+    }
+
+    // Register each grammar after the languages it extends.
+    for (const lang of getLoader(components, langs, loaded).getIds()) {
+      results.push(await install(lang))
+    }
+    return results
   }
 }
 

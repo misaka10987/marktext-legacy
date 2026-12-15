@@ -1,4 +1,4 @@
-import { GitRevisionPlugin } from 'git-revision-webpack-plugin'
+import { execFileSync } from 'node:child_process'
 import pkg from '../package.json' with { type: 'json' }
 
 const { version } = pkg
@@ -7,9 +7,8 @@ const getEnvironmentDefinitions = function () {
   let shortHash = 'N/A'
   let fullHash = 'N/A'
   try {
-    const gitRevisionPlugin = new GitRevisionPlugin()
-    shortHash = gitRevisionPlugin.version()
-    fullHash = gitRevisionPlugin.commithash()
+    shortHash = execFileSync('git', ['rev-parse', '--short', 'HEAD']).toString().trim()
+    fullHash = execFileSync('git', ['rev-parse', 'HEAD']).toString().trim()
   } catch(_) {
     // Ignore error if we build without git.
   }

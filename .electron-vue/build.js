@@ -1,132 +1,164 @@
-process.env.NODE_ENV = 'production'
-
-import cfonts from 'cfonts'
-import path from 'node:path'
-import chalk from 'chalk'
-import { deleteSync } from 'del'
 import fs from 'fs-extra'
-import webpack from 'webpack'
-import Listr from 'listr'
+import path from 'node:path'
+import { spawn } from 'node:child_process'
+import { isBuiltin } from 'node:module'
+import { build } from 'vite'
+import { optimize } from 'svgo'
+import prism from './prism.js'
+import vue from '@vitejs/plugin-vue2'
+import postcssPresetEnv from 'postcss-preset-env'
+import pkg from '../package.json' with { type: 'json' }
+import { getEnvironmentDefinitions, getRendererEnvironmentDefinitions } from './marktextEnvironment.js'
 
-const { default: mainConfig } = await import('./webpack.main.config.js')
-const { default: rendererConfig } = await import('./webpack.renderer.config.js')
+const { dependencies } = pkg
+const target = process.argv[2]
+const dev = target === 'dev'
+const out = 'dist/electron'
+process.env.NODE_ENV = dev ? 'development' : 'production'
+if (dev) await import('dotenv/config')
 
-const doneLog = chalk.bgGreen.white(' DONE ') + ' '
-const errorLog = chalk.bgRed.white(' ERROR ') + ' '
-const okayLog = chalk.bgBlue.white(' OKAY ') + ' '
-const isCI = process.env.CI || false
-
-if (process.env.BUILD_TARGET === 'clean') clean()
-else if (process.env.BUILD_TARGET === 'web') web()
-else build()
-
-function clean () {
-  deleteSync(['build/*', '!build/icons', '!build/icons/icon.*'])
-  console.log(`\n${doneLog}\n`)
-  process.exit()
+// Existing <use> elements expect an object with a URL. Keep symbols in the
+// document so file:// windows and standalone Muya need no sprite server.
+function icons () {
+  return {
+    name: 'marktext-icons',
+    enforce: 'pre',
+    load (id) {
+      if (!id.endsWith('.svg') || !id.includes('/assets/icons/')) return
+      const name = 'mt-' + path.basename(id, '.svg')
+      const { data: svg } = optimize(fs.readFileSync(id, 'utf8'), {
+        plugins: ['preset-default', { name: 'prefixIds', params: { prefix: name } }]
+      })
+      const symbol = svg.replace('<svg', '<symbol id="' + name + '"').replace('</svg>', '</symbol>')
+      return `document.body.insertAdjacentHTML('beforeend', ${JSON.stringify('<svg style="display:none">' + symbol + '</svg>')})
+        export default { url: '#${name}' }`
+    }
+  }
 }
 
-async function build () {
-  greeting()
+function resources () {
+  return {
+    name: 'marktext-resources',
+    async writeBundle () {
+      await fs.copy('src/index.html', out + '/index.html')
+      await fs.copy('static', out + '/static')
+      await fs.copy('src/muya/themes', out + '/static/themes')
+      await fs.copy('node_modules/codemirror/mode', out + '/codemirror/mode')
+    },
+    buildStart () {
+      this.addWatchFile('src/index.html')
+    }
+  }
+}
 
-  deleteSync(['dist/electron/*', '!.gitkeep'])
-  deleteSync(['static/themes/*'])
+// Electron resolves installed packages at runtime. Bundle browser-only
+// dependencies and asset imports so Vite can transform them.
+function external (id) {
+  if (isBuiltin(id) || ['electron', 'dotenv/config', 'electron-devtools-installer'].includes(id)) return true
+  if (id.includes('?') || ['vue', 'mermaid', 'vega-embed'].includes(id)) return false
+  return Object.hasOwn(dependencies, id) || /^(element-ui|@electron\/remote)\//.test(id)
+}
 
-  const from = path.resolve(import.meta.dirname, '../src/muya/themes')
-  const to = path.resolve(import.meta.dirname, '../static/themes')
-  await fs.copy(from, to)
-
-  let results = ''
-
-  const tasks = new Listr(
-    [
+function config (name) {
+  const main = name === 'main'
+  const muya = name === 'muya'
+  const alias = {
+    '@': path.resolve('src/renderer'),
+    common: path.resolve('src/common'),
+    main: path.resolve('src/main'),
+    muya: path.resolve('src/muya'),
+    vue: 'vue/dist/vue.esm.js',
+    snapsvg: path.resolve('src/muya/lib/assets/libs/snap.svg-min.js')
+  }
+  if (muya) alias.path = 'path-browserify'
+  const entries = {
+    main: dev ? 'main/index.dev.js' : 'main/index.js',
+    muya: 'muya/lib/index.js',
+    renderer: 'renderer/main.js'
+  }
+  return {
+    configFile: false,
+    mode: process.env.NODE_ENV,
+    publicDir: false,
+    base: './',
+    resolve: { alias, extensions: ['.js', '.ts', '.vue', '.json', '.css', '.node', '.mjs'] },
+    plugins: [
+      !main && vue(),
+      prism,
+      icons(),
+      name === 'renderer' && resources(),
       {
-        title: 'building main process',
-        task: async () => {
-          await pack(mainConfig)
-            .then(result => {
-              results += result + '\n\n'
-            })
-            .catch(err => {
-              console.log(`\n  ${errorLog}failed to build main process`)
-              console.error(`\n${err}\n`)
-              process.exit(1)
-            })
-        }
-      },
-      {
-        title: 'building renderer process',
-        task: async () => {
-          await pack(rendererConfig)
-            .then(result => {
-              results += result + '\n\n'
-            })
-            .catch(err => {
-              console.log(`\n  ${errorLog}failed to build renderer process`)
-              console.error(`\n${err}\n`)
-              process.exit(1)
-            })
+        name: 'snap-browser',
+        enforce: 'pre',
+        load (id) {
+          if (id.endsWith('/snap.svg-min.js')) {
+            // The vendored browser build assigns to a free eve variable.
+            const code = fs.readFileSync(id, 'utf8')
+            return `(function(module, exports, define, eve){${code}\n}).call(window); export default window.Snap`
+          }
         }
       }
     ],
-    { concurrent: 2 }
-  )
-
-  await tasks
-    .run()
-    .then(() => {
-      process.stdout.write('\x1B[2J\x1B[0f')
-      console.log(`\n\n${results}`)
-      console.log(`${okayLog}take it away ${chalk.yellow('`electron-builder`')}\n`)
-      process.exit()
-    })
-    .catch(err => {
-      process.exit(1)
-    })
-}
-
-function pack (config) {
-  return new Promise((resolve, reject) => {
-    webpack(config, (err, stats) => {
-      if (err) reject(err.stack || err)
-      else if (stats.hasErrors()) {
-        let err = ''
-
-        stats.toString({
-          chunks: false,
-          colors: true
-        })
-        .split(/\r?\n/)
-        .forEach(line => {
-          err += `    ${line}\n`
-        })
-
-        reject(err)
-      } else {
-        resolve(stats.toString({
-          chunks: false,
-          colors: true
-        }))
+    css: { postcss: { plugins: [postcssPresetEnv({ stage: 0 })] } },
+    define: {
+      ...(main ? getEnvironmentDefinitions() : getRendererEnvironmentDefinitions()),
+      'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV),
+      'process.env.UNSPLASH_ACCESS_KEY': JSON.stringify(process.env.UNSPLASH_ACCESS_KEY) || 'undefined',
+      ...(dev ? { __nodeModules: JSON.stringify(path.resolve('node_modules')), __static: JSON.stringify(path.resolve('static')) } : {})
+    },
+    build: {
+      target: main ? 'node24' : 'chrome140',
+      outDir: muya ? 'src/muya/dist' : out,
+      emptyOutDir: muya,
+      watch: dev ? {} : null,
+      sourcemap: true,
+      minify: !dev && 'esbuild',
+      cssCodeSplit: false,
+      reportCompressedSize: false,
+      lib: {
+        entry: 'src/' + entries[name],
+        name: 'Muya',
+        formats: [muya ? 'umd' : 'cjs'],
+        fileName: () => muya ? 'index.min.js' : name + '.js',
+        cssFileName: muya ? 'index.min' : name
+      },
+      rollupOptions: {
+        external: muya ? [] : external,
+        output: { sourcemapExcludeSources: !dev, interop: 'auto', dynamicImportInCjs: false }
       }
-    })
-  })
-}
-
-function greeting () {
-  const cols = process.stdout.columns
-  let text = ''
-
-  if (cols > 155) text = 'building marktext'
-  else if (cols > 76) text = 'building|marktext'
-  else text = false
-
-  if (text && !isCI) {
-    cfonts.say(text, {
-      colors: ['yellow'],
-      font: 'simple3d',
-      space: false
-    })
-  } else {
-    console.log(chalk.yellow.bold('\n  building marktext'))
+    }
   }
 }
+
+async function run () {
+  if (!target || dev || target === 'clean') await fs.emptyDir(out)
+  if (target === 'clean') return
+  const names = !target || dev ? ['main', 'renderer'] : [target]
+  const electron = dev && (await import('electron')).default
+  const ready = new Set()
+  let child
+  for (const name of names) {
+    const result = await build(config(name))
+    if (!dev) continue
+    result.on('event', event => {
+      if (event.code === 'START') ready.delete(name)
+      if (event.code === 'ERROR') console.error(event.error)
+      if (event.code === 'BUNDLE_END') {
+        ready.add(name)
+        event.result.close()
+      }
+      if (event.code !== 'END' || ready.size < names.length) return
+      if (child) child.kill()
+      const app = spawn(electron, [path.resolve(out, 'main.js')], { stdio: 'inherit' })
+      child = app
+      app.on('exit', code => {
+        if (child === app) process.exit(code || 0)
+      })
+    })
+  }
+}
+
+run().catch(error => {
+  console.error(error)
+  process.exitCode = 1
+})

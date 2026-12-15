@@ -16,6 +16,8 @@ test.describe('Check Launch MarkText', async () => {
   })
 
   test('Empty MarkText', async () => {
+    await expect(page.locator('[contenteditable=true]').first()).toBeVisible()
+    await expect.poll(() => page.evaluate(() => !!window.Prism?.languages.yaml)).toBe(true)
     const title = await page.title()
     expect(/^MarkText|Untitled-1 - MarkText$/.test(title)).toBeTruthy()
   })

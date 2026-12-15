@@ -10,7 +10,7 @@ git clone https://github.com/marktext/marktext.git
 
 Before you can get started developing, you need set up your build environment:
 
-- Bun 1.4.5 and Node.js 24.x (used by Webpack and the Electron build tools)
+- Bun 1.4.5 and Node.js 24.x (used by Vite and the Electron build tools)
 - Python 3.11 for the legacy node-gyp toolchain
 - C++ compiler and development tools
 - Build is supported on Linux, macOS and Windows
@@ -55,6 +55,19 @@ $ bun run <script>
 | `dev`           | Build and run MarkText in developer mode         |
 | `lint`          | Lint code style                                  |
 | `test`          | Run unit and end-to-end tests                    |
-| `unit`          | Run unit tests                                   |
+| `unit`          | Run Vitest unit tests                            |
 
 For more scripts please see `package.json`.
+
+### Vite builds
+
+`bun run pack` builds both Electron processes in `dist/electron`. Use
+`pack:main` or `pack:renderer` to rebuild just one. The Vite configuration in
+`.electron-vue/build.js` emits CommonJS so the local HTML entry can load Node
+dependencies and native modules through Electron. Both development and packaged
+windows load the same local HTML. `bun run dev` watches both bundles and restarts
+Electron after a successful rebuild. Save changes in the editor before editing
+the application source.
+
+`bun run build:muya` builds the standalone UMD library and stylesheet in
+`src/muya/dist`. Run `bun run lint` and `bun run typecheck` separately from Vite.

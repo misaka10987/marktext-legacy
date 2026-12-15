@@ -16,7 +16,7 @@
           @drop="dropHandler"
         >
           <div class="img-wrapper">
-            <img :src="`${importIcon.url}`" alt="import file">
+            <img :src="importIcon" alt="import file">
           </div>
           <div>Import or Open</div>
           <p> Drop here to get you stuff into MarkText</p>
@@ -36,7 +36,7 @@
 <script>
 import bus from '@/bus'
 import { ipcRenderer, webUtils } from 'electron'
-import importIcon from '@/assets/icons/import_file.svg'
+import importIcon from '@/assets/icons/import_file.svg?url'
 
 export default {
   data () {
