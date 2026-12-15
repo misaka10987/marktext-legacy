@@ -38,9 +38,10 @@ jobs:
             gnome-keyring libsecret-1-dev libfontconfig-dev xvfb xauth rpm
       - &setup
         uses: ./.github/actions/setup
-      - name: Lint and check licenses
+      - name: Lint, type-check and check licenses
         run: |
           bun run lint
+          bun run typecheck
           bun run validate-licenses
       - run: ELECTRON_DISABLE_SANDBOX=1 xvfb-run -a bun run test
       - name: Package Linux

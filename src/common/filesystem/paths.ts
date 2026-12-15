@@ -33,7 +33,7 @@ export const IMAGE_EXTENSIONS = Object.freeze([
  *
  * @param {string} filename Path or filename
  */
-export const hasMarkdownExtension = filename => {
+export const hasMarkdownExtension = (filename: unknown) => {
   if (!filename || typeof filename !== 'string') return false
   return MARKDOWN_EXTENSIONS.some(ext => filename.toLowerCase().endsWith(`.${ext}`))
 }
@@ -43,7 +43,7 @@ export const hasMarkdownExtension = filename => {
  *
  * @param {string} filepath The path
  */
-export const isImageFile = filepath => {
+export const isImageFile = (filepath: string) => {
   const extname = path.extname(filepath)
   return isFile(filepath) && IMAGE_EXTENSIONS.some(ext => {
     const EXT_REG = new RegExp(ext, 'i')
@@ -56,7 +56,7 @@ export const isImageFile = filepath => {
  *
  * @param {string} filepath The path or link path.
  */
-export const isMarkdownFile = filepath => {
+export const isMarkdownFile = (filepath: string) => {
   if (!isFile2(filepath)) return false
 
   // Check symbolic link.
@@ -74,7 +74,7 @@ export const isMarkdownFile = filepath => {
  * @param {string} pathB The second path.
  * @param {boolean} [isNormalized] Are both paths already normalized.
  */
-export const isSamePathSync = (pathA, pathB, isNormalized = false) => {
+export const isSamePathSync = (pathA: string, pathB: string, isNormalized = false) => {
   if (!pathA || !pathB) return false
   const a = isNormalized ? pathA : path.normalize(pathA)
   const b = isNormalized ? pathB : path.normalize(pathB)
@@ -100,7 +100,7 @@ export const isSamePathSync = (pathA, pathB, isNormalized = false) => {
  * @param {string} dir The parent directory.
  * @param {string} child The file or directory path to check.
  */
-export const isChildOfDirectory = (dir, child) => {
+export const isChildOfDirectory = (dir: string, child: string) => {
   if (!dir || !child) return false
   const relative = path.relative(dir, child)
   return relative && !relative.startsWith('..') && !path.isAbsolute(relative)
