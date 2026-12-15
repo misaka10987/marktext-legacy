@@ -1,0 +1,38 @@
+diff --git a/src/FontDescriptor.h b/src/FontDescriptor.h
+--- a/src/FontDescriptor.h
++++ b/src/FontDescriptor.h
+@@ -92 +92 @@
+-      delete path;
++      delete[] path;
+@@ -95 +95 @@
+-      delete postscriptName;
++      delete[] postscriptName;
+@@ -98 +98 @@
+-      delete family;
++      delete[] family;
+@@ -101 +101 @@
+-      delete style;
++      delete[] style;
+diff --git a/src/FontManagerWindows.cc b/src/FontManagerWindows.cc
+--- a/src/FontManagerWindows.cc
++++ b/src/FontManagerWindows.cc
+@@ -74 +74 @@
+-    delete str;
++    delete[] str;
+@@ -145,5 +145,5 @@
+-      delete psName;
+-      delete name;
+-      delete postscriptName;
+-      delete family;
+-      delete style;
++      delete[] psName;
++      delete[] name;
++      delete[] postscriptName;
++      delete[] family;
++      delete[] style;
+@@ -438 +438 @@
+-    delete familyName;
++    delete[] familyName;
+@@ -485 +485 @@
+-  delete str;
++  delete[] str;

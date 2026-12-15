@@ -1,4 +1,8 @@
+import { vi } from 'vitest'
 import { SpellChecker } from '../../../src/renderer/spellchecker/index.js'
+
+// extractWord is pure. The native spellchecker is compiled for Electron, not Node.
+vi.mock('@hfelix/electron-spellchecker', () => ({}))
 
 const basicCheck = 'Lorem ipsum dolor'
 const basicText = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Fusce pharetra turpis in ante viverra, sit amet euismod tortor rutrum. Sed eu libero velit. Aliquam erat volutpat. Sed ullamcorper ultricies auctor. Vestibulum vitae odio eleifend, finibus justo a, vestibulum orci.'
