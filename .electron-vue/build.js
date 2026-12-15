@@ -1,18 +1,15 @@
-'use strict'
-
 process.env.NODE_ENV = 'production'
 
-const { say } = require('cfonts')
-const path = require('path')
-const chalk = require('chalk').default
-const { deleteSync } = require('del')
-const fs = require('fs-extra')
-const webpack = require('webpack')
-const Listr = require('listr')
+import cfonts from 'cfonts'
+import path from 'node:path'
+import chalk from 'chalk'
+import { deleteSync } from 'del'
+import fs from 'fs-extra'
+import webpack from 'webpack'
+import Listr from 'listr'
 
-
-const mainConfig = require('./webpack.main.config')
-const rendererConfig = require('./webpack.renderer.config')
+const { default: mainConfig } = await import('./webpack.main.config.js')
+const { default: rendererConfig } = await import('./webpack.renderer.config.js')
 
 const doneLog = chalk.bgGreen.white(' DONE ') + ' '
 const errorLog = chalk.bgRed.white(' ERROR ') + ' '
@@ -35,8 +32,8 @@ async function build () {
   deleteSync(['dist/electron/*', '!.gitkeep'])
   deleteSync(['static/themes/*'])
 
-  const from = path.resolve(__dirname, '../src/muya/themes')
-  const to = path.resolve(__dirname, '../static/themes')
+  const from = path.resolve(import.meta.dirname, '../src/muya/themes')
+  const to = path.resolve(import.meta.dirname, '../static/themes')
   await fs.copy(from, to)
 
   let results = ''
@@ -124,7 +121,7 @@ function greeting () {
   else text = false
 
   if (text && !isCI) {
-    say(text, {
+    cfonts.say(text, {
       colors: ['yellow'],
       font: 'simple3d',
       space: false

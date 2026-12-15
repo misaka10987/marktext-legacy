@@ -24,9 +24,9 @@
     "test": "bun run unit && bun run e2e",
     "test:specs": "tsx test/specs/commonMark/run.spec.js && tsx test/specs/gfm/run.spec.js",
     "typecheck": "tsc --noEmit",
-    "unit": "cross-env NODE_ENV=test ELECTRON_DISABLE_SECURITY_WARNINGS=true karma start test/unit/karma.conf.js",
+    "unit": "cross-env NODE_ENV=test ELECTRON_DISABLE_SECURITY_WARNINGS=true karma start test/unit/karma.conf.mjs",
     "preinstall": "node .electron-vue/preinstall.js",
-    "build:muya": "cd src/muya && webpack --progress --config webpack.config.js",
+    "build:muya": "cd src/muya && webpack --progress --config webpack.config.mjs",
     "release:muya": "bun run build:muya && cd src/muya && bun publish",
     "rebuild": "electron-builder install-app-deps",
     "gen-third-party": "node tools/generateThirdPartyLicense.js",
@@ -55,6 +55,7 @@
     "electron-window-state": "^5.0.3",
     "element-resize-detector": "^1.2.4",
     "element-ui": "^2.15.14",
+    "fflate": "^0.8.2",
     "flowchart.js": "^1.18.1",
     "fontmanager-redux": "^1.1.0",
     "fs-extra": "^11.4.1",
@@ -87,18 +88,12 @@
     "webfontloader": "^1.6.28"
   },
   "devDependencies": {
-    "@babel/core": "^8.1.7",
-    "@babel/preset-env": "^8.1.5",
-    "@babel/preset-typescript": "8",
     "@markedjs/html-differ": "^5.0.5",
     "@playwright/test": "^1.66.0",
     "@types/fs-extra": "11",
     "@types/node": "24",
     "@typescript-eslint/parser": "8",
     "ajv": "^8.17.1",
-    "babel-loader": "^10.1.1",
-    "babel-plugin-component": "^1.1.1",
-    "babel-plugin-istanbul": "^8.0.0",
     "cfonts": "^3.3.1",
     "chai": "^6.3.0",
     "chalk": "^6.0.1",
@@ -125,6 +120,7 @@
     "git-revision-webpack-plugin": "^5.0.0",
     "html-webpack-plugin": "^5.6.8",
     "imports-loader": "^5.0.0",
+    "istanbul-lib-instrument": "^6.0.3",
     "karma": "^6.4.4",
     "karma-coverage": "^2.2.1",
     "karma-electron": "^7.3.0",
@@ -152,7 +148,7 @@
     "tsx": "^4.21.0",
     "typescript": "5.9.3",
     "vue-html-loader": "^1.2.4",
-    "vue-loader": "^15.11.1",
+    "vue-loader": "15.11.1",
     "vue-template-compiler": "^2.7.16",
     "webpack": "^5.113.0",
     "webpack-bundle-analyzer": "^5.4.3",
@@ -172,6 +168,7 @@
   "packageManager": "bun@1.4.5",
   "patchedDependencies": {
     "@hfelix/spellchecker@4.1.0": "patches/@hfelix%2Fspellchecker@4.1.0.patch",
-    "cld@2.7.1": "patches/cld@2.7.1.patch"
+    "cld@2.7.1": "patches/cld@2.7.1.patch",
+    "vue-loader@15.11.1": "patches/vue-loader@15.11.1.patch"
   }
 }

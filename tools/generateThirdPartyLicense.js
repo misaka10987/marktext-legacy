@@ -1,9 +1,7 @@
-'use strict'
-
-const path = require('path')
-const fs = require('fs')
-const thirdPartyChecker = require('../.electron-vue/thirdPartyChecker.js')
-const rootDir = path.resolve(__dirname, '..')
+import path from 'node:path'
+import fs from 'node:fs'
+import thirdPartyChecker from '../.electron-vue/thirdPartyChecker.js'
+const rootDir = path.resolve(import.meta.dirname, '..')
 
 const additionalPackages = {
   hunspell: {

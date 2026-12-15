@@ -1,5 +1,5 @@
-const { expect, test } = require('@playwright/test')
-const { launchElectron } = require('./helpers')
+import { expect, test } from '@playwright/test'
+import { launchElectron } from './helpers.js'
 
 test.describe('Check Launch MarkText', async () => {
   let app = null

@@ -1,5 +1,7 @@
-const { GitRevisionPlugin } = require('git-revision-webpack-plugin')
-const { version } = require('../package.json')
+import { GitRevisionPlugin } from 'git-revision-webpack-plugin'
+import pkg from '../package.json' with { type: 'json' }
+
+const { version } = pkg
 
 const getEnvironmentDefinitions = function () {
   let shortHash = 'N/A'
@@ -32,7 +34,4 @@ const getRendererEnvironmentDefinitions = function () {
   }
 }
 
-module.exports = {
-  getEnvironmentDefinitions: getEnvironmentDefinitions,
-  getRendererEnvironmentDefinitions: getRendererEnvironmentDefinitions
-}
+export { getEnvironmentDefinitions, getRendererEnvironmentDefinitions }

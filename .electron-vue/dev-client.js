@@ -1,4 +1,4 @@
-const hotClient = require('webpack-hot-middleware/client?reload=true')
+import hotClient from 'webpack-hot-middleware/client.js?reload=true'
 
 hotClient.subscribe(event => {
   /**

@@ -1,13 +1,13 @@
 // This file is copy from https://github.com/markedjs/marked/blob/master/test/specs/gfm/getSpecs.js
 // And for custom use.
-import { removeCustomClass } from '../help'
-import { writeResult } from '../commonMark/run.spec'
-import { MT_MARKED_OPTIONS } from '../config'
-const cheerio = require('cheerio')
-const marked = require('../../../src/muya/lib/parser/marked/index.js').default
-const HtmlDiffer = require('@markedjs/html-differ').HtmlDiffer
-const fs = require('fs')
-const path = require('path')
+import { removeCustomClass } from '../help.js'
+import { writeResult } from '../commonMark/run.spec.js'
+import { MT_MARKED_OPTIONS } from '../config.js'
+import * as cheerio from 'cheerio'
+import marked from '../../../src/muya/lib/parser/marked/index.js'
+import { HtmlDiffer } from '@markedjs/html-differ'
+import fs from 'fs'
+import path from 'path'
 
 const options = { ignoreSelfClosingSlash: true, ignoreAttributes: ['id', 'class'] }
 
@@ -56,12 +56,8 @@ const diffAndGenerateResult = async () => {
       spec.shouldFail = true
     }
   })
-  fs.writeFileSync(path.resolve(__dirname, `./gfm.${version}.json`), JSON.stringify(specs, null, 2) + '\n')
+  fs.writeFileSync(path.resolve(import.meta.dirname, `./gfm.${version}.json`), JSON.stringify(specs, null, 2) + '\n')
   writeResult(version, specs, markedSpecs, 'gfm')
 }
 
-try {
-  diffAndGenerateResult()
-} catch (err) {
-  console.log(err)
-}
+await diffAndGenerateResult()

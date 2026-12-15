@@ -1,6 +1,4 @@
-'use strict'
-
-const checker = require('license-checker')
+import checker from 'license-checker'
 
 const getLicenses = (rootDir, callback) => {
   checker.init({
@@ -31,7 +29,7 @@ const validateLicenses = rootDir => {
   })
 }
 
-module.exports = {
+export default {
   getLicenses: getLicenses,
   validateLicenses: validateLicenses
 }

@@ -1,0 +1,99 @@
+{
+  "root": true,
+  "parserOptions": {
+    "ecmaVersion": 2024,
+    "ecmaFeatures": {
+      "impliedStrict": true
+    },
+    "sourceType": "module"
+  },
+  "env": {
+    "browser": true,
+    "es6": true,
+    "node": true
+  },
+  "extends": [
+    "standard",
+    "eslint:recommended",
+    "plugin:vue/base",
+    "plugin:import/errors",
+    "plugin:import/warnings"
+  ],
+  "globals": {
+    "__static": true
+  },
+  "plugins": [
+    "html",
+    "vue"
+  ],
+  "rules": {
+    "import/no-commonjs": "error",
+    "arrow-parens": "off",
+    "generator-star-spacing": "off",
+    "no-console": "off",
+    "no-debugger": "off",
+    "no-return-assign": "warn",
+    "no-new": "off",
+    "semi": [
+      2,
+      "never"
+    ],
+    "require-atomic-updates": "off",
+    "prefer-const": "off",
+    "no-mixed-operators": "off",
+    "no-prototype-builtins": "off",
+    "no-return-await": "off",
+    "accessor-pairs": "off",
+    "template-curly-spacing": "off",
+    "indent": "off"
+  },
+  "overrides": [
+    {
+      "files": [
+        "*.ts"
+      ],
+      "parser": "@typescript-eslint/parser",
+      "rules": {
+        "no-undef": "off"
+      }
+    }
+  ],
+  "settings": {
+    "import/ignore": ["node_modules[/\\\\]html-tags[/\\\\]"],
+    "import/parsers": {
+      "@typescript-eslint/parser": [
+        ".ts"
+      ]
+    },
+    "import/resolver": {
+      "alias": {
+        "map": [
+          [
+            "common",
+            "./src/common"
+          ],
+          [
+            "@",
+            "./src/renderer"
+          ],
+          [
+            "muya",
+            "./src/muya"
+          ]
+        ],
+        "extensions": [
+          ".js",
+          ".ts",
+          ".vue",
+          ".json",
+          ".css",
+          ".node"
+        ]
+      }
+    }
+  },
+  "ignorePatterns": [
+    "node_modules",
+    "src/muya/dist/**/*"
+  ]
+}

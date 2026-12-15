@@ -1,8 +1,7 @@
-'use strict'
-const fs = require('fs')
-const path = require('path')
-const { exec: execNode  } = require("child_process")
-const util = require('util')
+import fs from 'node:fs'
+import path from 'node:path'
+import { exec as execNode } from 'node:child_process'
+import util from 'node:util'
 
 const exec = util.promisify(execNode)
 
@@ -48,4 +47,4 @@ const afterPack = async (context) => {
   }
 }
 
-exports.default = afterPack
+export default afterPack

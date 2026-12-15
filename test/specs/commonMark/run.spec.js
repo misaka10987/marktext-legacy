@@ -1,11 +1,11 @@
 // This file is copy from marked and modified.
-import { removeCustomClass, padding } from '../help'
-import { MT_MARKED_OPTIONS } from '../config'
-const { marked: markedJs } = require('marked')
-const marked = require('../../../src/muya/lib/parser/marked/index.js').default
-const HtmlDiffer = require('@markedjs/html-differ').HtmlDiffer
-const fs = require('fs')
-const path = require('path')
+import { removeCustomClass, padding } from '../help.js'
+import { MT_MARKED_OPTIONS } from '../config.js'
+import { marked as markedJs } from 'marked'
+import marked from '../../../src/muya/lib/parser/marked/index.js'
+import { HtmlDiffer } from '@markedjs/html-differ'
+import fs from 'fs'
+import path from 'path'
 
 const options = { ignoreSelfClosingSlash: true, ignoreAttributes: ['id', 'class'] }
 
@@ -86,7 +86,7 @@ export const writeResult = (version, specs, markedSpecs, type = 'commonmark') =>
       result += '```\n\n'
     })
   const failedPath = type === 'commonmark' ? `./${type}.${version}.md` : `../gfm/${type}.${version}.md`
-  fs.writeFileSync(path.join(__dirname, failedPath), result)
+  fs.writeFileSync(path.join(import.meta.dirname, failedPath), result)
   // compare with markedjs
   let compareResult = '## Compare with `marked.js`\n\n'
   compareResult += `Marked.js failed examples count: ${markedSpecs.filter(s => s.shouldFail).length}\n`
@@ -114,7 +114,7 @@ export const writeResult = (version, specs, markedSpecs, type = 'commonmark') =>
 
   compareResult += `There are ${count} examples are different with marked.js.`
   const comparePath = type === 'commonmark' ? './compare.marked.md' : '../gfm/compare.marked.md'
-  fs.writeFileSync(path.join(__dirname, comparePath), compareResult)
+  fs.writeFileSync(path.join(import.meta.dirname, comparePath), compareResult)
 }
 
 const diffAndGenerateResult = async () => {
@@ -127,12 +127,10 @@ const diffAndGenerateResult = async () => {
       spec.shouldFail = true
     }
   })
-  fs.writeFileSync(path.join(__dirname, `./commonmark.${version}.json`), JSON.stringify(specs, null, 2) + '\n')
+  fs.writeFileSync(path.join(import.meta.dirname, `./commonmark.${version}.json`), JSON.stringify(specs, null, 2) + '\n')
   writeResult(version, specs, markedSpecs, 'commonmark')
 }
 
-try {
-  diffAndGenerateResult()
-} catch (err) {
-  console.log(err)
+if (import.meta.main) {
+  await diffAndGenerateResult()
 }
