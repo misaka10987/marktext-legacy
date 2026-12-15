@@ -1,0 +1,32 @@
+name: Upload package
+description: Rename one installer or archive and upload it without a ZIP wrapper
+inputs:
+  os:
+    description: Platform name
+    required: true
+  format:
+    description: Output extension including any installer suffix
+    required: true
+runs:
+  using: composite
+  steps:
+    - id: rename
+      shell: bash
+      env:
+        PLATFORM: ${{ inputs.os }}
+        FORMAT: ${{ inputs.format }}
+      run: |
+        shopt -s nullglob
+        files=(build/*."${FORMAT#setup.}")
+        if (( ${#files[@]} != 1 )); then
+          echo "Expected one $FORMAT package, found ${#files[@]}" >&2
+          exit 1
+        fi
+        path="build/marktext-$PLATFORM-$(node -p process.arch).$FORMAT"
+        mv "${files[0]}" "$path"
+        echo "path=$path" >> "$GITHUB_OUTPUT"
+    - uses: actions/upload-artifact@v7
+      with:
+        path: ${{ steps.rename.outputs.path }}
+        archive: false
+        if-no-files-found: error
