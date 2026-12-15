@@ -61,6 +61,8 @@
         }
       }
     </style>
+    <!-- Runtime themes and editor preferences are appended to the head after these defaults. -->
+    <link rel="stylesheet" href="./renderer.css">
   </head>
   <body autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
     <!-- Vue app -->
@@ -103,11 +105,11 @@
       })
     </script>
 
-    <link rel="stylesheet" href="./renderer.css">
     <script>
       // External Vue dependencies read the runtime environment before app initialization.
       process.env.NODE_ENV ||= 'production'
-      require('./renderer.js')
+      const { fileURLToPath } = require('url')
+      require(fileURLToPath(new URL('./renderer.js', window.location.href)))
     </script>
   </body>
 </html>
