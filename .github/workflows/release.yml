@@ -1,118 +1,35 @@
-name: Build and release
+name: release
 
 on:
-  push:
-    branches: [main, 'release-v*', master, develop]
-    paths-ignore: ['docs/**']
-  pull_request:
-    branches: [main, master, develop]
-    paths-ignore: ['docs/**']
-  workflow_dispatch:
-    inputs:
-      dry_run:
-        description: Build and upload packages without publishing a release
-        type: boolean
-        default: true
+  workflow_run:
+    # The build run includes the reusable package workflow and its artifacts.
+    workflows: [build]
+    types: [completed]
+    branches: [main]
 
 permissions:
-  contents: read
-
-env:
-  CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-  MARKTEXT_EXIT_ON_ERROR: '1'
+  actions: read
+  contents: write
 
 jobs:
-  linux:
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - &checkout
-        uses: actions/checkout@v7
-        with:
-          lfs: true
-          persist-credentials: false
-      - name: Install Linux build dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y icnsutils graphicsmagick xz-utils libx11-dev libxkbfile-dev \
-            gnome-keyring libsecret-1-dev libfontconfig-dev xvfb xauth rpm
-      - &setup
-        uses: ./.github/actions/setup
-      - name: Lint, type-check and check licenses
-        run: |
-          bun run lint
-          bun run typecheck
-          bun run validate-licenses
-      - run: ELECTRON_DISABLE_SANDBOX=1 xvfb-run -a bun run test
-      - name: Package Linux
-        run: |
-          strip node_modules/@vscode/ripgrep-linux-*/bin/rg
-          bun run release:linux -c.npmRebuild=false --publish never
-      - &upload
-        uses: actions/upload-artifact@v7
-        with:
-          name: packages-${{ runner.os }}-${{ runner.arch }}
-          if-no-files-found: error
-          compression-level: 0
-          path: |
-            build/*.AppImage
-            build/*.deb
-            build/*.rpm
-            build/*.tar.gz
-            build/*.dmg
-            build/*.zip
-            build/*.exe
-
-  macos:
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [macos-latest, macos-26-intel]
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 45
-    steps:
-      - *checkout
-      - *setup
-      - run: bun run test
-      - name: Package macOS
-        run: |
-          arch=$(node -p process.arch)
-          bun run release:mac zip "--$arch" -c.npmRebuild=false --publish never
-          folder=build/mac
-          if [[ "$arch" == arm64 ]]; then folder=build/mac-arm64; fi
-          test -d "$folder/MarkText.app"
-          ln -s /Applications "$folder/Applications"
-          hdiutil create -volname MarkText -srcfolder "$folder" -format UDZO "build/marktext-$arch.dmg"
-      - *upload
-
-  windows:
-    runs-on: windows-latest
-    timeout-minutes: 45
-    steps:
-      - *checkout
-      - *setup
-      - run: bun run test
-      - run: bun run release:win '-c.npmRebuild=false' --publish never
-      - *upload
-
   publish:
-    needs: [linux, macos, windows]
-    if: >-
-      (github.event_name == 'push' &&
-       (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release-v'))) ||
-      (github.event_name == 'workflow_dispatch' && !inputs.dry_run)
+    if: github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    env:
+      COMMIT: ${{ github.event.workflow_run.head_sha }}
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ env.COMMIT }}
           sparse-checkout: package.json
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - uses: actions/download-artifact@v8
         with:
-          pattern: packages-*
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+          pattern: marktext-*
+          skip-decompress: true
           merge-multiple: true
           path: packages
       - name: Verify and publish packages
@@ -120,9 +37,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version=$(jq -er '.version | split("+")[0]' package.json)
-          tag="v${version}+build.${GITHUB_SHA:0:12}"
+          tag="v${version}+build.${COMMIT:0:7}"
           cd packages
-          sha256sum -- *.AppImage *.deb *.rpm *.tar.gz marktext-{arm64,x64}{.dmg,-mac.zip} *.exe *-win.zip > SHA256SUMS
-          gh release create "$tag" ./* --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" --prerelease --title "MarkText $tag" \
-            --notes "Automated build from $GITHUB_SHA. Packages are unsigned."
+          files=(marktext-linux-x64.{AppImage,deb,rpm,tar.gz}
+                 marktext-mac-{arm64,x64}.{dmg,zip}
+                 marktext-windows-x64.{setup.exe,zip})
+          sha256sum -- "${files[@]}" > SHA256SUMS
+          gh release create "$tag" "${files[@]}" SHA256SUMS --repo "$GITHUB_REPOSITORY" \
+            --target "$COMMIT" --prerelease --title "MarkText $tag" \
+            --notes "Automated build from $COMMIT. Packages are unsigned."
