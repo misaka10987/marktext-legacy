@@ -14,6 +14,7 @@ permissions:
 jobs:
   publish:
     if: github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success'
+    concurrency: publish-nightly
     runs-on: ubuntu-latest
     env:
       COMMIT: ${{ github.event.workflow_run.head_sha }}
@@ -37,12 +38,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version=$(jq -er '.version | split("+")[0]' package.json)
-          tag="v${version}+build.${COMMIT:0:7}"
+          title="MarkText v${version}+build.${COMMIT:0:7}"
           cd packages
           files=(marktext-linux-x64.{AppImage,deb,rpm,tar.gz}
                  marktext-mac-{arm64,x64}.{dmg,zip}
                  marktext-windows-x64.{setup.exe,zip})
           sha256sum -- "${files[@]}" > SHA256SUMS
-          gh release create "$tag" "${files[@]}" SHA256SUMS --repo "$GITHUB_REPOSITORY" \
-            --target "$COMMIT" --prerelease --title "MarkText $tag" \
-            --notes "Automated build from $COMMIT. Packages are unsigned."
+          notes="Automated build from $COMMIT. Packages are unsigned."
+          if gh release view nightly --repo "$GITHUB_REPOSITORY" > /dev/null; then
+            gh release upload nightly "${files[@]}" SHA256SUMS --repo "$GITHUB_REPOSITORY" --clobber
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/nightly" \
+              -f sha="$COMMIT" -F force=true
+            gh release edit nightly --repo "$GITHUB_REPOSITORY" --title "$title" --notes "$notes"
+          else
+            gh release create nightly "${files[@]}" SHA256SUMS --repo "$GITHUB_REPOSITORY" \
+              --target "$COMMIT" --prerelease --title "$title" --notes "$notes"
+          fi
