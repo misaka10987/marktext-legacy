@@ -12,6 +12,8 @@ const createMuyaContext = options => {
   ctx.options = Object.assign({}, MUYA_DEFAULT_OPTION, options)
   ctx.eventCenter = new EventCenter()
   ctx.contentState = new ContentState(ctx, ctx.options)
+  // A parser-only context has no mounted editor for asynchronous syntax highlighting.
+  ctx.contentState.render = () => {}
   return ctx
 }
 

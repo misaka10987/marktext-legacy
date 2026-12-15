@@ -7,6 +7,7 @@
 import 'dotenv/config'
 import { app } from 'electron'
 import { installExtension, VUEJS_DEVTOOLS } from 'electron-devtools-installer'
+import './index.js'
 
 // Install `vue-devtools`
 app.on('ready', () => {
