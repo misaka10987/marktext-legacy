@@ -27,11 +27,12 @@ function icons () {
       if (!id.endsWith('.svg') || !id.includes('/assets/icons/')) return
       const name = 'mt-' + path.basename(id, '.svg')
       const { data: svg } = optimize(fs.readFileSync(id, 'utf8'), {
-        plugins: ['preset-default', { name: 'prefixIds', params: { prefix: name } }]
+        plugins: ['preset-default', 'removeDimensions', { name: 'prefixIds', params: { prefix: name } }]
       })
+      const viewBox = svg.match(/<svg\b[^>]*\bviewBox="([^"]+)"/)?.[1]
       const symbol = svg.replace('<svg', '<symbol id="' + name + '"').replace('</svg>', '</symbol>')
       return `document.body.insertAdjacentHTML('beforeend', ${JSON.stringify('<svg style="display:none">' + symbol + '</svg>')})
-        export default { url: '#${name}' }`
+        export default { url: '#${name}', viewBox: ${JSON.stringify(viewBox)} }`
     }
   }
 }
@@ -55,7 +56,7 @@ function resources () {
 // dependencies and asset imports so Vite can transform them.
 function external (id) {
   if (isBuiltin(id) || ['electron', 'dotenv/config', 'electron-devtools-installer'].includes(id)) return true
-  if (id.includes('?') || ['vue', 'mermaid', 'vega-embed'].includes(id)) return false
+  if (id.includes('?') || ['vue', 'mermaid', 'vega-embed', 'vega', 'vega-lite'].includes(id)) return false
   return Object.hasOwn(dependencies, id) || /^(element-ui|@electron\/remote)\//.test(id)
 }
 

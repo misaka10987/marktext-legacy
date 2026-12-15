@@ -103,6 +103,7 @@
   ],
   "patchedDependencies": {
     "@hfelix/spellchecker@4.1.0": "patches/@hfelix%2Fspellchecker@4.1.0.patch",
+    "fontmanager-redux@1.1.0": "patches/fontmanager-redux@1.1.0.patch",
     "cld@2.7.1": "patches/cld@2.7.1.patch",
   },
   "overrides": {

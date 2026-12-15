@@ -75,7 +75,7 @@ export default {
     },
     handleCategoryItemClick (item) {
       const { currentCategory } = this
-      if (item.name.toLowerCase() !== currentCategory) {
+      if (item.label !== currentCategory) {
         this.$router.push({
           path: item.path
         })
