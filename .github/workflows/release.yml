@@ -1,127 +1,58 @@
-name: Release
+name: Build and release
 
 on:
   push:
-    branches:
-      - main
-      - 'release-v*'
+    branches: [main, 'release-v*', master, develop]
+    paths-ignore: ['docs/**']
+  pull_request:
+    branches: [main, master, develop]
+    paths-ignore: ['docs/**']
   workflow_dispatch:
     inputs:
       dry_run:
-        description: Build and verify packages without publishing
+        description: Build and upload packages without publishing a release
         type: boolean
-        default: false
-  pull_request:
-    branches: [main]
-    paths-ignore:
-      - "docs/**"
+        default: true
 
 permissions:
   contents: read
 
+env:
+  CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+  MARKTEXT_EXIT_ON_ERROR: '1'
+
 jobs:
-  unix:
-    runs-on: ${{ matrix.os }}
+  linux:
+    runs-on: ubuntu-latest
     timeout-minutes: 45
-
-    strategy:
-      matrix:
-        os: [macos-15-intel, ubuntu-22.04]
-
-    env:
-      DISPLAY: ":99.0"
-      CSC_IDENTITY_AUTO_DISCOVERY: "false"
-      MARKTEXT_EXIT_ON_ERROR: 1
-      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
     steps:
-      - name: Check out Git repository
-        uses: actions/checkout@v4
+      - &checkout
+        uses: actions/checkout@v7
         with:
           lfs: true
-
-      - name: Install Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          check-latest: true
-
-      - name: Install Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version-file: package.json
-
-      - name: Install Python for node-gyp
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      - name: Install build dependencies
-        if: runner.os == 'Linux'
-        #                         electron-builder                 | keyboard-layout         | keytar                      | fontmanager     | RPM on Ubuntu
+          persist-credentials: false
+      - name: Install Linux build dependencies
         run: |
-          sudo apt-get -y update
-          sudo apt-get install -y icnsutils graphicsmagick xz-utils libx11-dev libxkbfile-dev gnome-keyring libsecret-1-dev libfontconfig-dev xvfb xauth rpm clang-15
-          echo "CC=clang-15" >> "$GITHUB_ENV"
-          echo "CXX=clang++-15" >> "$GITHUB_ENV"
-
-      - name: Cache Electron
-        uses: actions/cache@v4
-        with:
-          path: ${{ env.HOME }}/.cache/electron
-          key: ${{ runner.os }}-electron-cache-v1-${{ hashFiles('bun.lock') }}
-
-      - name: Cache Electron-Builder
-        uses: actions/cache@v4
-        with:
-          path: ${{ env.HOME }}/.cache//electron-builder
-          key: ${{ runner.os }}-electron-builder-cache-v1-${{ hashFiles('bun.lock') }}
-
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
-
-      - name: Strip ripgrep on Linux
-        if: runner.os == 'Linux'
-        run: strip node_modules/@vscode/ripgrep-linux-*/bin/rg
-
-      - name: Lint
+          sudo apt-get update
+          sudo apt-get install -y icnsutils graphicsmagick xz-utils libx11-dev libxkbfile-dev \
+            gnome-keyring libsecret-1-dev libfontconfig-dev xvfb xauth rpm
+      - &setup
+        uses: ./.github/actions/setup
+      - name: Lint and check licenses
         run: |
           bun run lint
           bun run validate-licenses
-
-      - name: Run unit and E2E tests
+      - run: ELECTRON_DISABLE_SANDBOX=1 xvfb-run -a bun run test
+      - name: Package Linux
         run: |
-          if [ "$RUNNER_OS" = Linux ]; then
-            ELECTRON_DISABLE_SANDBOX=1 xvfb-run -a bun run test
-          else
-            bun run test
-          fi
-
-      - name: Build packages
-        run: |
-              if [ "$RUNNER_OS" == "Linux" ]; then
-                bun run release:linux --publish never
-              elif [ "$RUNNER_OS" == "macOS" ]; then
-                # The bundled DMG builder requires Python 2.
-                bun run release:mac zip --x64 --arm64 --publish never
-                for arch in x64 arm64; do
-                  folder=build/mac
-                  if [ "$arch" = arm64 ]; then
-                    folder=build/mac-arm64
-                  fi
-                  test -d "$folder/MarkText.app"
-                  ln -s /Applications "$folder/Applications"
-                  hdiutil create -volname MarkText -srcfolder "$folder" -format UDZO "build/marktext-$arch.dmg"
-                done
-              else
-                echo "$RUNNER_OS not supported"
-                exit 1
-              fi
-
-      - uses: actions/upload-artifact@v4
+          strip node_modules/@vscode/ripgrep-linux-*/bin/rg
+          bun run release:linux -c.npmRebuild=false --publish never
+      - &upload
+        uses: actions/upload-artifact@v7
         with:
-          name: packages-${{ runner.os }}
+          name: packages-${{ runner.os }}-${{ runner.arch }}
           if-no-files-found: error
+          compression-level: 0
           path: |
             build/*.AppImage
             build/*.deb
@@ -129,101 +60,68 @@ jobs:
             build/*.tar.gz
             build/*.dmg
             build/*.zip
+            build/*.exe
+
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-latest, macos-26-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - *checkout
+      - *setup
+      - run: bun run test
+      - name: Package macOS
+        run: |
+          arch=$(node -p process.arch)
+          bun run release:mac zip "--$arch" -c.npmRebuild=false --publish never
+          folder=build/mac
+          if [[ "$arch" == arm64 ]]; then folder=build/mac-arm64; fi
+          test -d "$folder/MarkText.app"
+          ln -s /Applications "$folder/Applications"
+          hdiutil create -volname MarkText -srcfolder "$folder" -format UDZO "build/marktext-$arch.dmg"
+      - *upload
 
   windows:
-    runs-on: windows-2022
+    runs-on: windows-latest
     timeout-minutes: 45
-
-    env:
-      CSC_IDENTITY_AUTO_DISCOVERY: "false"
-      MARKTEXT_EXIT_ON_ERROR: 1
-      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
     steps:
-      - name: Check out Git repository
-        uses: actions/checkout@v4
-        with:
-          lfs: true
-
-      - name: Install Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          check-latest: true
-
-      - name: Install Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version-file: package.json
-
-      - name: Install Python for node-gyp
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      # Workaround: Fix native build failure due to outdated node-gyp version.
-      - name: Fix node-gyp
-        run: |
-          npm install --global node-gyp@9.4.1
-          "npm_config_node_gyp=$(npm root -g)\node-gyp\bin\node-gyp.js" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-          node-gyp install
-        shell: pwsh
-
-      - name: Cache Electron
-        uses: actions/cache@v4
-        with:
-          path: ${{ env.LOCALAPPDATA }}\electron\Cache
-          key: ${{ runner.os }}-electron-cache-v1-${{ hashFiles('bun.lock') }}
-
-      - name: Cache Electron-Builder
-        uses: actions/cache@v4
-        with:
-          path: ${{ env.LOCALAPPDATA }}\electron-builder\cache
-          key: ${{ runner.os }}-electron-builder-cache-v1-${{ hashFiles('bun.lock') }}
-
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
-
-      - name: Lint
-        run: |
-          bun run lint
-          bun run validate-licenses
-
-      - name: Run unit and E2E tests
-        run: bun run test
-
-      - name: Build packages
-        run: bun run release:win --publish never
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: packages-Windows
-          if-no-files-found: error
-          path: |
-            build/*.exe
-            build/*.zip
+      - *checkout
+      - *setup
+      - run: bun run test
+      - run: bun run release:win -c.npmRebuild=false --publish never
+      - *upload
 
   publish:
-    if: github.event_name != 'pull_request' && !inputs.dry_run
-    needs: [unix, windows]
+    needs: [linux, macos, windows]
+    if: >-
+      (github.event_name == 'push' &&
+       (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release-v'))) ||
+      (github.event_name == 'workflow_dispatch' && !inputs.dry_run)
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: package.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
         with:
           pattern: packages-*
           merge-multiple: true
           path: packages
-
-      - name: Verify packages and publish to this repository
-        working-directory: packages
+      - name: Verify and publish packages
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sha256sum -- *.AppImage *.deb *.rpm *.tar.gz *.dmg *-mac.zip *.exe *-win.zip > SHA256SUMS
-          tag="build-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          version=$(jq -er '.version | split("+")[0]' package.json)
+          tag="v${version}+build.${GITHUB_SHA:0:12}"
+          cd packages
+          sha256sum -- *.AppImage *.deb *.rpm *.tar.gz marktext-{arm64,x64}{.dmg,-mac.zip} *.exe *-win.zip > SHA256SUMS
           gh release create "$tag" ./* --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" --prerelease \
-            --title "MarkText ${GITHUB_SHA:0:8} (build $GITHUB_RUN_NUMBER)" \
+            --target "$GITHUB_SHA" --prerelease --title "MarkText $tag" \
             --notes "Automated build from $GITHUB_SHA. Packages are unsigned."
