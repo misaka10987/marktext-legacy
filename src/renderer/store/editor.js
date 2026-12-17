@@ -1,3 +1,4 @@
+import { handleSaveShortcut } from '../util/saveShortcut'
 import { clipboard, ipcRenderer, shell, webFrame } from 'electron'
 import path from 'path'
 import { isDeepStrictEqual as equal } from 'util'
@@ -630,6 +631,11 @@ const actions = {
     }, 400)
 
     ipcRenderer.on('mt::bootstrap-editor', (e, config) => {
+      if (config.rendererSave) {
+        window.addEventListener('keydown', event => {
+          handleSaveShortcut(event, () => ipcRenderer.emit('mt::editor-ask-file-save'))
+        })
+      }
       const {
         addBlankTab,
         markdownList,
