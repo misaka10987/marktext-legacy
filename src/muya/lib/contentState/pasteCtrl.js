@@ -472,9 +472,9 @@ const pasteCtrl = ContentState => {
           // No matter copy loose list to tight list or vice versa, the result is one loose list.
           if (targetListType !== originListType) {
             if (!targetListType) {
-              firstFragment.children.forEach(item => (item.isLooseListItem = true))
+              firstFragment.children.forEach(item => { item.isLooseListItem = true })
             } else {
-              originList.children.forEach(item => (item.isLooseListItem = true))
+              originList.children.forEach(item => { item.isLooseListItem = true })
             }
           }
 

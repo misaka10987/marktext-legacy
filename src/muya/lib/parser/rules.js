@@ -1,6 +1,5 @@
 import { escapeCharacters } from './escapeCharacter'
 
-/* eslint-disable no-useless-escape */
 export const beginRules = {
   hr: /^(\*{3,}$|^\-{3,}$|^\_{3,}$)/,
   code_fense: /^(`{3,})([^`]*)$/,
@@ -44,4 +43,3 @@ export const inlineExtensionRules = {
   subscript: /^(~)((?:[^~\s]|(?<=\\)\1|(?<=\\) )+?)(?<!\\)\1(?!\1)/,
   footnote_identifier: /^(\[\^)([^\^\[\]\s]+?)(?<!\\)\]/
 }
-/* eslint-enable no-useless-escape */

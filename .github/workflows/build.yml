@@ -24,11 +24,16 @@ jobs:
           bun-version-file: package.json
       # The root postinstall invokes electron-builder to rebuild native modules.
       - run: bun install --frozen-lockfile --ignore-scripts
-      # ESLint resolves this native module through its compiled entry point.
-      - run: sudo apt-get update && sudo apt-get install -y libfontconfig-dev
-      - run: bun run node-gyp rebuild -C node_modules/fontmanager-redux
       - run: bun run typecheck
-      - run: bun run lint
+      - name: Require zero Biome diagnostics
+        shell: bash
+        run: |
+          # --error-on-warnings alone still allows informational diagnostics.
+          bun run lint --reporter=json --max-diagnostics=none |
+            jq -er '
+              (.diagnostics[] | "\(.location.path):\(.location.start.line) [\(.severity)] \(.category) \(.message)"),
+              (.summary | .errors == 0 and .warnings == 0 and .infos == 0)
+            '
       - run: bun run build:dev
 
   package:

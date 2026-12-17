@@ -1,5 +1,5 @@
 import defaultOptions from './options'
-import { cleanUrl, escape } from './utils'
+import { cleanUrl, escape as escapeHtml } from './utils'
 
 /**
  * Renderer
@@ -67,12 +67,12 @@ Renderer.prototype.code = function (code, infostring, escaped, codeBlockStyle) {
   }
 
   let className = codeBlockStyle === 'fenced' ? 'fenced-code-block' : 'indented-code-block'
-  className = lang ? `${className} ${this.options.langPrefix}${escape(lang, true)}` : className
+  className = lang ? `${className} ${this.options.langPrefix}${escapeHtml(lang, true)}` : className
 
   return '<pre><code class="' +
     className +
     '">' +
-    (escaped ? code : escape(code, true)) +
+    (escaped ? code : escapeHtml(code, true)) +
     '</code></pre>\n'
 }
 
@@ -182,7 +182,7 @@ Renderer.prototype.link = function (href, title, text) {
   if (href === null) {
     return text
   }
-  let out = '<a href="' + escape(href) + '"'
+  let out = '<a href="' + escapeHtml(href) + '"'
   if (title) {
     out += ' title="' + title + '"'
   }

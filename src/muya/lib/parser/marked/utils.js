@@ -6,23 +6,23 @@ let uniqueIdCounter = 0
 
 export const getUniqueId = () => ++uniqueIdCounter
 
-export const escape = function escape (html, encode) {
+const escapeHtml = function escapeHtml (html, encode) {
   if (encode) {
-    if (escape.escapeTest.test(html)) {
-      return html.replace(escape.escapeReplace, function (ch) { return escape.replacements[ch] })
+    if (escapeHtml.escapeTest.test(html)) {
+      return html.replace(escapeHtml.escapeReplace, function (ch) { return escapeHtml.replacements[ch] })
     }
   } else {
-    if (escape.escapeTestNoEncode.test(html)) {
-      return html.replace(escape.escapeReplaceNoEncode, function (ch) { return escape.replacements[ch] })
+    if (escapeHtml.escapeTestNoEncode.test(html)) {
+      return html.replace(escapeHtml.escapeReplaceNoEncode, function (ch) { return escapeHtml.replacements[ch] })
     }
   }
 
   return html
 }
 
-escape.escapeTest = /[&<>"']/
-escape.escapeReplace = /[&<>"']/g
-escape.replacements = {
+escapeHtml.escapeTest = /[&<>"']/
+escapeHtml.escapeReplace = /[&<>"']/g
+escapeHtml.replacements = {
   '&': '&amp;',
   '<': '&lt;',
   '>': '&gt;',
@@ -30,10 +30,10 @@ escape.replacements = {
   "'": '&#39;'
 }
 
-escape.escapeTestNoEncode = /[<>"']|&(?!#?\w+;)/
-escape.escapeReplaceNoEncode = /[<>"']|&(?!#?\w+;)/g
+escapeHtml.escapeTestNoEncode = /[<>"']|&(?!#?\w+;)/
+escapeHtml.escapeReplaceNoEncode = /[<>"']|&(?!#?\w+;)/g
 
-export const unescape = function unescape (html) {
+const unescapeHtml = function unescapeHtml (html) {
   // explicitly match decimal, hex, and named HTML entities
   return html.replace(/&(#(?:\d+)|(?:#x[0-9A-Fa-f]+)|(?:\w+));?/ig, function (_, n) {
     n = n.toLowerCase()
@@ -53,7 +53,7 @@ export const edit = function edit (regex, opt) {
   return {
     replace: function (name, val) {
       val = val.source || val
-      val = val.replace(/(^|[^\[])\^/g, '$1') // eslint-disable-line no-useless-escape
+      val = val.replace(/(^|[^\[])\^/g, '$1')
       regex = regex.replace(name, val)
       return this
     },
@@ -67,10 +67,10 @@ export const cleanUrl = function cleanUrl (sanitize, base, href) {
   if (sanitize) {
     let prot = ''
     try {
-      prot = decodeURIComponent(unescape(href))
+      prot = decodeURIComponent(unescapeHtml(href))
         .replace(/[^\w:]/g, '')
         .toLowerCase()
-    } catch (e) {
+    } catch {
       return null
     }
     if (prot.indexOf('javascript:') === 0 || prot.indexOf('vbscript:') === 0 || prot.indexOf('data:') === 0) {
@@ -82,7 +82,7 @@ export const cleanUrl = function cleanUrl (sanitize, base, href) {
   }
   try {
     href = encodeURI(href).replace(/%25/g, '%')
-  } catch (e) {
+  } catch {
     return null
   }
   return href
@@ -199,3 +199,5 @@ export const findClosingBracket = function findClosingBracket (str, b) {
   }
   return -1
 }
+
+export { escapeHtml as escape, unescapeHtml as unescape }

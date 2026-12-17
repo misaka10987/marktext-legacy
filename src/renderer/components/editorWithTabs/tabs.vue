@@ -139,7 +139,7 @@ export default {
       tabs.addEventListener('wheel', this.handleTabScroll)
 
       // Allow tab drag and drop to reorder tabs.
-      const drake = this.drake = dragula([this.$refs.tabDropContainer], {
+      const drake = dragula([this.$refs.tabDropContainer], {
         direction: 'horizontal',
         revertOnSpill: true,
         mirrorContainer: this.$refs.tabDropContainer,
@@ -160,6 +160,7 @@ export default {
           toId: isLastTab ? null : nextTabId
         })
       })
+      this.drake = drake
 
       // TODO(perf): Create a copy of dom-autoscroller and just hook tabs-container to
       //   improve performance. Currently autoScroll is triggered when the mouse is moved

@@ -207,14 +207,14 @@ export default {
         }
 
         const dicts = this.spellchecker.getAvailableDictionaries()
-        const index = dicts.findIndex(d => d === spellcheckerLanguage)
+        const index = dicts.indexOf(spellcheckerLanguage)
         if (index === -1 && dicts.length >= 1) {
           // Language is not supported, prefer OS language.
           let lang = process.env.LANG
           lang = lang ? lang.split('.')[0] : null
           if (lang) {
             lang = lang.replace(/_/g, '-')
-            if (dicts.findIndex(d => d === lang) === -1) {
+            if (dicts.indexOf(lang) === -1) {
               lang = null
             }
           }

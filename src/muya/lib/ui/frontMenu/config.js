@@ -5,10 +5,7 @@ import turnIcon from '../../assets/pngicon/turninto/2.png'
 import { isOsx } from '../../config'
 import { quickInsertObj } from '../quickInsert/config'
 
-const wholeSubMenu = Object.keys(quickInsertObj).reduce((acc, key) => {
-  const items = quickInsertObj[key]
-  return [...acc, ...items]
-}, [])
+const wholeSubMenu = Object.values(quickInsertObj).flat()
 
 const COMMAND_KEY = isOsx ? '⌘' : '⌃'
 

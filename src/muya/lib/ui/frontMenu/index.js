@@ -31,7 +31,8 @@ class FrontMenu extends BaseFloat {
     this.endBlock = null
     this.options = opts
     this.reference = null
-    const frontMenuContainer = this.frontMenuContainer = document.createElement('div')
+    const frontMenuContainer = document.createElement('div')
+    this.frontMenuContainer = frontMenuContainer
     Object.assign(this.container.parentNode.style, {
       overflow: 'visible'
     })

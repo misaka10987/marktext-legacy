@@ -26,7 +26,8 @@ class LinkTools extends BaseFloat {
     this.options = opts
     this.icons = icons
     this.hideTimer = null
-    const linkContainer = this.linkContainer = document.createElement('div')
+    const linkContainer = document.createElement('div')
+    this.linkContainer = linkContainer
     this.container.appendChild(linkContainer)
     this.listen()
   }

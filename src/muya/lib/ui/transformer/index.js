@@ -22,7 +22,8 @@ class Transformer {
     this.eventId = []
     this.lastScrollTop = null
     this.resizing = false
-    const container = this.container = document.createElement('div')
+    const container = document.createElement('div')
+    this.container = container
     container.classList.add('ag-transformer')
     document.body.appendChild(container)
     this.listen()
@@ -140,7 +141,7 @@ class Transformer {
         break
     }
     // Image width/height attribute must be an integer.
-    width = parseInt(width)
+    width = parseInt(width, 10)
     this.width = width
     image.setAttribute('width', width)
     this.update()
@@ -167,7 +168,7 @@ class Transformer {
   hide () {
     const { eventCenter } = this.muya
     const circles = this.container.querySelectorAll('.circle')
-    Array.from(circles).forEach(c => c.remove())
+    Array.from(circles).forEach(c => { c.remove() })
     this.status = false
     eventCenter.dispatch('muya-float', this, false)
   }

@@ -9,10 +9,9 @@ export default function delEmStrongFac (type, h, cursor, block, token, outerClas
   const { start, end } = token.range
   const backlashStart = end - marker.length - token.backlash.length
   const content = [
-    ...token.children.reduce((acc, to) => {
-      const chunk = this[snakeToCamel(to.type)](h, cursor, block, to, className)
-      return Array.isArray(chunk) ? [...acc, ...chunk] : [...acc, chunk]
-    }, []),
+    ...token.children.flatMap(to =>
+      this[snakeToCamel(to.type)](h, cursor, block, to, className)
+    ),
     ...this.backlashInToken(h, token.backlash, className, backlashStart, token)
   ]
   const startMarker = this.highlight(h, block, start, start + marker.length, token)

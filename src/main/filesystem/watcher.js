@@ -303,13 +303,13 @@ class Watcher {
       }
     }
     if (watchers.length) {
-      watchIds.forEach(id => delete this.watchers[id])
-      watchers.forEach(watcher => watcher.close())
+      watchIds.forEach(id => { delete this.watchers[id] })
+      watchers.forEach(watcher => { watcher.close() })
     }
   }
 
   close () {
-    Object.keys(this.watchers).forEach(id => this.watchers[id].close())
+    Object.keys(this.watchers).forEach(id => { this.watchers[id].close() })
     this.watchers = {}
     this._ignoreChangeEvents = []
   }

@@ -1,4 +1,3 @@
-/* global __nodeModules */
 import { globalPaths } from 'module'
 import path from 'path'
 

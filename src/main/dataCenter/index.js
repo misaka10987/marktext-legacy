@@ -59,12 +59,7 @@ class DataCenter extends EventEmitter {
       const encryptData = await Promise.all(encryptKeys.map(key => {
         return keytar.getPassword(serviceName, key)
       }))
-      const encryptObj = encryptKeys.reduce((acc, k, i) => {
-        return {
-          ...acc,
-          [k]: encryptData[i]
-        }
-      }, {})
+      const encryptObj = Object.fromEntries(encryptKeys.map((key, i) => [key, encryptData[i]]))
 
       return Object.assign(data, encryptObj)
     } catch (err) {
@@ -79,11 +74,11 @@ class DataCenter extends EventEmitter {
     let item
     if (alreadyHas) {
       item = items.find(item => item.url === url)
-      item.timeStamp = +new Date()
+      item.timeStamp = Date.now()
     } else {
       item = {
         url,
-        timeStamp: +new Date()
+        timeStamp: Date.now()
       }
       items.push(item)
     }

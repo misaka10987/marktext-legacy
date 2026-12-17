@@ -154,7 +154,7 @@ export const uploadImage = async (pathname, image, preferences) => {
     if (typeof filepath !== 'string') {
       isPath = false
       const data = new Uint8Array(filepath)
-      filepath = path.join(tmpdir(), +new Date())
+      filepath = path.join(tmpdir(), Date.now())
       await fs.writeFile(filepath, data)
     }
     if (uploader === 'picgo') {
@@ -242,7 +242,7 @@ export const isFileExecutableSync = (filepath) => {
   try {
     const stat = statSync(filepath)
     return stat.isFile() && (stat.mode & (constants.S_IXUSR | constants.S_IXGRP | constants.S_IXOTH)) !== 0
-  } catch (err) {
+  } catch {
     // err ignored
     return false
   }

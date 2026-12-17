@@ -297,7 +297,7 @@ class AppMenu {
         return
       }
 
-      themeMenus.submenu.items.forEach(item => (item.checked = false))
+      themeMenus.submenu.items.forEach(item => { item.checked = false })
       themeMenus.submenu.items
         .forEach(item => {
           if (item.id && item.id === theme) {

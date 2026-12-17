@@ -146,18 +146,18 @@ const paragraphCtrl = ContentState => {
       const oldListType = listBlock.listType
       listBlock.type = blockType
       listBlock.listType = listType
-      listBlock.children.forEach(b => (b.listItemType = listType))
+      listBlock.children.forEach(b => { b.listItemType = listType })
 
       if (listType === 'order') {
         listBlock.start = listBlock.start || 1
-        listBlock.children.forEach(b => (b.bulletMarkerOrDelimiter = orderListDelimiter))
+        listBlock.children.forEach(b => { b.bulletMarkerOrDelimiter = orderListDelimiter })
       }
       if (
         (listType === 'bullet' && oldListType === 'order') ||
         (listType === 'task' && oldListType === 'order')
       ) {
         delete listBlock.start
-        listBlock.children.forEach(b => (b.bulletMarkerOrDelimiter = bulletListMarker))
+        listBlock.children.forEach(b => { b.bulletMarkerOrDelimiter = bulletListMarker })
       }
 
       // if the new block is task list, add checkbox
@@ -345,7 +345,7 @@ const paragraphCtrl = ContentState => {
           const child = children[i]
           removeCache.push(child)
         }
-        removeCache.forEach(b => this.removeBlock(b))
+        removeCache.forEach(b => { this.removeBlock(b) })
         const key = inputBlock.key
         const offset = 0
         this.cursor = {

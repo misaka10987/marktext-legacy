@@ -63,10 +63,9 @@ export default function link (h, cursor, block, token, outerClass) {
             raw: token.raw
           }
         }, [
-          ...token.children.reduce((acc, to) => {
-            const chunk = this[snakeToCamel(to.type)](h, cursor, block, to, className)
-            return Array.isArray(chunk) ? [...acc, ...chunk] : [...acc, chunk]
-          }, []),
+          ...token.children.flatMap(to =>
+            this[snakeToCamel(to.type)](h, cursor, block, to, className)
+          ),
           ...this.backlashInToken(h, token.backlash.first, className, firstBacklashStart, token)
         ]),
         h(`span.${className}.${CLASS_OR_ID.AG_REMOVE}`, middleBracket),
@@ -82,10 +81,9 @@ export default function link (h, cursor, block, token, outerClass) {
   } else {
     return [
       ...firstBracket,
-      ...token.children.reduce((acc, to) => {
-        const chunk = this[snakeToCamel(to.type)](h, cursor, block, to, className)
-        return Array.isArray(chunk) ? [...acc, ...chunk] : [...acc, chunk]
-      }, []),
+      ...token.children.flatMap(to =>
+        this[snakeToCamel(to.type)](h, cursor, block, to, className)
+      ),
       ...this.backlashInToken(h, token.backlash.first, className, firstBacklashStart, token),
       ...middleHref,
       ...this.backlashInToken(h, token.backlash.second, className, secondBacklashStart, token),

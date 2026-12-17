@@ -5,7 +5,7 @@ import bus from '../bus'
 import { delay } from '@/util'
 import FileSearcher from '@/node/fileSearcher'
 
-const SPECIAL_CHARS = /[\[\]\\^$.\|\?\*\+\(\)\/]{1}/g // eslint-disable-line no-useless-escape
+const SPECIAL_CHARS = /[\[\]\\^$.\|\?\*\+\(\)\/]{1}/g
 
 // The quick open command
 class QuickOpenCommand {

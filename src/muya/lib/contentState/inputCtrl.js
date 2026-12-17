@@ -202,7 +202,6 @@ const inputCtrl = ContentState => {
             end.offset -= 1
             text = text.substring(0, offset - 1) + text.substring(offset)
           }
-          /* eslint-disable no-useless-escape */
         } else if (
           (event.inputType.indexOf('delete') === -1) &&
           (inputChar === postInputChar) &&
@@ -217,7 +216,6 @@ const inputCtrl = ContentState => {
           needRender = true
           text = text.substring(0, offset) + text.substring(offset + 1)
         } else {
-          /* eslint-disable no-useless-escape */
           // Not Unicode aware, since things like \p{Alphabetic} or \p{L} are not supported yet
           const isInInlineMath = this.checkCursorInTokenType(block.functionType, text, offset, 'inline_math')
           const isInInlineCode = this.checkCursorInTokenType(block.functionType, text, offset, 'inline_code')
@@ -235,7 +233,6 @@ const inputCtrl = ContentState => {
               ? text.substring(0, offset) + BRACKET_HASH[inputChar] + text.substring(offset)
               : text
           }
-          /* eslint-enable no-useless-escape */
           // Delete the last `*` of `**` when you insert one space between `**` to create a bullet list.
           if (
             /\s/.test(event.data) &&

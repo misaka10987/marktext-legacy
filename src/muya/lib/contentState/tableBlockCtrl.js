@@ -274,7 +274,7 @@ const tableBlockCtrl = ContentState => {
           this.insertBefore(newRow, currentRow)
           if (cellBlock.type === 'th') {
             this.removeBlock(currentRow)
-            currentRow.children.forEach(cell => (cell.type = 'td'))
+            currentRow.children.forEach(cell => { cell.type = 'td' })
             const firstRow = tbody.children[0]
             this.insertBefore(currentRow, firstRow)
           }
@@ -296,7 +296,7 @@ const tableBlockCtrl = ContentState => {
             if (!currentRow.nextSibling) return
             this.removeBlock(headRow)
             this.removeBlock(currentRow)
-            currentRow.children.forEach(cell => (cell.type = 'th'))
+            currentRow.children.forEach(cell => { cell.type = 'th' })
             this.appendChild(thead, currentRow)
           } else {
             const preRow = this.getPreSibling(currentRow)
@@ -308,7 +308,7 @@ const tableBlockCtrl = ContentState => {
             this.removeBlock(currentRow)
             this.removeBlock(firstRow)
             this.appendChild(thead, firstRow)
-            firstRow.children.forEach(cell => (cell.type = 'th'))
+            firstRow.children.forEach(cell => { cell.type = 'th' })
             cursorBlock = firstRow.children[columnIndex].children[0]
           }
           if (cellBlock.type === 'td' && (currentRow.preSibling || currentRow.nextSibling)) {

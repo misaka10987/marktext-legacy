@@ -613,7 +613,9 @@ export default {
         })
       }
 
-      const { container } = this.editor = new Muya(ele, options)
+      const editor = new Muya(ele, options)
+      this.editor = editor
+      const { container } = editor
 
       // Create spell check wrapper and enable spell checking if preferred.
       this.spellchecker = new SpellChecker(spellcheckerEnabled)

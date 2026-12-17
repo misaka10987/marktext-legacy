@@ -93,12 +93,11 @@ const importRegister = ContentState => {
       superSubScript
     }).lex(markdown)
 
-    let token
     let block
     let value
     const parentList = [rootState]
 
-    while ((token = tokens.shift())) {
+    for (let token = tokens.shift(); token; token = tokens.shift()) {
       switch (token.type) {
         case 'frontmatter': {
           const { lang, style } = token

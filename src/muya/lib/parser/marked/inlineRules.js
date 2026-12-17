@@ -1,7 +1,6 @@
 import { block } from './blockRules'
 import { edit, noop } from './utils'
 
-/* eslint-disable no-useless-escape */
 
 /**
  * Inline-Level Grammar
@@ -9,7 +8,8 @@ import { edit, noop } from './utils'
 
 const inline = {
   escape: /^\\([!"#$%&'()*+,\-./:;<=>?@\[\]\\^_`{|}~])/,
-  autolink: /^<(scheme:[^\s\x00-\x1f<>]*|email)>/, // eslint-disable-line no-control-regex
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: Markdown URLs exclude ASCII control characters.
+  autolink: /^<(scheme:[^\s\x00-\x1f<>]*|email)>/,
   url: noop,
   tag: '^comment' +
     '|^</[a-zA-Z][\\w:-]*\\s*>' + // self-closing tag
@@ -71,7 +71,8 @@ inline.tag = edit(inline.tag)
   .getRegex()
 
 inline._label = /(?:\[(?:\\.|[^\[\]\\])*\]|\\.|`[^`]*`|[^\[\]\\`])*?/
-inline._href = /<(?:\\.|[^\n<>\\])+>|[^\s\x00-\x1f]*/ // eslint-disable-line no-control-regex
+// biome-ignore lint/suspicious/noControlCharactersInRegex: Markdown URLs exclude ASCII control characters.
+inline._href = /<(?:\\.|[^\n<>\\])+>|[^\s\x00-\x1f]*/
 inline._title = /"(?:\\"?|[^"\\])*"|'(?:\\'?|[^'\\])*'|\((?:\\\)?|[^)\\])*\)/
 
 inline.link = edit(inline.link)
@@ -143,5 +144,3 @@ export const breaks = Object.assign({}, gfm, {
     .replace(/\{2,\}/g, '*')
     .getRegex()
 })
-
-/* eslint-ensable no-useless-escape */

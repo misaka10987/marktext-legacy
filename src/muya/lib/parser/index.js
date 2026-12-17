@@ -138,6 +138,7 @@ const tokenizerFac = (src, beginRules, inlineRules, pos = 0, top, labels, option
           end: pos + backTo[1].length
         }
       })
+      // biome-ignore lint/suspicious/noMisrefactoredShorthandAssign: TODO: Verify whether backtracking requires duplicating pending text before changing parser output.
       pending += pending + backTo[2]
       pendingStartPos = pos + backTo[1].length
       src = src.substring(backTo[0].length)
@@ -442,7 +443,6 @@ const tokenizerFac = (src, beginRules, inlineRules, pos = 0, top, labels, option
 
     // html-tag
     const htmlTo = matchHtmlTag(src, disableHtml)
-    let attrs
     // handle comment
     if (htmlTo && htmlTo[1] && !htmlTo[3]) {
       const len = htmlTo[0].length
@@ -462,7 +462,10 @@ const tokenizerFac = (src, beginRules, inlineRules, pos = 0, top, labels, option
       src = src.substring(len)
       pos = pos + len
       continue
-    } else if (htmlTo && !(disallowedHtmlTag.test(htmlTo[3])) && (attrs = getAttributes(htmlTo[0]))) {
+    }
+
+    const attrs = htmlTo && !disallowedHtmlTag.test(htmlTo[3]) && getAttributes(htmlTo[0])
+    if (attrs) {
       const tag = htmlTo[3]
       const html = htmlTo[0]
       const len = htmlTo[0].length

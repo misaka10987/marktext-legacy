@@ -46,7 +46,8 @@ class LinkTools extends BaseFloat {
     this.footnotes = null
     this.options = opts
     this.hideTimer = null
-    const toolContainer = this.toolContainer = document.createElement('div')
+    const toolContainer = document.createElement('div')
+    this.toolContainer = toolContainer
     this.container.appendChild(toolContainer)
     this.floatBox.classList.add('ag-footnote-tool-container')
     this.listen()

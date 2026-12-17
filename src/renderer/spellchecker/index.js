@@ -13,10 +13,8 @@ export const getDictionaryPath = () => {
 
 // Source: https://github.com/Microsoft/vscode/blob/master/src/vs/editor/common/model/wordHelper.ts
 // /(-?\d*\.\d\w*)|([^\`\~\!\@\#\$\%\^\&\*\(\)\-\=\+\[\{\]\}\\\|\;\:\'\"\,\.\<\>\/\?\s]+)/
-/* eslint-disable no-useless-escape */
 const WORD_SEPARATORS = /(?:[`~!@#$%^&*()-=+[{\]}\\|;:'",\.<>\/?\s])/g
 const WORD_DEFINITION = /(?:-?\d*\.\d\w*)|(?:[^`~!@#$%^&*()-=+[{\]}\\|;:'",\.<>\/?\s]+)/g
-/* eslint-enable no-useless-escape */
 
 /**
  * Translate a left and right offset from a word in `line` into a cursor with
@@ -91,7 +89,7 @@ export const getAvailableHunspellDictionaries = () => {
 }
 
 export const isOsSpellcheckerSupported = () => {
-  let envOverwrite = !!process.env['SPELLCHECKER_PREFER_HUNSPELL'] // eslint-disable-line dot-notation
+  let envOverwrite = !!process.env['SPELLCHECKER_PREFER_HUNSPELL']
   if (isLinux || envOverwrite) {
     return false
   } else if (isOsx) {
@@ -124,7 +122,7 @@ export class SpellChecker {
    */
   constructor (enabled = true) {
     // Hunspell is used on Linux and Windows but macOS can use Hunspell if preferred.
-    this.isHunspell = !isOsSpellcheckerSupported() || !!process.env['SPELLCHECKER_PREFER_HUNSPELL'] // eslint-disable-line dot-notation
+    this.isHunspell = !isOsSpellcheckerSupported() || !!process.env['SPELLCHECKER_PREFER_HUNSPELL']
 
     // Initialize spell check provider. If spell check is not enabled don't
     // initialize the handler to not load the native module.
@@ -452,7 +450,8 @@ export class SpellChecker {
     WORD_DEFINITION.lastIndex = text.lastIndexOf(' ', offset - 1) + 1
     let match = null
     let left = -1
-    while (match = WORD_DEFINITION.exec(text)) { // eslint-disable-line
+    // biome-ignore lint/suspicious/noAssignInExpressions: Each iteration advances the word regex and captures its match.
+    while (match = WORD_DEFINITION.exec(text)) {
       if (match && match.index <= offset) {
         if (WORD_DEFINITION.lastIndex > offset) {
           left = match.index

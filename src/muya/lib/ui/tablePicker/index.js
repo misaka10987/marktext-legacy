@@ -16,7 +16,8 @@ class TablePicker extends BaseFloat {
     this.oldVnode = null
     this.current = null
     this.select = null
-    const tableContainer = this.tableContainer = document.createElement('div')
+    const tableContainer = document.createElement('div')
+    this.tableContainer = tableContainer
     this.container.appendChild(tableContainer)
     this.listen()
   }

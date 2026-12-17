@@ -1,9 +1,7 @@
 import selection from '../selection'
 import { isOsx } from '../config'
 
-/* eslint-disable no-useless-escape */
 const FOOTNOTE_REG = /^\[\^([^\^\[\]\s]+?)(?<!\\)\]:$/
-/* eslint-enable no-useless-escape */
 
 const checkAutoIndent = (text, offset) => {
   const pairStr = text.substring(offset - 1, offset + 1)
@@ -23,7 +21,7 @@ const enterCtrl = ContentState => {
     const activeLine = this.getBlock(key)
     const { text } = activeLine
     newBlock.children = children.splice(index + 1)
-    newBlock.children.forEach(c => (c.parent = newBlock.key))
+    newBlock.children.forEach(c => { c.parent = newBlock.key })
     children[index].nextSibling = null
     if (newBlock.children.length) {
       newBlock.children[0].preSibling = null
@@ -128,7 +126,7 @@ const enterCtrl = ContentState => {
       this.insertAfter(newBlock, parent)
       const index = this.findIndex(parent.children, block)
       const blocksInListItem = parent.children.splice(index + 1)
-      blocksInListItem.forEach(b => this.appendChild(newBlock, b))
+      blocksInListItem.forEach(b => { this.appendChild(newBlock, b) })
       this.removeBlock(block)
 
       newBlock = newBlock.listItemType === 'task'

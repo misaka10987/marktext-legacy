@@ -20,10 +20,9 @@ export default function referenceLink (h, cursor, block, token, outerClass) {
   const key = (label + backlash.second).toLowerCase()
   const backlashStart = start + MARKER.length + anchor.length
   const content = [
-    ...children.reduce((acc, to) => {
-      const chunk = this[snakeToCamel(to.type)](h, cursor, block, to, className)
-      return Array.isArray(chunk) ? [...acc, ...chunk] : [...acc, chunk]
-    }, []),
+    ...children.flatMap(to =>
+      this[snakeToCamel(to.type)](h, cursor, block, to, className)
+    ),
     ...this.backlashInToken(h, backlash.first, className, backlashStart, token)
   ]
 

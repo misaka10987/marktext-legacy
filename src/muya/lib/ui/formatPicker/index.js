@@ -25,7 +25,8 @@ class FormatPicker extends BaseFloat {
     this.formats = null
     this.options = opts
     this.icons = icons
-    const formatContainer = this.formatContainer = document.createElement('div')
+    const formatContainer = document.createElement('div')
+    this.formatContainer = formatContainer
     this.container.appendChild(formatContainer)
     this.floatBox.classList.add('ag-format-picker-container')
     this.listen()

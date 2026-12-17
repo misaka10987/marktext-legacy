@@ -340,7 +340,7 @@ const actions = {
   },
 
   LISTEN_SCREEN_SHOT ({ commit }) {
-    ipcRenderer.on('mt::screenshot-captured', e => {
+    ipcRenderer.on('mt::screenshot-captured', _e => {
       bus.$emit('screenshot-captured')
     })
   },
@@ -500,7 +500,7 @@ const actions = {
   },
 
   LISTEN_FOR_CLOSE ({ state }) {
-    ipcRenderer.on('mt::ask-for-close', e => {
+    ipcRenderer.on('mt::ask-for-close', _e => {
       const unsavedFiles = state.tabs
         .filter(file => !file.isSaved)
         .map(file => {
@@ -684,7 +684,7 @@ const actions = {
   },
 
   LISTEN_FOR_CLOSE_TAB ({ commit, state, dispatch }) {
-    ipcRenderer.on('mt::editor-close-tab', e => {
+    ipcRenderer.on('mt::editor-close-tab', _e => {
       const file = state.currentFile
       if (!hasKeys(file)) return
       dispatch('CLOSE_TAB', file)
@@ -692,43 +692,43 @@ const actions = {
   },
 
   LISTEN_FOR_TAB_CYCLE ({ commit, state, dispatch }) {
-    ipcRenderer.on('mt::tabs-cycle-left', e => {
+    ipcRenderer.on('mt::tabs-cycle-left', _e => {
       dispatch('CYCLE_TABS', false)
     })
-    ipcRenderer.on('mt::tabs-cycle-right', e => {
+    ipcRenderer.on('mt::tabs-cycle-right', _e => {
       dispatch('CYCLE_TABS', true)
     })
   },
 
   LISTEN_FOR_SWITCH_TABS ({ commit, state, dispatch }) {
-    ipcRenderer.on('mt::switch-first-tab', e => {
+    ipcRenderer.on('mt::switch-first-tab', _e => {
       dispatch('SWITCH_TABS', 1)
     })
-    ipcRenderer.on('mt::switch-second-tab', e => {
+    ipcRenderer.on('mt::switch-second-tab', _e => {
       dispatch('SWITCH_TABS', 2)
     })
-    ipcRenderer.on('mt::switch-third-tab', e => {
+    ipcRenderer.on('mt::switch-third-tab', _e => {
       dispatch('SWITCH_TABS', 3)
     })
-    ipcRenderer.on('mt::switch-fourth-tab', e => {
+    ipcRenderer.on('mt::switch-fourth-tab', _e => {
       dispatch('SWITCH_TABS', 4)
     })
-    ipcRenderer.on('mt::switch-fifth-tab', e => {
+    ipcRenderer.on('mt::switch-fifth-tab', _e => {
       dispatch('SWITCH_TABS', 5)
     })
-    ipcRenderer.on('mt::switch-sixth-tab', e => {
+    ipcRenderer.on('mt::switch-sixth-tab', _e => {
       dispatch('SWITCH_TABS', 6)
     })
-    ipcRenderer.on('mt::switch-seventh-tab', e => {
+    ipcRenderer.on('mt::switch-seventh-tab', _e => {
       dispatch('SWITCH_TABS', 7)
     })
-    ipcRenderer.on('mt::switch-eighth-tab', e => {
+    ipcRenderer.on('mt::switch-eighth-tab', _e => {
       dispatch('SWITCH_TABS', 8)
     })
-    ipcRenderer.on('mt::switch-ninth-tab', e => {
+    ipcRenderer.on('mt::switch-ninth-tab', _e => {
       dispatch('SWITCH_TABS', 9)
     })
-    ipcRenderer.on('mt::switch-tenth-tab', e => {
+    ipcRenderer.on('mt::switch-tenth-tab', _e => {
       dispatch('SWITCH_TABS', 10)
     })
   },
@@ -1113,7 +1113,7 @@ const actions = {
   },
 
   LINTEN_FOR_PRINT_SERVICE_CLEARUP ({ commit }) {
-    ipcRenderer.on('mt::print-service-clearup', e => {
+    ipcRenderer.on('mt::print-service-clearup', _e => {
       bus.$emit('print-service-clearup')
     })
   },

@@ -17,6 +17,7 @@ class Muya {
   static plugins = []
 
   static use (plugin, options = {}) {
+    // biome-ignore lint/complexity/noThisInStatic: TODO: Check whether subclasses register their own plugins before binding this to Muya.
     this.plugins.push({
       plugin,
       options
@@ -104,7 +105,8 @@ class Muya {
 
   dispatchChange = () => {
     const { eventCenter } = this
-    const markdown = this.markdown = this.getMarkdown()
+    const markdown = this.getMarkdown()
+    this.markdown = markdown
     const wordCount = this.getWordCount(markdown)
     const cursor = this.getCursor()
     const history = this.getHistory()

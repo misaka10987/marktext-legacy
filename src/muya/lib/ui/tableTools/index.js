@@ -25,7 +25,8 @@ class TableBarTools extends BaseFloat {
     this.oldVnode = null
     this.tableInfo = null
     this.floatBox.classList.add('ag-table-bar-tools')
-    const tableBarContainer = this.tableBarContainer = document.createElement('div')
+    const tableBarContainer = document.createElement('div')
+    this.tableBarContainer = tableBarContainer
     this.container.appendChild(tableBarContainer)
     this.listen()
   }

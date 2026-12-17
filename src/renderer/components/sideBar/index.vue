@@ -81,7 +81,7 @@ export default {
       const { showSideBar, rightColumn, sideBarViewWidth } = this
       if (!showSideBar) return 0
       if (rightColumn === '') return 45
-      return sideBarViewWidth < 220 ? 220 : sideBarViewWidth
+      return Math.max(sideBarViewWidth, 220)
     }
   },
   created () {
@@ -93,10 +93,10 @@ export default {
 
       this.sideBarViewWidth = sideBarWidth
 
-      const mouseUpHandler = event => {
+      const mouseUpHandler = _event => {
         document.removeEventListener('mousemove', mouseMoveHandler, false)
         document.removeEventListener('mouseup', mouseUpHandler, false)
-        this.$store.dispatch('CHANGE_SIDE_BAR_WIDTH', sideBarWidth < 220 ? 220 : sideBarWidth)
+        this.$store.dispatch('CHANGE_SIDE_BAR_WIDTH', Math.max(sideBarWidth, 220))
       }
 
       const mouseMoveHandler = event => {

@@ -34,7 +34,7 @@ class StateRender {
     const travel = block => {
       const { text, children } = block
       if (children && children.length) {
-        children.forEach(c => travel(c))
+        children.forEach(c => { travel(c) })
       } else if (text) {
         const tokens = beginRules.reference_definition.exec(text)
         if (tokens) {
@@ -49,7 +49,7 @@ class StateRender {
       }
     }
 
-    blocks.forEach(b => travel(b))
+    blocks.forEach(b => { travel(b) })
   }
 
   checkConflicted (block, token, cursor) {
@@ -113,7 +113,7 @@ class StateRender {
           target.innerHTML = sanitize(code, PREVIEW_DOMPURIFY_CONFIG, true)
           target.removeAttribute('data-processed')
           await mermaid.run({ nodes: [target] })
-        } catch (err) {
+        } catch {
           target.innerHTML = '< Invalid Mermaid Codes >'
           target.classList.add(CLASS_OR_ID.AG_MATH_ERROR)
         }
@@ -163,7 +163,7 @@ class StateRender {
           } else if (functionType === 'vega-lite') {
             await render(key, JSON.parse(code), options)
           }
-        } catch (err) {
+        } catch {
           target.innerHTML = `< Invalid ${functionType === 'flowchart' ? 'Flow Chart' : 'Sequence'} Codes >`
           target.classList.add(CLASS_OR_ID.AG_MATH_ERROR)
         }
@@ -213,7 +213,7 @@ class StateRender {
 
     firstOldDom.insertAdjacentHTML('beforebegin', html)
 
-    Array.from(needToRemoved).forEach(dom => dom.remove())
+    Array.from(needToRemoved).forEach(dom => { dom.remove() })
 
     // Render cursor block independently
     if (needRenderCursorBlock) {

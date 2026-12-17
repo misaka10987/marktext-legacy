@@ -1,7 +1,7 @@
 import Renderer from './renderer'
 import { normal, breaks, gfm, pedantic } from './inlineRules'
 import defaultOptions from './options'
-import { escape, findClosingBracket, getUniqueId, rtrim } from './utils'
+import { escape as escapeHtml, findClosingBracket, getUniqueId, rtrim } from './utils'
 import { validateEmphasize, lowerPriority } from '../utils'
 
 /**
@@ -52,7 +52,7 @@ InlineLexer.prototype.output = function (src) {
   // .replace(/\u00a0/g, ' ')
   const { disableInline, emoji, math, superSubScript, footnote } = this.options
   if (disableInline) {
-    return escape(src)
+    return escapeHtml(src)
   }
 
   let out = ''
@@ -70,7 +70,7 @@ InlineLexer.prototype.output = function (src) {
     if (cap) {
       src = src.substring(cap[0].length)
       lastChar = cap[0].charAt(cap[0].length - 1)
-      out += escape(cap[1])
+      out += escapeHtml(cap[1])
       continue
     }
 
@@ -110,7 +110,7 @@ InlineLexer.prototype.output = function (src) {
       out += this.renderer.html(this.options.sanitize
         ? (this.options.sanitizer
           ? this.options.sanitizer(cap[0])
-          : escape(cap[0]))
+          : escapeHtml(cap[0]))
         : cap[0])
       continue
     }
@@ -264,7 +264,7 @@ InlineLexer.prototype.output = function (src) {
       if (hasNonSpaceChars && hasSpaceCharsOnBothEnds) {
         text = text.substring(1, text.length - 1)
       }
-      text = escape(text, true)
+      text = escapeHtml(text, true)
       out += this.renderer.codespan(text)
       continue
     }
@@ -293,10 +293,10 @@ InlineLexer.prototype.output = function (src) {
       src = src.substring(cap[0].length)
       lastChar = cap[0].charAt(cap[0].length - 1)
       if (cap[2] === '@') {
-        text = escape(this.mangle(cap[1]))
+        text = escapeHtml(this.mangle(cap[1]))
         href = 'mailto:' + text
       } else {
-        text = escape(cap[1])
+        text = escapeHtml(cap[1])
         href = text
       }
       out += this.renderer.link(href, null, text)
@@ -307,7 +307,7 @@ InlineLexer.prototype.output = function (src) {
     cap = this.rules.url.exec(src)
     if (!this.inLink && cap) {
       if (cap[2] === '@') {
-        text = escape(cap[0])
+        text = escapeHtml(cap[0])
         href = 'mailto:' + text
       } else {
         // do extended autolink path validation
@@ -315,7 +315,7 @@ InlineLexer.prototype.output = function (src) {
           prevCapZero = cap[0]
           cap[0] = this.rules._backpedal.exec(cap[0])[0]
         } while (prevCapZero !== cap[0])
-        text = escape(cap[0])
+        text = escapeHtml(cap[0])
         if (cap[1] === 'www.') {
           href = 'http://' + text
         } else {
@@ -334,9 +334,9 @@ InlineLexer.prototype.output = function (src) {
       src = src.substring(cap[0].length)
       lastChar = cap[0].charAt(cap[0].length - 1)
       if (this.inRawBlock) {
-        out += this.renderer.text(this.options.sanitize ? (this.options.sanitizer ? this.options.sanitizer(cap[0]) : escape(cap[0])) : cap[0])
+        out += this.renderer.text(this.options.sanitize ? (this.options.sanitizer ? this.options.sanitizer(cap[0]) : escapeHtml(cap[0])) : cap[0])
       } else {
-        out += this.renderer.text(escape(this.smartypants(cap[0])))
+        out += this.renderer.text(escapeHtml(this.smartypants(cap[0])))
       }
       continue
     }
@@ -359,12 +359,12 @@ InlineLexer.prototype.escapes = function (text) {
 
 InlineLexer.prototype.outputLink = function (cap, link) {
   const href = link.href
-  const title = link.title ? escape(link.title) : null
-  const text = cap[1].replace(/\\([\[\]])/g, '$1') // eslint-disable-line no-useless-escape
+  const title = link.title ? escapeHtml(link.title) : null
+  const text = cap[1].replace(/\\([\[\]])/g, '$1')
 
   return cap[0].charAt(0) !== '!'
     ? this.renderer.link(href, title, this.output(text))
-    : this.renderer.image(href, title, escape(text))
+    : this.renderer.image(href, title, escapeHtml(text))
 }
 
 /**
@@ -372,7 +372,6 @@ InlineLexer.prototype.outputLink = function (cap, link) {
  */
 
 InlineLexer.prototype.smartypants = function (text) {
-  /* eslint-disable no-useless-escape */
   if (!this.options.smartypants) return text
   return text
     // em-dashes
@@ -389,7 +388,6 @@ InlineLexer.prototype.smartypants = function (text) {
     .replace(/"/g, '\u201d')
     // ellipses
     .replace(/\.{3}/g, '\u2026')
-  /* eslint-ensable no-useless-escape */
 }
 
 /**
