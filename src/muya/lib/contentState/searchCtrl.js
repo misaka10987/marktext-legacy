@@ -2,9 +2,7 @@ import { defaultSearchOption } from '../config'
 
 const matchString = (text, value, options) => {
   const { isCaseSensitive, isWholeWord, isRegexp } = options
-  /* eslint-disable no-useless-escape */
   const SPECIAL_CHAR_REG = /[\[\]\\^$.\|\?\*\+\(\)\/]{1}/g
-  /* eslint-enable no-useless-escape */
   let SEARCH_REG = null
   let regStr = value
   let flag = 'g'
@@ -31,7 +29,7 @@ const matchString = (text, value, options) => {
       index: result.index,
       subMatches: result.slice(1)
     }))
-  } catch (err) {
+  } catch {
     return []
   }
 }
@@ -42,7 +40,7 @@ const searchCtrl = ContentState => {
 
     if (Array.isArray(groups) && groups.length) {
       for (const group of groups) {
-        const index = parseInt(group.replace(/^\$/, ''))
+        const index = parseInt(group.replace(/^\$/, ''), 10)
         if (index === 0) {
           value = value.replace(group, match.match)
         } else if (index > 0 && index <= match.subMatches.length) {

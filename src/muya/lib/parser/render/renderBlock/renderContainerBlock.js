@@ -57,7 +57,7 @@ export default function renderContainerBlock (parent, block, activeBlocks, match
   }
 
   if (/code|pre/.test(type)) {
-    if (typeof lang === 'string' && !!lang) {
+    if (typeof lang === 'string' && lang) {
       selector += `.language-${lang.replace(/[#.]{1}/g, '')}`
     }
     if (type === 'pre') {

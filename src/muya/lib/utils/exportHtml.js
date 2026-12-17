@@ -109,7 +109,7 @@ class ExportHtml {
         if (functionType === 'vega-lite') {
           await render(diagramContainer, JSON.parse(rawCode), options)
         }
-      } catch (err) {
+      } catch {
         diagramContainer.innerHTML = '< Invalid Diagram >'
       }
     }
@@ -122,7 +122,7 @@ class ExportHtml {
       return katex.renderToString(math, {
         displayMode
       })
-    } catch (err) {
+    } catch {
       return displayMode
         ? `<pre class="multiple-math invalid">\n${math}</pre>\n`
         : `<span class="inline-math invalid" title="invalid math">${math}</span>`
@@ -172,7 +172,8 @@ class ExportHtml {
 
     html = sanitize(html, EXPORT_DOMPURIFY_CONFIG, false)
 
-    const exportContainer = this.exportContainer = document.createElement('div')
+    const exportContainer = document.createElement('div')
+    this.exportContainer = exportContainer
     exportContainer.classList.add('ag-render-container')
     exportContainer.innerHTML = html
     document.body.appendChild(exportContainer)

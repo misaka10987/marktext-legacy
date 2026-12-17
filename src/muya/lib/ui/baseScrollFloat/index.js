@@ -69,9 +69,7 @@ class BaseScrollFloat extends BaseFloat {
   }
 
   step (direction) {
-    let index = this.renderArray.findIndex(item => {
-      return item === this.activeItem
-    })
+    let index = this.renderArray.indexOf(this.activeItem)
     index = direction === 'next' ? index + 1 : index - 1
     if (index < 0 || index >= this.renderArray.length) {
       return

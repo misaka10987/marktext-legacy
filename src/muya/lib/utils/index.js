@@ -17,7 +17,7 @@ const HTML_TAG_REPLACEMENTS = {
 
 export const getUniqueId = () => `${ID_PREFIX}${id++}`
 
-export const getLongUniqueId = () => `${getUniqueId()}-${(+new Date()).toString(32)}`
+export const getLongUniqueId = () => `${getUniqueId()}-${Date.now().toString(32)}`
 
 export const isMetaKey = ({ key }) => key === 'Shift' || key === 'Control' || key === 'Alt' || key === 'Meta'
 
@@ -46,13 +46,13 @@ export const union = ({ start: tStart, end: tEnd }, { start: lStart, end: lEnd, 
     if (lStart < tStart) {
       return {
         start: tStart,
-        end: tEnd < lEnd ? tEnd : lEnd,
+        end: Math.min(tEnd, lEnd),
         active
       }
     } else {
       return {
         start: lStart,
-        end: tEnd < lEnd ? tEnd : lEnd,
+        end: Math.min(tEnd, lEnd),
         active
       }
     }
@@ -76,12 +76,12 @@ export const throttle = (func, wait = 50) => {
     }
   }
 
-  return function () {
+  return function (...params) {
     const now = Date.now()
     const remaining = wait - (now - previous)
 
     context = this
-    args = arguments
+    args = params
     if (remaining <= 0 || remaining > wait) {
       if (timeout) {
         clearTimeout(timeout)
@@ -382,8 +382,8 @@ export const generateKeyHash = keys => {
 }
 
 // mixins
-export const mixins = (constructor, ...object) => {
-  return Object.assign(constructor.prototype, ...object)
+export const mixins = (targetClass, ...object) => {
+  return Object.assign(targetClass.prototype, ...object)
 }
 
 export const sanitize = (html, purifyOptions, disableHtml) => {

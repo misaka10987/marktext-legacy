@@ -1,6 +1,5 @@
 import { edit, noop } from './utils'
 
-/* eslint-disable no-useless-escape */
 
 /**
  * Block-Level Rules
@@ -51,7 +50,8 @@ block.checkbox = /^\[([ xX])\] +/
 block.bullet = /(?:[*+-]|\d{1,9}(?:\.|\)))/ // patched: support "(" as ordered list delimiter too
 // patched: fix https://github.com/marktext/marktext/issues/831#issuecomment-477719256
 // block.item = /^( *)(bull) ?[^\n]*(?:\n(?!\1bull ?)[^\n]*)*/
-block.item = /^(( {0,3})(bull) [^\n]*(?:\n(?!(\2bull |\2bull\n))[^\n]*)*|( {0,3})(bull)(?:\n(?!(\2bull |\2bull\n)))*)/ // eslint-disable-line no-useless-backreference
+// biome-ignore lint/suspicious/noUselessRegexBackrefs: The grammar substitutes the bull pattern before use.
+block.item = /^(( {0,3})(bull) [^\n]*(?:\n(?!(\2bull |\2bull\n))[^\n]*)*|( {0,3})(bull)(?:\n(?!(\2bull |\2bull\n)))*)/
 block.item = edit(block.item, 'gm')
   .replace(/bull/g, block.bullet)
   .getRegex()
@@ -159,5 +159,3 @@ export const pedantic = Object.assign({}, normal, {
     .replace('|html', '')
     .getRegex()
 })
-
-/* eslint-ensable no-useless-escape */

@@ -230,7 +230,8 @@ export default {
 
     emptySearch (selectHighlight = false) {
       this.showSearch = false
-      const searchValue = this.searchValue = ''
+      const searchValue = ''
+      this.searchValue = searchValue
       this.replaceValue = ''
       bus.$emit('searchValue', searchValue, { selectHighlight })
     },
@@ -262,7 +263,7 @@ export default {
         try {
           new RegExp(searchValue)
           this.searchErrorMsg = ''
-        } catch (err) {
+        } catch {
           this.searchErrorMsg = `Invalid regular expression: /${searchValue}/.`
           return
         }
@@ -273,7 +274,7 @@ export default {
             throw new Error()
           }
           this.searchErrorMsg = ''
-        } catch (err) {
+        } catch {
           this.searchErrorMsg = `RegExp: /${searchValue}/ match empty string.`
           return
         }

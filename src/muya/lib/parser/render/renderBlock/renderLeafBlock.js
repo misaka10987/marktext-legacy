@@ -14,7 +14,7 @@ const MARKER_HASK = {
   "'": `%${getLongUniqueId()}%`
 }
 
-const getHighlightHtml = (text, highlights, escape = false, handleLineEnding = false) => {
+const getHighlightHtml = (text, highlights, shouldEscape = false, handleLineEnding = false) => {
   let code = ''
   let pos = 0
   const getEscapeHTML = (className, content) => {
@@ -28,11 +28,11 @@ const getHighlightHtml = (text, highlights, escape = false, handleLineEnding = f
     let highlightContent = text.substring(start, end)
     if (handleLineEnding && text.endsWith('\n') && end === text.length) {
       highlightContent = highlightContent.substring(start, end - 1) +
-      (escape
+      (shouldEscape
         ? getEscapeHTML('ag-line-end', '\n')
         : '<span class="ag-line-end">\n</span>')
     }
-    code += escape
+    code += shouldEscape
       ? getEscapeHTML(className, highlightContent)
       : `<span class="${className}">${highlightContent}</span>`
     pos = end
@@ -40,7 +40,7 @@ const getHighlightHtml = (text, highlights, escape = false, handleLineEnding = f
   if (pos !== text.length) {
     if (handleLineEnding && text.endsWith('\n')) {
       code += text.substring(pos, text.length - 1) +
-      (escape
+      (shouldEscape
         ? getEscapeHTML('ag-line-end', '\n')
         : '<span class="ag-line-end">\n</span>')
     } else {
@@ -114,7 +114,7 @@ export default function renderLeafBlock (parent, block, activeBlocks, matches, u
         this.tokenCache.set(text, tokens)
       }
     }
-    children = tokens.reduce((acc, token) => [...acc, ...this[snakeToCamel(token.type)](h, cursor, block, token)], [])
+    children = tokens.flatMap(token => [...this[snakeToCamel(token.type)](h, cursor, block, token)])
   }
 
   if (editable === false) {
@@ -168,7 +168,7 @@ export default function renderLeafBlock (parent, block, activeBlocks, matches, u
 
             children = htmlToVNode(html)
             loadMathMap.set(key, children)
-          } catch (err) {
+          } catch {
             children = '< Invalid Mathematical Formula >'
             selector += `.${CLASS_OR_ID.AG_MATH_ERROR}`
           }

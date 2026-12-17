@@ -97,7 +97,7 @@ class ContentState {
 
   set selectedTableCells (info) {
     const oldSelectedTableCells = this._selectedTableCells
-    if (!info && !!oldSelectedTableCells) {
+    if (!info && oldSelectedTableCells) {
       const selectedCells = this.muya.container.querySelectorAll('.ag-cell-selected')
 
       for (const cell of Array.from(selectedCells)) {
@@ -463,7 +463,7 @@ class ContentState {
       block.text = ''
       const { children } = block
       if (children.length) {
-        children.forEach(child => this.removeTextOrBlock(child))
+        children.forEach(child => { this.removeTextOrBlock(child) })
       }
     } else if (block.editable) {
       this.removeBlock(block)
@@ -599,7 +599,7 @@ class ContentState {
   }
 
   findIndex (children, block) {
-    return children.findIndex(child => child === block)
+    return children.indexOf(block)
   }
 
   prependChild (parent, block) {
@@ -793,6 +793,6 @@ class ContentState {
   }
 }
 
-prototypes.forEach(ctrl => ctrl(ContentState))
+prototypes.forEach(ctrl => { ctrl(ContentState) })
 
 export default ContentState

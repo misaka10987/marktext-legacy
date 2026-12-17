@@ -98,7 +98,8 @@ const tableDragBarCtrl = ContentState => {
     }
     const { barType } = this.dragInfo
     const attrName = barType === 'bottom' ? 'clientX' : 'clientY'
-    const offset = this.dragInfo.offset = event[attrName] - this.dragInfo[attrName]
+    const offset = event[attrName] - this.dragInfo[attrName]
+    this.dragInfo.offset = offset
     if (Math.abs(offset) < 5) {
       return
     }

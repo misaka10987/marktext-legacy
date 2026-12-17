@@ -66,7 +66,7 @@ const deleteCtrl = ContentState => {
           parent = this.getParent(parent)
         }
 
-        toBeRemoved.forEach(b => this.removeBlock(b))
+        toBeRemoved.forEach(b => { this.removeBlock(b) })
 
         const offset = start.offset
         this.cursor = {

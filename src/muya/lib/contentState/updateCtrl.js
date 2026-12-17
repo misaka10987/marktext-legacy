@@ -80,7 +80,7 @@ const updateCtrl = ContentState => {
     }
     const listItem = this.getParent(block)
     const [
-      match, bullet, tasklist, order, atxHeader,
+      , bullet, tasklist, order, atxHeader,
       setextHeader, blockquote, indentCode, footnote, hr
     ] = text.match(INLINE_UPDATE_REG) || []
     const { footnote: isSupportFootnote } = this.muya.options
@@ -114,7 +114,6 @@ const updateCtrl = ContentState => {
       case !!footnote && block.type === 'p' && !block.parent && isSupportFootnote:
         return this.updateFootnote(block, line)
 
-      case !match:
       default:
         return this.updateToParagraph(block, line)
     }
@@ -131,9 +130,7 @@ const updateCtrl = ContentState => {
     const postParagraphLines = []
     let thematicLineHasPushed = false
     for (const l of lines) {
-      /* eslint-disable no-useless-escape */
       if (/ {0,3}(?:\* *\* *\*|- *- *-|_ *_ *_)[ \*\-\_]*$/.test(l) && !thematicLineHasPushed) {
-        /* eslint-enable no-useless-escape */
         thematicLine = l
         thematicLineHasPushed = true
       } else if (!thematicLineHasPushed) {
@@ -240,11 +237,11 @@ const updateCtrl = ContentState => {
     ) {
       this.appendChild(preSibling, newListItemBlock)
       const partChildren = nextSibling.children.splice(0)
-      partChildren.forEach(b => this.appendChild(preSibling, b))
+      partChildren.forEach(b => { this.appendChild(preSibling, b) })
       this.removeBlock(nextSibling)
       this.removeBlock(block)
       const isLooseListItem = preSibling.children.some(c => c.isLooseListItem)
-      preSibling.children.forEach(c => (c.isLooseListItem = isLooseListItem))
+      preSibling.children.forEach(c => { c.isLooseListItem = isLooseListItem })
     } else if (
       preSibling &&
       this.checkSameMarkerOrDelimiter(preSibling, bulletMarkerOrDelimiter)
@@ -252,7 +249,7 @@ const updateCtrl = ContentState => {
       this.appendChild(preSibling, newListItemBlock)
       this.removeBlock(block)
       const isLooseListItem = preSibling.children.some(c => c.isLooseListItem)
-      preSibling.children.forEach(c => (c.isLooseListItem = isLooseListItem))
+      preSibling.children.forEach(c => { c.isLooseListItem = isLooseListItem })
     } else if (
       nextSibling &&
       this.checkSameMarkerOrDelimiter(nextSibling, bulletMarkerOrDelimiter)
@@ -260,7 +257,7 @@ const updateCtrl = ContentState => {
       this.insertBefore(newListItemBlock, nextSibling.children[0])
       this.removeBlock(block)
       const isLooseListItem = nextSibling.children.some(c => c.isLooseListItem)
-      nextSibling.children.forEach(c => (c.isLooseListItem = isLooseListItem))
+      nextSibling.children.forEach(c => { c.isLooseListItem = isLooseListItem })
     } else {
       // Create a new list when changing list type, bullet or list delimiter
       const listBlock = this.createBlock(wrapperTag, {
@@ -294,7 +291,7 @@ const updateCtrl = ContentState => {
       }
     }
     if (TASK_LIST_REG.test(listItemText)) {
-      const [, , tasklist, , , ,] = listItemText.match(INLINE_UPDATE_REG) || [] // eslint-disable-line comma-spacing
+      const [, , tasklist, , , ,] = listItemText.match(INLINE_UPDATE_REG) || []
       return this.updateTaskListItem(block, 'tasklist', tasklist)
     } else {
       return block

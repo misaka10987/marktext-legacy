@@ -72,7 +72,7 @@ const codeBlockCtrl = ContentState => {
         preBlock.lang = lang
         preBlock.functionType = 'fencecode'
         nextSibling.lang = lang
-        nextSibling.children.forEach(c => (c.lang = lang))
+        nextSibling.children.forEach(c => { c.lang = lang })
       }
 
       // Set cursor at the first line

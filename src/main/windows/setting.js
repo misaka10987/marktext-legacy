@@ -43,7 +43,8 @@ class SettingWindow extends BaseWindow {
 
     winOptions.backgroundColor = this._getPreferredBackgroundColor(theme)
 
-    let win = this.browserWindow = new BrowserWindow(winOptions)
+    let win = new BrowserWindow(winOptions)
+    this.browserWindow = win
     remoteEnable(win.webContents)
     this.id = win.id
 

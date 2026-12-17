@@ -87,7 +87,8 @@ export default {
       }
 
       // Init CodeMirror
-      const editor = this.editor = codeMirror(container, codeMirrorConfig)
+      const editor = codeMirror(container, codeMirrorConfig)
+      this.editor = editor
 
       bus.$on('file-loaded', this.handleFileChange)
       bus.$on('invalidate-image-cache', this.handleInvalidateImageCache)

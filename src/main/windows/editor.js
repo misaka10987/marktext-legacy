@@ -68,7 +68,8 @@ class EditorWindow extends BaseWindow {
 
     winOptions.backgroundColor = this._getPreferredBackgroundColor(theme)
 
-    let win = this.browserWindow = new BrowserWindow(winOptions)
+    let win = new BrowserWindow(winOptions)
+    this.browserWindow = win
     remoteEnable(win.webContents)
     this.id = win.id
 
@@ -323,7 +324,7 @@ class EditorWindow extends BaseWindow {
    */
   changeOpenedFilePath (pathname, oldPathname) {
     const { _openedFiles, browserWindow } = this
-    const index = _openedFiles.findIndex(p => p === oldPathname)
+    const index = _openedFiles.indexOf(oldPathname)
     if (index === -1) {
       // The old path was not found but add the new one.
       _openedFiles.push(pathname)
@@ -341,7 +342,7 @@ class EditorWindow extends BaseWindow {
    */
   removeFromOpenedFiles (pathname) {
     const { _openedFiles, browserWindow } = this
-    const index = _openedFiles.findIndex(p => p === pathname)
+    const index = _openedFiles.indexOf(pathname)
     if (index !== -1) {
       _openedFiles.splice(index, 1)
     }

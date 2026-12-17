@@ -84,7 +84,7 @@ export const adjustCursor = (cursor, preline, line, nextline) => {
 export const animatedScrollTo = function (element, to, duration, callback) {
   const start = element.scrollTop
   const change = to - start
-  const animationStart = +new Date()
+  const animationStart = Date.now()
 
   // Prevent animation on small steps or duration is 0
   if (Math.abs(change) <= 6 || duration === 0) {
@@ -100,7 +100,7 @@ export const animatedScrollTo = function (element, to, duration, callback) {
   }
 
   const animateScroll = function () {
-    const now = +new Date()
+    const now = Date.now()
     const val = Math.floor(easeInOutQuad(now - animationStart, start, change, duration))
 
     element.scrollTop = val

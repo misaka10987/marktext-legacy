@@ -135,19 +135,19 @@ describe('Test invalid accelerator', () => {
 })
 
 describe('Match combination for modifier and key', () => {
-  modifiers.forEach(mod =>
+  modifiers.forEach(mod => {
     keys.forEach(key => {
       it(`Should match ${mod}+${key}`, () => {
         expect(isEqualAccelerator(`${mod}+${key}`, `${key}+${mod}`)).to.equal(true)
       })
     })
-  )
+  })
 })
 
 describe('Match non-character keys', () => {
-  nonCharacterKeys.forEach(nonCharacterKey =>
+  nonCharacterKeys.forEach(nonCharacterKey => {
     it(`Should match ${nonCharacterKey}`, () => {
       expect(isEqualAccelerator(`${nonCharacterKey}`, `${nonCharacterKey}`)).to.equal(true)
     })
-  )
+  })
 })

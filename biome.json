@@ -1,0 +1,54 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "files": {
+    "includes": [
+      "**/*.{js,ts,vue}",
+      "!!test/unit/coverage",
+      "!src/renderer/assets/symbolIcon/index.js",
+      "!src/muya/lib/assets/libs/*.js",
+      "!!src/muya/dist"
+    ]
+  },
+  "formatter": { "enabled": false },
+  "assist": { "enabled": false },
+  "javascript": { "globals": ["__static"] },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "complexity": {
+        "useArrowFunction": "off",
+        "useLiteralKeys": "off",
+        "useOptionalChain": "off",
+        "noUselessEscapeInRegex": "off"
+      },
+      "correctness": {
+        "noUndeclaredVariables": "error",
+        "noUnusedFunctionParameters": "off"
+      },
+      "style": {
+        "noCommonJs": "error",
+        "useConst": "off",
+        "useNodejsImportProtocol": "off",
+        "useTemplate": "off"
+      },
+      "suspicious": {
+        "noDebugger": "off",
+        "noPrototypeBuiltins": "off"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["src/renderer/environment.js"],
+      "javascript": { "globals": ["__nodeModules"] }
+    },
+    {
+      "includes": ["test/unit/**"],
+      "javascript": { "globals": ["describe", "it", "expect"] }
+    },
+    {
+      "includes": ["**/*.ts"],
+      "linter": { "rules": { "correctness": { "noUndeclaredVariables": "off" } } }
+    }
+  ]
+}
