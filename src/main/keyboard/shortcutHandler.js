@@ -224,7 +224,7 @@ export const parseMenu = menuTemplate => {
   } else if (submenu) {
     const subitems = parseMenu(submenu)
     if (subitems) items.push(...subitems)
-  } else if ((visible === undefined || visible) && accelerator && click) {
+  } else if (menuTemplate.registerAccelerator !== false && (visible === undefined || visible) && accelerator && click) {
     items.push({
       accelerator,
       click,

@@ -1,3 +1,4 @@
+import { useRendererSave } from '../keyboard/waylandSave'
 import path from 'path'
 import { BrowserWindow, dialog, ipcMain } from 'electron'
 import { enable as remoteEnable } from '@electron/remote/main'
@@ -86,6 +87,7 @@ class EditorWindow extends BaseWindow {
       appMenu.updateLineEndingMenu(this.id, lineEnding)
 
       win.webContents.send('mt::bootstrap-editor', {
+        rendererSave: useRendererSave(this._accessor.keybindings),
         addBlankTab,
         markdownList: this._markdownToOpen,
         lineEnding,
@@ -395,6 +397,7 @@ class EditorWindow extends BaseWindow {
       const { sideBarVisibility, tabBarVisibility, sourceCodeModeEnabled } = preferences.getAll()
       const lineEnding = preferences.getPreferredEol()
       browserWindow.webContents.send('mt::bootstrap-editor', {
+        rendererSave: useRendererSave(this._accessor.keybindings),
         addBlankTab: true,
         markdownList: [],
         lineEnding,
