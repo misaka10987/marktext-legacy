@@ -1,4 +1,3 @@
-import { useRendererSave } from '../../keyboard/waylandSave'
 import { app } from 'electron'
 import * as actions from '../actions/file'
 import { userSetting } from '../actions/marktext'
@@ -83,7 +82,6 @@ export default function (keybindings, userPreference, recentlyUsedFiles) {
   }, {
     label: 'Save',
     accelerator: keybindings.getAccelerator('file.save'),
-    registerAccelerator: !useRendererSave(keybindings),
     click (menuItem, browserWindow) {
       actions.save(browserWindow)
     }
