@@ -1,9 +1,9 @@
-import { handleSaveShortcut } from '../util/saveShortcut'
 import { clipboard, ipcRenderer, shell, webFrame } from 'electron'
 import path from 'path'
 import { isDeepStrictEqual as equal } from 'util'
 import { isSamePathSync } from 'common/filesystem/paths'
 import bus from '../bus'
+import { registerEditorShortcuts } from '../util/editorShortcuts'
 import { hasKeys, getUniqueId } from '../util'
 import listToTree from '../util/listToTree'
 import { createDocumentState, getOptionsFromState, getSingleFileState, getBlankFileState } from './help'
@@ -617,6 +617,7 @@ const actions = {
 
   // This events are only used during window creation.
   LISTEN_FOR_BOOTSTRAP_WINDOW ({ commit, state, dispatch, rootState }) {
+    registerEditorShortcuts(ipcRenderer, window)
     // Delay load runtime commands and initialize commands.
     setTimeout(() => {
       bus.$emit('cmd::register-command', new FileEncodingCommand(rootState.editor))
@@ -631,11 +632,6 @@ const actions = {
     }, 400)
 
     ipcRenderer.on('mt::bootstrap-editor', (e, config) => {
-      if (config.rendererSave) {
-        window.addEventListener('keydown', event => {
-          handleSaveShortcut(event, () => ipcRenderer.emit('mt::editor-ask-file-save'))
-        })
-      }
       const {
         addBlankTab,
         markdownList,

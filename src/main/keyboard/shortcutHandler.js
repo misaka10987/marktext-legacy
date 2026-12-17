@@ -12,6 +12,8 @@ import keybindingsDarwin from './keybindingsDarwin'
 import keybindingsLinux from './keybindingsLinux'
 import keybindingsWindows from './keybindingsWindows'
 
+export const useRendererShortcuts = () => isLinux && process.env.XDG_SESSION_TYPE === 'wayland'
+
 class Keybindings {
   /**
    * @param {string} userDataPath The user data path.
@@ -36,6 +38,24 @@ class Keybindings {
   }
 
   registerKeyHandlers (win, acceleratorMap) {
+    // Cancelling before-input-event on Wayland can swallow subsequent fcitx5
+    // punctuation commits. Let Chromium deliver keydown to the editor first.
+    if (useRendererShortcuts()) {
+      const contents = win.webContents
+      const shortcuts = acceleratorMap.filter(item => item.accelerator)
+      const sendShortcuts = () => {
+        contents.send('mt::editor-shortcuts', shortcuts.map(item => item.accelerator), getKeyboardInfo())
+      }
+      contents.on('did-finish-load', sendShortcuts)
+      keyboardLayoutMonitor.addListener(sendShortcuts)
+      contents.once('destroyed', () => keyboardLayoutMonitor.removeListener(sendShortcuts))
+      contents.ipc.on('mt::editor-shortcut', (event, index) => {
+        if (event.senderFrame !== contents.mainFrame || !Number.isInteger(index) || !shortcuts[index]) return
+        callMenuCallback(shortcuts[index], win)
+      })
+      return
+    }
+
     for (const item of acceleratorMap) {
       let { accelerator } = item
       if (accelerator == null || accelerator === '') {
@@ -224,7 +244,8 @@ export const parseMenu = menuTemplate => {
   } else if (submenu) {
     const subitems = parseMenu(submenu)
     if (subitems) items.push(...subitems)
-  } else if (menuTemplate.registerAccelerator !== false && (visible === undefined || visible) && accelerator && click) {
+  } else if ((visible === undefined || visible) && accelerator && click) {
+    if (useRendererShortcuts()) menuTemplate.registerAccelerator = false
     items.push({
       accelerator,
       click,

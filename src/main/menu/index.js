@@ -4,7 +4,7 @@ import { app, ipcMain, Menu } from 'electron'
 import log from 'electron-log'
 import { ensureDirSync, isDirectory2, isFile2 } from 'common/filesystem'
 import { isLinux, isOsx, isWindows } from '../config'
-import { parseMenu } from '../keyboard/shortcutHandler'
+import { parseMenu, useRendererShortcuts } from '../keyboard/shortcutHandler'
 import { updateSidebarMenu } from '../menu/actions/edit'
 import { updateFormatMenu } from '../menu/actions/format'
 import { updateSelectionMenus } from '../menu/actions/paragraph'
@@ -458,11 +458,10 @@ class AppMenu {
     }
 
     const menuTemplate = configureMenu(this._keybindings, this._preferences, recentUsedDocuments)
+    // Keep shortcut labels on rebuilt menus without enabling native handlers.
+    const shortcutMap = createShortcutMap || useRendererShortcuts() ? parseMenu(menuTemplate) : null
     const menu = Menu.buildFromTemplate(menuTemplate)
-
-    let shortcutMap = null
     if (createShortcutMap) {
-      shortcutMap = parseMenu(menuTemplate)
       this._appendMiscShortcuts(shortcutMap)
     }
 
