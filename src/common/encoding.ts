@@ -1,3 +1,8 @@
+export interface Encoding {
+  encoding: string
+  isBom?: boolean
+}
+
 export const ENCODING_NAME_MAP: Readonly<Record<string, string | undefined>> = Object.freeze({
   utf8: 'UTF-8',
   utf16be: 'UTF-16 BE',
@@ -42,7 +47,7 @@ export const ENCODING_NAME_MAP: Readonly<Record<string, string | undefined>> = O
  *
  * @param {Encoding} enc The encoding object.
  */
-export const getEncodingName = (enc: { encoding: string, isBom?: boolean }) => {
+export const getEncodingName = (enc: Encoding) => {
   const { encoding, isBom } = enc
   let str = ENCODING_NAME_MAP[encoding] || encoding
   if (isBom) {
