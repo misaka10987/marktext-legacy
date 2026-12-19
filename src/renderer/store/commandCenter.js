@@ -1,3 +1,4 @@
+import { listen } from '@/ipc'
 import { ipcRenderer } from 'electron'
 import log from 'electron-log/node'
 import bus from '../bus'
@@ -24,7 +25,7 @@ const actions = {
     bus.$on('cmd::sort-commands', () => {
       commit('SORT_COMMANDS')
     })
-    ipcRenderer.on('mt::keybindings-response', (e, keybindingMap) => {
+    listen('mt::keybindings-response', keybindingMap => {
       const { subcommands } = state.rootCommand
       for (const entry of subcommands) {
         const value = keybindingMap[entry.id]

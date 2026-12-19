@@ -40,6 +40,25 @@ test.describe('Check Launch MarkText', async () => {
     }
   })
 
+  test('Keybinding settings round-trip as maps and reject plain objects', async () => {
+    const result = await page.evaluate(async () => {
+      // biome-ignore lint/style/noCommonJs: Playwright evaluates this callback in Electron's renderer without ESM imports.
+      const { ipcRenderer } = window.require('electron')
+      const read = () => ipcRenderer.invoke('mt::keybinding-get-pref-keybindings')
+      const save = bindings => ipcRenderer.invoke('mt::keybinding-save-user-keybindings', bindings)
+      const { defaultKeybindings, userKeybindings } = await read()
+      try {
+        const saved = await save(new Map([['file.save', '']]))
+        const rejected = await save({ 'file.save': 'Ctrl+S' })
+        const current = await read()
+        return [defaultKeybindings.has('file.save'), saved, rejected, current.userKeybindings.get('file.save')]
+      } finally {
+        await save(userKeybindings)
+      }
+    })
+    expect(result).toEqual([true, true, false, ''])
+  })
+
   test('Preferences renders icons and switches between all categories', async () => {
     const opened = app.waitForEvent('window')
     await app.evaluate(({ ipcMain }) => ipcMain.emit('mt::open-setting-window'))

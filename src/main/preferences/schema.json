@@ -345,6 +345,7 @@
     "default": false
   },
   "spellcheckerLanguage": {
+    "type": "string",
     "description": "Spelling--The spell checker language",
     "pattern": "^[a-z]{2,3}(?:[-](?:[0-9]|[a-zA-Z]){2,}){0,2}$",
     "default": "en-US"

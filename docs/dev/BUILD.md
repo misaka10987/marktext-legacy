@@ -63,7 +63,7 @@ For more scripts please see `package.json`.
 
 `bun run pack` builds both Electron processes in `dist/electron`. Use
 `pack:main` or `pack:renderer` to rebuild just one. The Vite configuration in
-`.electron-vue/build.js` emits CommonJS so the local HTML entry can load Node
+`.electron-vue/build.mts` emits CommonJS so the local HTML entry can load Node
 dependencies and native modules through Electron. Both development and packaged
 windows load the same local HTML. `bun run dev` watches both bundles and restarts
 Electron after a successful rebuild. Save changes in the editor before editing

@@ -2,7 +2,7 @@
 // And for custom use.
 import { removeCustomClass } from '../help.js'
 import { writeResult } from '../commonMark/run.spec.js'
-import { MT_MARKED_OPTIONS } from '../config.js'
+import { MT_MARKED_OPTIONS } from '../config.ts'
 import * as cheerio from 'cheerio'
 import marked from '../../../src/muya/lib/parser/marked/index.js'
 import { HtmlDiffer } from '@markedjs/html-differ'
