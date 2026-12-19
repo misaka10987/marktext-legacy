@@ -59,6 +59,14 @@ $ bun run <script>
 
 For more scripts please see `package.json`.
 
+### Running end-to-end tests on Linux
+
+By default, `bun run e2e` and the end-to-end phase of `bun run test` run Electron in headless mode so test windows stay off your desktop. To show the windows while debugging, run the following command in a graphical session.
+
+```sh
+MARKTEXT_E2E_HEADED=1 bun run e2e
+```
+
 ### Vite builds
 
 `bun run pack` builds both Electron processes in `dist/electron`. Use

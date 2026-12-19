@@ -18,6 +18,10 @@ const getTempPath = () => {
 const launchElectron = async userArgs => {
   userArgs = userArgs || []
   const args = [mainEntrypoint, '--user-data-dir', getTempPath()].concat(userArgs)
+  // Keep native window visibility and focus checks working without showing windows on the desktop.
+  if (process.platform === 'linux' && process.env.MARKTEXT_E2E_HEADED !== '1') {
+    args.push('--ozone-platform=headless')
+  }
   const app = await _electron.launch({
     executablePath: electronPath,
     args,
