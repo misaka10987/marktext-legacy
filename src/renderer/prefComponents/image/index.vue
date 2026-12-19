@@ -18,14 +18,15 @@
   </div>
 </template>
 
-<script>
-import Separator from '../common/separator'
-import Uploader from './components/uploader'
-import CurSelect from '@/prefComponents/common/select'
-import FolderSetting from './components/folderSetting'
+<script lang="ts">
+import { defineComponent } from 'vue'
+import Separator from '../common/separator/index.vue'
+import Uploader from './components/uploader/index.vue'
+import CurSelect from '@/prefComponents/common/select/index.vue'
+import FolderSetting from './components/folderSetting/index.vue'
 import { imageActions } from './config'
 
-export default {
+export default defineComponent({
   components: {
     Separator,
     CurSelect,
@@ -33,23 +34,21 @@ export default {
     Uploader
   },
   data () {
-    this.imageActions = imageActions
-
-    return {}
+    return {
+      imageActions
+    }
   },
   computed: {
-    imageInsertAction: {
-      get: function () {
-        return this.$store.state.preferences.imageInsertAction
-      }
+    imageInsertAction () {
+      return this.$store.state.preferences.imageInsertAction
     }
   },
   methods: {
-    onSelectChange (type, value) {
+    onSelectChange (type: string, value: string | number | boolean) {
       this.$store.dispatch('SET_SINGLE_PREFERENCE', { type, value })
     }
   }
-}
+})
 </script>
 
 <style>

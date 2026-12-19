@@ -40,20 +40,23 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import { defineComponent } from 'vue'
 import { shell, clipboard } from 'electron'
-import { mapState } from 'vuex'
+import { mapState } from '@/store/mapState'
+import type { DocumentState } from '@/store/help'
 import autoScroll from 'dom-autoscroller'
 import dragula from 'dragula'
 import { tabsMixins } from '../../mixins'
 import { showContextMenu } from '../../contextMenu/tabs'
 import bus from '../../bus'
 
-export default {
+export default defineComponent({
   data () {
-    this.autoScroller = null
-    this.drake = null
-    return {}
+    return {
+      autoScroller: null as ReturnType<typeof autoScroll> | null,
+      drake: null as ReturnType<typeof dragula> | null
+    }
   },
   mixins: [tabsMixins],
   computed: {
@@ -66,24 +69,24 @@ export default {
     newFile () {
       this.$store.dispatch('NEW_UNTITLED_TAB', {})
     },
-    handleTabScroll (event) {
+    handleTabScroll (event: WheelEvent) {
       // Use mouse wheel value first but prioritize X value more (e.g. touchpad input).
       let delta = event.deltaY
       if (event.deltaX !== 0) {
         delta = event.deltaX
       }
 
-      const tabs = this.$refs.tabContainer
+      const tabs = this.$refs.tabContainer as HTMLElement
       const newLeft = Math.max(0, Math.min(tabs.scrollLeft + delta, tabs.scrollWidth))
       tabs.scrollLeft = newLeft
     },
-    closeTab (tabId) {
+    closeTab (tabId: string) {
       const tab = this.tabs.find(f => f.id === tabId)
       if (tab) {
         this.$store.dispatch('CLOSE_TAB', tab)
       }
     },
-    closeOthers (tabId) {
+    closeOthers (tabId: string) {
       const tab = this.tabs.find(f => f.id === tabId)
       if (tab) {
         this.$store.dispatch('CLOSE_OTHER_TABS', tab)
@@ -95,25 +98,25 @@ export default {
     closeAll () {
       this.$store.dispatch('CLOSE_ALL_TABS')
     },
-    rename (tabId) {
+    rename (tabId: string) {
       const tab = this.tabs.find(f => f.id === tabId)
       if (tab && tab.pathname) {
         this.$store.dispatch('RENAME_FILE', tab)
       }
     },
-    copyPath (tabId) {
+    copyPath (tabId: string) {
       const tab = this.tabs.find(f => f.id === tabId)
       if (tab && tab.pathname) {
         clipboard.writeText(tab.pathname)
       }
     },
-    showInFolder (tabId) {
+    showInFolder (tabId: string) {
       const tab = this.tabs.find(f => f.id === tabId)
       if (tab && tab.pathname) {
         shell.showItemInFolder(tab.pathname)
       }
     },
-    handleContextMenu (event, tab) {
+    handleContextMenu (event: MouseEvent, tab: DocumentState) {
       if (tab.id) {
         showContextMenu(event, tab)
       }
@@ -133,16 +136,16 @@ export default {
   },
   mounted () {
     this.$nextTick(() => {
-      const tabs = this.$refs.tabContainer
+      const tabs = this.$refs.tabContainer as HTMLElement
 
       // Allow to scroll through the tabs by mouse wheel or touchpad.
       tabs.addEventListener('wheel', this.handleTabScroll)
 
       // Allow tab drag and drop to reorder tabs.
-      const drake = dragula([this.$refs.tabDropContainer], {
+      const drake = dragula([this.$refs.tabDropContainer as HTMLElement], {
         direction: 'horizontal',
         revertOnSpill: true,
-        mirrorContainer: this.$refs.tabDropContainer,
+        mirrorContainer: this.$refs.tabDropContainer as HTMLElement,
         ignoreInputTextSelection: false
       }).on('drop', (el, target, source, sibling) => {
         // Current tab that was dropped and need to be reordered.
@@ -172,13 +175,13 @@ export default {
         maxSpeed: 6,
         scrollWhenOutside: false,
         autoScroll: () => {
-          return this.autoScroller.down && drake.dragging
+          return !!this.autoScroller?.down && drake.dragging
         }
       })
     })
   },
   beforeDestroy () {
-    const tabs = this.$refs.tabContainer
+    const tabs = this.$refs.tabContainer as HTMLElement
     tabs.removeEventListener('wheel', this.handleTabScroll)
 
     if (this.autoScroller) {
@@ -197,7 +200,7 @@ export default {
     bus.$off('TABS::copy-path', this.copyPath)
     bus.$off('TABS::show-in-folder', this.showInFolder)
   }
-}
+})
 </script>
 
 <style scoped>

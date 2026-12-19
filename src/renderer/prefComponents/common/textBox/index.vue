@@ -21,13 +21,14 @@
   </section>
 </template>
 
-<script>
+<script lang="ts">
+import { defineComponent, type PropType } from 'vue'
 import { shell } from 'electron'
 
-export default {
+export default defineComponent({
   data () {
-    this.inputTimer = null
     return {
+      inputTimer: null as ReturnType<typeof setTimeout> | null,
       inputText: this.input,
       invalidInput: false
     }
@@ -36,7 +37,7 @@ export default {
     description: String,
     notes: String,
     input: String,
-    onChange: Function,
+    onChange: { type: Function as PropType<(value: string) => void>, required: true },
     more: String,
     disable: {
       type: Boolean,
@@ -51,8 +52,8 @@ export default {
       default: 800
     },
     regexValidator: {
-      type: RegExp,
-      default () {
+      type: RegExp as PropType<RegExp>,
+      default: (): RegExp => {
         return /(.*?)/
       }
     }
@@ -70,7 +71,7 @@ export default {
         shell.openExternal(this.more)
       }
     },
-    handleInput (value) {
+    handleInput (value: string) {
       const result = this.regexValidator.test(value)
       this.invalidInput = !result
 
@@ -94,7 +95,7 @@ export default {
       }
     }
   }
-}
+})
 </script>
 
 <style>

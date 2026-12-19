@@ -33,7 +33,6 @@
     <div class="right-column" v-show="rightColumn">
       <tree
         :project-tree="projectTree"
-        :opened-files="openedFiles"
         :tabs="tabs"
         v-if="rightColumn === 'files'"
       ></tree>
@@ -48,19 +47,19 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import { defineComponent } from 'vue'
 import { sideBarIcons, sideBarBottomIcons } from './help'
 import Tree from './tree.vue'
 import SideBarSearch from './search.vue'
 import Toc from './toc.vue'
-import { mapState } from 'vuex'
+import { mapState } from '@/store/mapState'
 
-export default {
+export default defineComponent({
   data () {
-    this.sideBarIcons = sideBarIcons
-    this.sideBarBottomIcons = sideBarBottomIcons
     return {
-      openedFiles: [],
+      sideBarIcons,
+      sideBarBottomIcons,
       sideBarViewWidth: 280
     }
   },
@@ -87,25 +86,26 @@ export default {
   created () {
     this.$nextTick(() => {
       const dragBar = this.$refs.dragBar
+      if (!(dragBar instanceof HTMLElement)) return
       let startX = 0
       let sideBarWidth = +this.sideBarWidth
       let startWidth = sideBarWidth
 
       this.sideBarViewWidth = sideBarWidth
 
-      const mouseUpHandler = _event => {
+      const mouseUpHandler = () => {
         document.removeEventListener('mousemove', mouseMoveHandler, false)
         document.removeEventListener('mouseup', mouseUpHandler, false)
         this.$store.dispatch('CHANGE_SIDE_BAR_WIDTH', Math.max(sideBarWidth, 220))
       }
 
-      const mouseMoveHandler = event => {
+      const mouseMoveHandler = (event: MouseEvent) => {
         const offset = event.clientX - startX
         sideBarWidth = startWidth + offset
         this.sideBarViewWidth = sideBarWidth
       }
 
-      const mouseDownHandler = event => {
+      const mouseDownHandler = (event: MouseEvent) => {
         startX = event.clientX
         startWidth = +this.sideBarWidth
         document.addEventListener('mousemove', mouseMoveHandler, false)
@@ -116,7 +116,7 @@ export default {
     })
   },
   methods: {
-    handleLeftIconClick (name) {
+    handleLeftIconClick (name: string) {
       if (this.rightColumn === name) {
         this.$store.commit('SET_LAYOUT', { rightColumn: '' })
         this.$store.dispatch('CHANGE_SIDE_BAR_WIDTH', this.finalSideBarWidth)
@@ -129,13 +129,13 @@ export default {
         }
       }
     },
-    handleLeftBottomClick (name) {
+    handleLeftBottomClick (name: string) {
       if (name === 'settings') {
         this.$store.dispatch('OPEN_SETTING_WINDOW')
       }
     }
   }
-}
+})
 </script>
 
 <style scoped>

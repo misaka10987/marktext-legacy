@@ -21,15 +21,16 @@
   </div>
 </template>
 
-<script>
-import { mapState } from 'vuex'
+<script lang="ts">
+import { defineComponent } from 'vue'
+import { mapState } from '@/store/mapState'
 import bus from '../../bus'
 import EmptyIcon from '@/assets/icons/undraw_toc_empty.svg'
 
-export default {
+export default defineComponent({
   data () {
-    this.EmptyIcon = EmptyIcon
     return {
+      EmptyIcon,
       defaultProps: {
         children: 'children',
         label: 'label'
@@ -43,11 +44,11 @@ export default {
     })
   },
   methods: {
-    handleClick ({ slug }) {
+    handleClick ({ slug }: { slug: string }) {
       bus.$emit('scroll-to-header', slug)
     }
   }
-}
+})
 </script>
 
 <style>

@@ -31,23 +31,24 @@
   </div>
 </template>
 
-<script>
-import { mapState } from 'vuex'
+<script lang="ts">
+import { defineComponent } from 'vue'
+import { mapState } from '@/store/mapState'
 import themeMd from './theme.md?raw'
 import { autoSwitchThemeOptions, themes } from './config'
 import markdownToHtml from '@/util/markdownToHtml'
-import CurSelect from '../common/select'
-import Separator from '../common/separator'
+import CurSelect from '../common/select/index.vue'
+import Separator from '../common/separator/index.vue'
 
-export default {
+export default defineComponent({
   components: {
     CurSelect,
     Separator
   },
   data () {
-    this.autoSwitchThemeOptions = autoSwitchThemeOptions
     return {
-      themes: []
+      autoSwitchThemeOptions,
+      themes: [] as { name: string, html: string }[]
     }
   },
   computed: {
@@ -71,11 +72,11 @@ export default {
     })
   },
   methods: {
-    onSelectChange (type, value) {
+    onSelectChange (type: string, value: string | number | boolean) {
       this.$store.dispatch('SET_SINGLE_PREFERENCE', { type, value })
     }
   }
-}
+})
 </script>
 
 <style>

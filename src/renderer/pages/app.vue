@@ -5,7 +5,7 @@
     <side-bar v-if="init"></side-bar>
     <div class="editor-middle">
       <title-bar
-        :project="projectTree"
+        :project="projectTree || undefined"
         :pathname="pathname"
         :filename="filename"
         :active="windowActive"
@@ -19,8 +19,8 @@
       ></recent>
       <editor-with-tabs
         v-if="hasCurrentFile && init"
-        :markdown="markdown"
-        :cursor="cursor"
+        :markdown="markdown || ''"
+        :cursor="cursor || null"
         :source-code="sourceCode"
         :show-tab-bar="showTabBar"
         :text-direction="textDirection"
@@ -36,25 +36,26 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import { defineComponent } from 'vue'
 import { addStyles, addThemeStyle } from '@/util/theme'
-import Recent from '@/components/recent'
-import EditorWithTabs from '@/components/editorWithTabs'
-import TitleBar from '@/components/titleBar'
-import SideBar from '@/components/sideBar'
-import AboutDialog from '@/components/about'
-import CommandPalette from '@/components/commandPalette'
-import ExportSettingDialog from '@/components/exportSettings'
-import Rename from '@/components/rename'
-import Tweet from '@/components/tweet'
-import ImportModal from '@/components/import'
+import Recent from '@/components/recent/index.vue'
+import EditorWithTabs from '@/components/editorWithTabs/index.vue'
+import TitleBar from '@/components/titleBar/index.vue'
+import SideBar from '@/components/sideBar/index.vue'
+import AboutDialog from '@/components/about/index.vue'
+import CommandPalette from '@/components/commandPalette/index.vue'
+import ExportSettingDialog from '@/components/exportSettings/index.vue'
+import Rename from '@/components/rename/index.vue'
+import Tweet from '@/components/tweet/index.vue'
+import ImportModal from '@/components/import/index.vue'
 import { loadingPageMixins } from '@/mixins'
-import { mapState } from 'vuex'
+import { mapState } from '@/store/mapState'
 import bus from '@/bus'
 import { DEFAULT_STYLE } from '@/config'
 import { ipcRenderer } from 'electron'
 
-export default {
+export default defineComponent({
   name: 'marktext',
   components: {
     Recent,
@@ -71,6 +72,7 @@ export default {
   mixins: [loadingPageMixins],
   data () {
     return {
+      timer: null as ReturnType<typeof setTimeout> | null
     }
   },
   computed: {
@@ -92,9 +94,11 @@ export default {
       cursor: state => state.editor.currentFile.cursor,
       wordCount: state => state.editor.currentFile.wordCount
     }),
-    ...mapState([
-      'windowActive', 'platform', 'init'
-    ]),
+    ...mapState({
+      windowActive: state => state.windowActive,
+      platform: state => state.platform,
+      init: state => state.init
+    }),
     hasCurrentFile () {
       return this.markdown !== undefined
     }
@@ -167,7 +171,7 @@ export default {
     // prevent Chromium's default behavior and try to open the first file
     window.addEventListener('dragover', e => {
       // Cancel to allow tab drag&drop.
-      if (!e.dataTransfer.types.length) return
+      if (!e.dataTransfer?.types.length) return
 
       if (e.dataTransfer.types.indexOf('Files') >= 0) {
         if (e.dataTransfer.items.length === 1 && e.dataTransfer.items[0].type.indexOf('image') > -1) {
@@ -196,7 +200,7 @@ export default {
       this.hideLoadingPage()
     })
   }
-}
+})
 </script>
 
 <style scoped>

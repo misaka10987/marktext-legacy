@@ -72,13 +72,17 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import type { DocumentState } from '@/store/help'
+import { defineComponent, type PropType } from 'vue'
 import { shell, webUtils } from 'electron'
 import path from 'path'
 import log from 'electron-log/node'
-import { mapState } from 'vuex'
+import { mapState } from '@/store/mapState'
 // import ViewImage from 'view-image'
 import { isChildOfDirectory } from 'common/filesystem/paths'
+import type { ContentChange, SelectionChange, ImagePathEntry } from '@/store/editor'
+import type { Events, SearchOptions } from '@/bus'
 import Muya from 'muya/lib'
 import TablePicker from 'muya/lib/ui/tablePicker'
 import QuickInsert from 'muya/lib/ui/quickInsert'
@@ -93,7 +97,7 @@ import LinkTools from 'muya/lib/ui/linkTools'
 import FootnoteTool from 'muya/lib/ui/footnoteTool'
 import TableBarTools from 'muya/lib/ui/tableTools'
 import FrontMenu from 'muya/lib/ui/frontMenu'
-import Search from '../search'
+import Search from '../search/index.vue'
 import bus from '@/bus'
 import { DEFAULT_EDITOR_FONT_FAMILY } from '@/config'
 import { showContextMenu } from '@/contextMenu/editor'
@@ -113,14 +117,14 @@ import CloseIcon from '@/assets/icons/close.svg'
 
 const STANDAR_Y = 320
 
-export default {
+export default defineComponent({
   components: {
     Search
   },
 
   props: {
     markdown: String,
-    cursor: Object,
+    cursor: Object as PropType<DocumentState['cursor']>,
     textDirection: {
       type: String,
       required: true
@@ -179,14 +183,16 @@ export default {
   },
 
   data () {
-    this.defaultFontFamily = DEFAULT_EDITOR_FONT_FAMILY
-    this.CloseIcon = CloseIcon
     // Helper to ignore changes when the spell check provider was changed in settings.
-    this.spellcheckerIgnorChanges = false
-
     return {
-      selectionChange: null,
-      editor: null,
+      defaultFontFamily: DEFAULT_EDITOR_FONT_FAMILY,
+      CloseIcon,
+      printer: new Printer(),
+      spellchecker: null as SpellChecker | null,
+      imageViewer: null as { destroy: () => void } | null,
+      spellcheckerIgnorChanges: false,
+      selectionChange: null as SelectionChange | null,
+      editor: null as Muya | null,
       pathname: '',
       isShowClose: false,
       dialogTableVisible: false,
@@ -206,7 +212,7 @@ export default {
     },
 
     focus: function (value) {
-      this.editor.setFocusMode(value)
+      this.editor?.setFocusMode(value)
     },
 
     fontSize: function (value, oldValue) {
@@ -414,6 +420,7 @@ export default {
     spellcheckerEnabled: function (value, oldValue) {
       if (value !== oldValue) {
         const { editor, spellchecker } = this
+        if (!editor || !spellchecker) return
         const { isInitialized } = spellchecker
 
         // Set Muya's spellcheck container attribute.
@@ -442,6 +449,7 @@ export default {
       // but provider 2 not). Otherwise ignore this event.
       if (isOsSpellcheckerSupported() && value !== oldValue) {
         const { spellchecker } = this
+        if (!spellchecker) return
         const { isHunspell } = spellchecker
         if (value === isHunspell) {
           this.spellcheckerIgnorChanges = false
@@ -466,6 +474,7 @@ export default {
     spellcheckerNoUnderline: function (value, oldValue) {
       if (value !== oldValue) {
         const { editor, spellchecker } = this
+        if (!editor || !spellchecker) return
 
         // Set Muya's spellcheck container attribute.
         editor.setOptions({ spellcheckEnabled: !value })
@@ -479,6 +488,7 @@ export default {
 
     spellcheckerAutoDetectLanguage: function (value, oldValue) {
       const { spellchecker } = this
+      if (!spellchecker) return
       const { isEnabled } = spellchecker
       if (value !== oldValue && isEnabled) {
         spellchecker.automaticallyIdentifyLanguages = value
@@ -487,7 +497,7 @@ export default {
 
     spellcheckerLanguage: function (value, oldValue) {
       const { spellchecker, spellcheckerIgnorChanges } = this
-      if (!spellcheckerIgnorChanges && value !== oldValue) {
+      if (spellchecker && !spellcheckerIgnorChanges && value !== oldValue) {
         const { isEnabled, isInvalidState } = spellchecker
         if (isEnabled) {
           this.switchSpellcheckLanguage(value)
@@ -517,7 +527,6 @@ export default {
 
   created () {
     this.$nextTick(() => {
-      this.printer = new Printer()
       const ele = this.$refs.editor
       const {
         focus: focusMode,
@@ -594,7 +603,7 @@ export default {
         autoCheck,
         sequenceTheme,
         spellcheckEnabled: spellcheckerEnabled,
-        getPathForFile: file => webUtils.getPathForFile(file),
+        getPathForFile: (file: File) => webUtils.getPathForFile(file),
         imageAction: this.imageAction.bind(this),
         imagePathPicker: this.imagePathPicker.bind(this),
         clipboardFilePath: guessClipboardFilePath,
@@ -656,12 +665,12 @@ export default {
       bus.$on('screenshot-captured', this.handleScreenShot)
       bus.$on('switch-spellchecker-language', this.switchSpellcheckLanguage)
 
-      this.editor.on('change', changes => {
+      this.editor.on('change', (changes: Omit<ContentChange, 'id'>) => {
         // WORKAROUND: "id: 'muya'"
         this.$store.dispatch('LISTEN_FOR_CONTENT_CHANGE', Object.assign(changes, { id: 'muya' }))
       })
 
-      this.editor.on('format-click', ({ event, formatType, data }) => {
+      this.editor.on('format-click', ({ event, formatType, data }: { event: MouseEvent, formatType: string, data: unknown }) => {
         const ctrlOrMeta = (isOsx && event.metaKey) || (!isOsx && event.ctrlKey)
         if (formatType === 'link' && ctrlOrMeta) {
           this.$store.dispatch('FORMAT_LINK_CLICK', { data, dirname: window.DIRNAME })
@@ -694,7 +703,7 @@ export default {
       //   this.setImageViewerVisible(true)
       // })
 
-      this.editor.on('selectionChange', changes => {
+      this.editor.on('selectionChange', (changes: SelectionChange) => {
         const { y } = changes.cursorCoords
         if (this.typewriter) {
           const startPosition = container.scrollTop
@@ -717,11 +726,12 @@ export default {
         this.$store.dispatch('SELECTION_CHANGE', changes)
       })
 
-      this.editor.on('selectionFormats', formats => {
+      this.editor.on('selectionFormats', (formats: { type: string }[]) => {
         this.$store.dispatch('SELECTION_FORMATS', formats)
       })
 
-      this.editor.on('contextmenu', (event, selection) => {
+      this.editor.on('contextmenu', (event: MouseEvent, selection: SelectionChange) => {
+        if (!this.spellchecker) return
         const { isEnabled } = this.spellchecker
 
         // NOTE: Right clicking on a misspelled word select the whole word
@@ -742,9 +752,9 @@ export default {
             if (this.spellchecker.isMisspelled(word)) {
               this.spellchecker.getWordSuggestion(word)
                 .then(wordSuggestions => {
-                  const replaceCallback = replacement => {
+                  const replaceCallback = (replacement: string) => {
                     // wordRange := replace this range with the replacement
-                    this.editor.replaceWordInline(selection, wordRange, replacement, true)
+                    editor.replaceWordInline(selection, wordRange, replacement, true)
                   }
                   showContextMenu(event, selection, this.spellchecker, word, wordSuggestions, replaceCallback)
                 })
@@ -765,24 +775,24 @@ export default {
     })
   },
   methods: {
-    photoCreatorClick: (url) => {
+    photoCreatorClick: (url: string) => {
       shell.openExternal(url)
     },
 
-    jumpClick (linkInfo) {
+    jumpClick (linkInfo: { href: string }) {
       const { href } = linkInfo
       this.$store.dispatch('FORMAT_LINK_CLICK', { data: { href }, dirname: window.DIRNAME })
     },
 
-    async imagePathAutoComplete (src) {
-      const files = await this.$store.dispatch('ASK_FOR_IMAGE_AUTO_PATH', src)
+    async imagePathAutoComplete (src: string) {
+      const files: ImagePathEntry[] = await this.$store.dispatch('ASK_FOR_IMAGE_AUTO_PATH', src)
       return files.map(f => {
         const iconClass = f.type === 'directory' ? 'icon-folder' : 'icon-image'
         return Object.assign(f, { iconClass, text: f.file + (f.type === 'directory' ? '/' : '') })
       })
     },
 
-    async imageAction (image, id, alt = '') {
+    async imageAction (image: string | File, id?: string, alt = '') {
       // TODO(Refactor): Refactor this method.
       const {
         imageInsertAction,
@@ -792,8 +802,8 @@ export default {
         preferences
       } = this
       const {
-        filename,
-        pathname
+        filename = '',
+        pathname = ''
       } = this.currentFile
 
       // Save an image relative to the file if the relative image directory include the filename variable.
@@ -813,7 +823,7 @@ export default {
         }
       }
 
-      const getResolvedImagePath = imagePath => {
+      const getResolvedImagePath = (imagePath: string) => {
         const replacement = isTabSavedOnDisk
           // Filename w/o extension
           ? filename.replace(/\.[^/.]+$/, '')
@@ -832,7 +842,7 @@ export default {
             notice.notify({
               title: 'Upload Image',
               type: 'warning',
-              message: err
+              message: err instanceof Error ? err.message : String(err)
             })
             destImagePath = await moveImageToFolder(pathname, image, resolvedImageFolderPath)
           }
@@ -840,7 +850,7 @@ export default {
         }
         case 'folder': {
           destImagePath = await moveImageToFolder(pathname, image, resolvedImageFolderPath)
-          if (isTabSavedOnDisk && imagePreferRelativeDirectory) {
+          if (relativeBasePath && imagePreferRelativeDirectory) {
             destImagePath = await moveToRelativeFolder(relativeBasePath, resolvedImageRelativeDirectoryName, pathname, destImagePath)
           }
           break
@@ -854,7 +864,7 @@ export default {
             destImagePath = await moveImageToFolder(pathname, image, resolvedImageFolderPath)
 
             // Respect user preferences if tab exists on disk.
-            if (isTabSavedOnDisk && imagePreferRelativeDirectory) {
+            if (relativeBasePath && imagePreferRelativeDirectory) {
               destImagePath = await moveToRelativeFolder(relativeBasePath, resolvedImageRelativeDirectoryName, pathname, destImagePath)
             }
           }
@@ -876,13 +886,13 @@ export default {
       return this.$store.dispatch('ASK_FOR_IMAGE_PATH')
     },
 
-    keyup (event) {
+    keyup (event: KeyboardEvent) {
       if (event.key === 'Escape') {
         this.setImageViewerVisible(false)
       }
     },
 
-    setImageViewerVisible (status) {
+    setImageViewerVisible (status: boolean) {
       this.imageViewerVisible = status
     },
 
@@ -895,6 +905,7 @@ export default {
         spellcheckerAutoDetectLanguage,
         spellcheckerLanguage
       } = this
+      if (!editor || !spellchecker) return
       const { container } = editor
 
       spellchecker.init(
@@ -923,6 +934,7 @@ export default {
         spellcheckerLanguage
       } = this
 
+      if (!spellchecker) return
       spellchecker.enableSpellchecker(
         spellcheckerLanguage,
         spellcheckerAutoDetectLanguage,
@@ -950,8 +962,9 @@ export default {
         })
     },
 
-    switchSpellcheckLanguage (languageCode) {
+    switchSpellcheckLanguage (languageCode: string) {
       const { spellchecker } = this
+      if (!spellchecker) return
       const { isEnabled } = spellchecker
 
       // This method is also called from bus, so validate state before continuing.
@@ -1016,44 +1029,46 @@ export default {
         this.editor.selectAll()
       } else {
         const activeElement = document.activeElement
-        const nodeName = activeElement.nodeName
-        if (nodeName === 'INPUT' || nodeName === 'TEXTAREA') {
+        if (activeElement instanceof HTMLInputElement || activeElement instanceof HTMLTextAreaElement) {
           activeElement.select()
         }
       }
     },
 
     // Custom copyAsMarkdown copyAsHtml pasteAsPlainText
-    handleCopyPaste (type) {
+    handleCopyPaste (type: 'copyAsHtml' | 'copyAsMarkdown' | 'pasteAsPlainText') {
       if (this.editor) {
         this.editor[type]()
       }
     },
 
-    insertImage (src) {
+    insertImage (src: string) {
       if (!this.sourceCode) {
         this.editor && this.editor.insertImage({ src })
       }
     },
 
-    handleSearch (value, opt) {
+    handleSearch (value: string, opt: SearchOptions) {
+      if (!this.editor) return
       const searchMatches = this.editor.search(value, opt)
       this.$store.dispatch('SEARCH', searchMatches)
       this.scrollToHighlight()
     },
 
-    handReplace (value, opt) {
+    handReplace (value: string, opt: SearchOptions) {
+      if (!this.editor) return
       const searchMatches = this.editor.replace(value, opt)
       this.$store.dispatch('SEARCH', searchMatches)
     },
 
-    handleUploadedImage (url, deletionUrl) {
+    handleUploadedImage (url: string, deletionUrl: string) {
       this.insertImage(url)
       this.$store.dispatch('SHOW_IMAGE_DELETION_URL', deletionUrl)
     },
 
     scrollToCursor (duration = 300) {
       this.$nextTick(() => {
+        if (!this.editor) return
         const { container } = this.editor
         const { y } = this.editor.getSelection().cursorCoords
         animatedScrollTo(container, container.scrollTop + y - STANDAR_Y, duration)
@@ -1064,11 +1079,12 @@ export default {
       return this.scrollToElement('.ag-highlight')
     },
 
-    scrollToHeader (slug) {
+    scrollToHeader (slug: string) {
       return this.scrollToElement(`#${slug}`)
     },
 
-    scrollToElement (selector) {
+    scrollToElement (selector: string) {
+      if (!this.editor) return
       // Scroll to search highlight word
       const { container } = this.editor
       const anchor = document.querySelector(selector)
@@ -1079,13 +1095,15 @@ export default {
       }
     },
 
-    handleFindAction (action) {
+    handleFindAction (action: 'prev' | 'next') {
+      if (!this.editor) return
       const searchMatches = this.editor.find(action)
       this.$store.dispatch('SEARCH', searchMatches)
       this.scrollToHighlight()
     },
 
-    async handleExport (options) {
+    async handleExport (options: Events['export'][0]) {
+      if (!this.editor) return
       const {
         type,
         header,
@@ -1116,7 +1134,7 @@ export default {
             notice.notify({
               title: `Printing/Exporting ${htmlTitle || 'html'} failed`,
               type: 'error',
-              message: err.message || 'There is something wrong when exporting.'
+              message: err instanceof Error ? err.message : 'There is something wrong when exporting.'
             })
           }
           break
@@ -1183,12 +1201,13 @@ export default {
       this.printer.clearup()
     },
 
-    handleEditParagraph (type) {
+    handleEditParagraph (type: string) {
       if (type === 'table') {
         this.tableChecker = { rows: 4, columns: 3 }
         this.dialogTableVisible = true
         this.$nextTick(() => {
-          this.$refs.rowInput.focus()
+          const input = this.$refs.rowInput
+          if (input && 'focus' in input && typeof input.focus === 'function') input.focus()
         })
       } else if (this.editor) {
         this.editor.updateParagraph(type)
@@ -1196,7 +1215,7 @@ export default {
     },
 
     // handle `duplicate`, `delete`, `create paragraph below`
-    handleParagraph (type) {
+    handleParagraph (type: string) {
       const { editor } = this
       if (editor) {
         switch (type) {
@@ -1215,7 +1234,7 @@ export default {
       }
     },
 
-    handleInlineFormat (type) {
+    handleInlineFormat (type: string) {
       this.editor && this.editor.format(type)
     },
 
@@ -1225,7 +1244,7 @@ export default {
     },
 
     // listen for `open-single-file` event, it will call this method only when open a new file.
-    setMarkdownToEditor ({ id, markdown, cursor }) {
+    setMarkdownToEditor ({ id, markdown, cursor }: Events['file-loaded'][0]) {
       const { editor } = this
       if (editor) {
         editor.clearHistory()
@@ -1238,7 +1257,7 @@ export default {
     },
 
     // listen for markdown change form source mode or change tabs etc
-    handleFileChange ({ id, markdown, cursor, renderCursor, history }) {
+    handleFileChange ({ id, markdown, cursor, renderCursor, history }: Events['file-changed'][0]) {
       const { editor } = this
       this.$nextTick(() => {
         if (editor) {
@@ -1257,17 +1276,17 @@ export default {
       })
     },
 
-    handleInsertParagraph (location) {
+    handleInsertParagraph (location: string) {
       const { editor } = this
       editor && editor.insertParagraph(location)
     },
 
     blurEditor () {
-      this.editor.blur(false, true)
+      this.editor?.blur(false, true)
     },
 
     focusEditor () {
-      this.editor.focus()
+      this.editor?.focus()
     },
 
     handleScreenShot () {
@@ -1307,10 +1326,10 @@ export default {
 
     document.removeEventListener('keyup', this.keyup)
 
-    this.editor.destroy()
+    this.editor?.destroy()
     this.editor = null
   }
-}
+})
 </script>
 
 <style>

@@ -68,22 +68,23 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import { defineComponent } from 'vue'
 import { shell } from 'electron'
-import services, { isValidService } from './services.js'
-import legalNoticesCheckbox from './legalNoticesCheckbox'
+import services, { isValidService } from './services'
+import legalNoticesCheckbox from './legalNoticesCheckbox.vue'
 import { isFileExecutableSync } from '@/util/fileSystem'
-import CurSelect from '@/prefComponents/common/select'
+import CurSelect from '@/prefComponents/common/select/index.vue'
 import commandExists from 'command-exists'
 import notice from '@/services/notification'
 
-export default {
+export default defineComponent({
   components: {
     legalNoticesCheckbox,
     CurSelect
   },
   data () {
-    this.uploaderOptions = Object.keys(services).map(name => {
+    const uploaderOptions = Object.keys(services).map(name => {
       const { name: label } = services[name]
       return {
         label,
@@ -91,6 +92,7 @@ export default {
       }
     })
     return {
+      uploaderOptions,
       githubToken: '',
       github: {
         owner: '',
@@ -102,29 +104,21 @@ export default {
       uploadServices: services,
       legalNoticesErrorStates: {
         github: false
-      }
+      } as Record<string, boolean>
     }
   },
   computed: {
-    currentUploader: {
-      get: function () {
-        return this.$store.state.preferences.currentUploader
-      }
+    currentUploader () {
+      return this.$store.state.preferences.currentUploader
     },
-    imageBed: {
-      get: function () {
-        return this.$store.state.preferences.imageBed
-      }
+    imageBed () {
+      return this.$store.state.preferences.imageBed
     },
-    prefGithubToken: {
-      get: function () {
-        return this.$store.state.preferences.githubToken
-      }
+    prefGithubToken () {
+      return this.$store.state.preferences.githubToken
     },
-    prefCliScript: {
-      get: function () {
-        return this.$store.state.preferences.cliScript
-      }
+    prefCliScript () {
+      return this.$store.state.preferences.cliScript
     },
     githubDisable () {
       return !this.githubToken || !this.github.owner || !this.github.repo
@@ -156,20 +150,20 @@ export default {
     })
   },
   methods: {
-    isValidUploaderService (name) {
+    isValidUploaderService (name: string) {
       return isValidService(name)
     },
 
-    getServiceNameById (id) {
+    getServiceNameById (id: string) {
       const service = services[id]
       return service ? service.name : id
     },
 
-    open (link) {
+    open (link: string) {
       shell.openExternal(link)
     },
 
-    save (type) {
+    save (type: 'github' | 'cliScript') {
       if (!this.validate(type)) {
         return
       }
@@ -197,7 +191,7 @@ export default {
       })
     },
 
-    setCurrentUploader (value) {
+    setCurrentUploader (value: string | number) {
       const type = 'currentUploader'
       this.$store.dispatch('SET_USER_DATA', { type, value })
     },
@@ -206,7 +200,7 @@ export default {
       this.picgoExists = commandExists.sync('picgo')
     },
 
-    validate (value) {
+    validate (value: string) {
       const service = services[value]
       const { agreedToLegalNotices } = service
       if (!agreedToLegalNotices) {
@@ -220,7 +214,7 @@ export default {
       return true
     }
   }
-}
+})
 </script>
 
 <style>

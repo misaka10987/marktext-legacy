@@ -12,19 +12,21 @@
   </div>
 </template>
 
-<script>
-import { mapState } from 'vuex'
-import TitleBar from '@/prefComponents/common/titlebar'
-import SideBar from '@/prefComponents/sideBar'
+<script lang="ts">
+import { defineComponent } from 'vue'
+import { mapState } from '@/store/mapState'
+import TitleBar from '@/prefComponents/common/titlebar.vue'
+import SideBar from '@/prefComponents/sideBar/index.vue'
 import { loadingPageMixins } from '@/mixins'
 import { addThemeStyle } from '@/util/theme'
 import { DEFAULT_STYLE } from '@/config'
 import { isOsx } from '@/util'
 
-export default {
+export default defineComponent({
   data () {
-    this.isOsx = isOsx
-    return {}
+    return {
+      isOsx
+    }
   },
   mixins: [loadingPageMixins],
   components: {
@@ -56,7 +58,7 @@ export default {
       this.hideLoadingPage()
     })
   }
-}
+})
 </script>
 
 <style>

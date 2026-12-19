@@ -85,8 +85,9 @@
     </div>
 </template>
 
-<script>
-import { mapState } from 'vuex'
+<script lang="ts">
+import { defineComponent } from 'vue'
+import { mapState } from '@/store/mapState'
 import bus from '../../bus'
 import log from 'electron-log/node'
 import SearchResultItem from './searchResultItem.vue'
@@ -97,20 +98,23 @@ import FindWordIcon from '@/assets/icons/searchIcons/iconWord.svg'
 import FindRegexIcon from '@/assets/icons/searchIcons/iconRegex.svg'
 import { MARKDOWN_INCLUSIONS } from '../../../common/filesystem/paths'
 
-export default {
+import type { SearchResult } from './help'
+
+export default defineComponent({
   data () {
-    this.lastKeyword = ''
-    this.lastSearchTime = new Date()
-    this.keyUpTimer = null
-    this.searcherCancelCallback = null
-    this.ripgrepDirectorySearcher = new RipgrepDirectorySearcher()
-    this.EmptyIcon = EmptyIcon
-    this.FindCaseIcon = FindCaseIcon
-    this.FindWordIcon = FindWordIcon
-    this.FindRegexIcon = FindRegexIcon
     return {
+      lastKeyword: '',
+      lastSearchTime: new Date(),
+      keyUpTimer: null,
+      showSearchCancelAreaTimer: null as number | null,
+      searcherCancelCallback: null as (() => void) | null,
+      ripgrepDirectorySearcher: new RipgrepDirectorySearcher(),
+      EmptyIcon,
+      FindCaseIcon,
+      FindWordIcon,
+      FindRegexIcon,
       keyword: '',
-      searchResult: [],
+      searchResult: [] as SearchResult[],
       searcherRunning: false,
       showSearchCancelArea: false,
       searchErrorString: '',
@@ -126,13 +130,13 @@ export default {
   watch: {
     showSideBar: function (value, oldValue) {
       if (value && !oldValue && this.rightColumn === 'search') {
-        this.keyword = this.searchMatches.value
+        this.keyword = this.searchMatches?.value || ''
       }
     }
   },
   created () {
     this.$nextTick(() => {
-      this.keyword = this.searchMatches.value
+      this.keyword = this.searchMatches?.value || ''
       bus.$on('findInFolder', this.handleFindInFolder)
       if (this.keyword.length > 0 && this.searcherRunning === false) {
         this.searcherRunning = true
@@ -170,7 +174,7 @@ export default {
   methods: {
     search () {
       // No root directory is opened.
-      if (this.showNoFolderOpenedMessage) {
+      if (!this.projectTree) {
         return
       }
 
@@ -202,9 +206,9 @@ export default {
       this.searcherRunning = true
       this.startShowSearchCancelAreaTimer()
 
-      const newSearchResult = []
+      const newSearchResult: SearchResult[] = []
       const promises = ripgrepDirectorySearcher.search([rootDirectoryPath], keyword, {
-        didMatch: searchResult => {
+        didMatch: (searchResult: SearchResult) => {
           if (canceled) return
 
           // filePath: "<file>"
@@ -221,7 +225,7 @@ export default {
 
           newSearchResult.push(searchResult)
         },
-        didSearchPaths: numPathsFound => {
+        didSearchPaths: (numPathsFound: number) => {
           // More than 100 files with (multiple) matches were found.
           if (!canceled && numPathsFound > 100) {
             canceled = true
@@ -246,8 +250,8 @@ export default {
 
         // Only search markdown files
         inclusions: MARKDOWN_INCLUSIONS
-      })
-        .then(() => {
+      }) as Promise<unknown> & { cancel?: () => void }
+      promises.then(() => {
           this.searchResult = newSearchResult
           this.searcherRunning = false
           this.searcherCancelCallback = null
@@ -317,13 +321,13 @@ export default {
       this.$store.dispatch('ASK_FOR_OPEN_PROJECT')
     },
     handleFindInFolder () {
-      this.keyword = this.searchMatches.value
+      this.keyword = this.searchMatches?.value || ''
     }
   },
   destroyed () {
     bus.$off('findInFolder', this.handleFindInFolder)
   }
-}
+})
 </script>
 
 <style scoped>

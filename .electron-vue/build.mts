@@ -77,7 +77,7 @@ function config (name: Target): InlineConfig {
   const entries = {
     main: dev ? 'main/index.dev.ts' : 'main/index.ts',
     muya: 'muya/lib/index.js',
-    renderer: 'renderer/main.js'
+    renderer: 'renderer/main.ts'
   }
   return {
     configFile: false,

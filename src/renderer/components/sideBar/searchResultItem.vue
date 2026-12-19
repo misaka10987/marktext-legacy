@@ -58,13 +58,15 @@
     </div>
 </template>
 
-<script>
+<script lang="ts">
+import type { SearchResult } from './help'
+import { defineComponent, type PropType } from 'vue'
 import path from 'path'
-import { mapState } from 'vuex'
+import { mapState } from '@/store/mapState'
 import { fileMixins } from '../../mixins'
 import { PATH_SEPARATOR } from '../../config'
 
-export default {
+export default defineComponent({
   mixins: [fileMixins],
   data () {
     return {
@@ -75,7 +77,7 @@ export default {
   },
   props: {
     searchResult: {
-      type: Object,
+      type: Object as PropType<SearchResult>,
       required: true
     }
   },
@@ -116,7 +118,7 @@ export default {
       this.showSearchMatches = !this.showSearchMatches
     },
 
-    handleShowMoreMatches (event) {
+    handleShowMoreMatches (event: MouseEvent) {
       this.shownMatches += 15
       if (event.ctrlKey || event.metaKey ||
           this.shownMatches >= this.searchResult.matches.length) {
@@ -124,13 +126,13 @@ export default {
       }
     },
 
-    ellipsisText (text) {
+    ellipsisText (text: string) {
       const len = text.length
       const MAX_PRETEXT_LEN = 6
       return len > MAX_PRETEXT_LEN ? `...${text.substring(len - MAX_PRETEXT_LEN)}` : text
     }
   }
-}
+})
 </script>
 
 <style scoped>

@@ -30,10 +30,11 @@
   </div>
 </template>
 
-<script>
-import { mapState } from 'vuex'
+<script lang="ts">
+import { defineComponent } from 'vue'
+import { mapState } from '@/store/mapState'
 
-export default {
+export default defineComponent({
   data () {
     return {}
   },
@@ -52,7 +53,7 @@ export default {
     }
   },
   methods: {
-    handleClick (status) {
+    handleClick (status: boolean) {
       const notifications = this.currentFile.notifications
       if (!notifications || notifications.length === 0) {
         console.error('notifications::handleClick: Cannot find notification on stack.')
@@ -60,13 +61,13 @@ export default {
       }
 
       const item = notifications.shift()
-      const action = item.action
+      const action = item?.action
       if (action) {
         action(status)
       }
     }
   }
-}
+})
 </script>
 
 <style scoped>

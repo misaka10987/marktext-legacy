@@ -6,18 +6,22 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import type { DocumentState } from '@/store/help'
+import { defineComponent, type PropType } from 'vue'
+import type { Editor, Position } from 'codemirror'
+import type { Events, ImageAction } from '@/bus'
 import codeMirror, { setMode, setCursorAtLastLine, setTextDirection } from '../../codeMirror'
 import { wordCount as getWordCount } from 'muya/lib/utils'
-import { mapState } from 'vuex'
+import { mapState } from '@/store/mapState'
 import { adjustCursor } from '../../util'
 import bus from '../../bus'
 import { oneDarkThemes, railscastsThemes } from '@/config'
 
-export default {
+export default defineComponent({
   props: {
     markdown: String,
-    cursor: Object,
+    cursor: Object as PropType<DocumentState['cursor']>,
     textDirection: {
       type: String,
       required: true
@@ -35,10 +39,10 @@ export default {
   data () {
     return {
       contentState: null,
-      editor: null,
-      commitTimer: null,
+      editor: null as (Editor & { invalidateImageCache?: () => void }) | null,
+      commitTimer: null as ReturnType<typeof setTimeout> | null,
       viewDestroyed: false,
-      tabId: null
+      tabId: null as string | null
     }
   },
 
@@ -70,7 +74,8 @@ export default {
         // solution would be to set a fixed height like in #791 but then the scrollbar is not on
         // the right side. Please also see CodeMirror#1104.
         viewportMargin: Infinity,
-        lineNumberFormatter (line) {
+        theme: 'default',
+        lineNumberFormatter (line: number) {
           if (line % 10 === 0 || line === 1) {
             return line
           } else {
@@ -106,7 +111,7 @@ export default {
       } else {
         setCursorAtLastLine(editor)
       }
-      this.tabId = id
+      this.tabId = id ?? null
     })
   },
   beforeDestroy () {
@@ -122,14 +127,18 @@ export default {
     bus.$off('image-action', this.handleImageAction)
 
     const { editor } = this
+    if (!editor || !this.tabId) return
     const { cursor, markdown } = this.getMarkdownAndCursor(editor)
+    // Flush the pending edit before Muya schedules its asynchronous change event.
+    this.$store.dispatch('LISTEN_FOR_CONTENT_CHANGE', { id: this.tabId, markdown, cursor, wordCount: getWordCount(markdown) })
     bus.$emit('file-changed', { id: this.tabId, markdown, cursor, renderCursor: true })
   },
   methods: {
-    handleImageAction ({ id, result, alt }) {
+    handleImageAction ({ id, result, alt }: ImageAction) {
       const { editor } = this
+      if (!editor) return
       const value = editor.getValue()
-      const focus = editor.getCursor('focus')
+      const focus = editor.getCursor('head')
       const anchor = editor.getCursor('anchor')
       const lines = value.split('\n')
       const index = lines.findIndex(line => line.indexOf(id) > 0)
@@ -150,7 +159,7 @@ export default {
         }
         const delta = alt.length + result.length + 5 - match[1].length
 
-        const adjust = pointer => {
+        const adjust = (pointer: Position) => {
           if (!pointer) {
             return
           }
@@ -171,12 +180,13 @@ export default {
         if (focus && anchor) {
           editor.setSelection(anchor, focus, { scroll: true })
         } else {
-          setCursorAtLastLine()
+          setCursorAtLastLine(editor)
         }
       }
     },
     listenChange () {
       const { editor } = this
+      if (!editor) return
       editor.on('cursorActivity', cm => {
         const { cursor, markdown } = this.getMarkdownAndCursor(cm)
         // Attention: the cursor may be `{focus: null, anchor: null}` when press `backspace`
@@ -196,10 +206,11 @@ export default {
       })
     },
     // Another tab was selected - only listen to get changes but don't set history or other things.
-    handleFileChange ({ id, markdown, cursor }) {
+    handleFileChange ({ id, markdown, cursor }: Events['file-loaded'][0]) {
       this.prepareTabSwitch()
 
       const { editor } = this
+      if (!editor) return
       if (typeof markdown === 'string') {
         editor.setValue(markdown)
       }
@@ -210,14 +221,14 @@ export default {
       } else {
         setCursorAtLastLine(editor)
       }
-      this.tabId = id
+      this.tabId = id ?? null
     },
     // Get markdown and cursor from CodeMirror.
-    getMarkdownAndCursor (cm) {
-      let focus = cm.getCursor('head')
-      let anchor = cm.getCursor('anchor')
+    getMarkdownAndCursor (cm: Editor) {
+      let focus: Position | null = cm.getCursor('head')
+      let anchor: Position | null = cm.getCursor('anchor')
       const markdown = cm.getValue()
-      const convertToMuyaCursor = cursor => {
+      const convertToMuyaCursor = (cursor: Position) => {
         const line = cm.getLine(cursor.line)
         const preLine = cm.getLine(cursor.line - 1)
         const nextLine = cm.getLine(cursor.line + 1)
@@ -234,12 +245,12 @@ export default {
         focus = anchor
         anchor = tmpCursor
       }
-      return { cursor: { focus, anchor }, markdown }
+      return { cursor: focus && anchor ? { focus, anchor, isCollapsed: focus.line === anchor.line && focus.ch === anchor.ch } : null, markdown }
     },
     // Commit changes from old tab. Problem: tab was already switched, so commit changes with old tab id.
     prepareTabSwitch () {
       if (this.commitTimer) clearTimeout(this.commitTimer)
-      if (this.tabId) {
+      if (this.tabId && this.editor) {
         const { editor } = this
         const { cursor, markdown } = this.getMarkdownAndCursor(editor)
         this.$store.dispatch('LISTEN_FOR_CONTENT_CHANGE', { id: this.tabId, markdown, cursor })
@@ -254,11 +265,10 @@ export default {
 
       const { editor } = this
       if (editor && editor.hasFocus()) {
-        this.editor.execCommand('selectAll')
+        editor.execCommand('selectAll')
       } else {
         const activeElement = document.activeElement
-        const nodeName = activeElement.nodeName
-        if (nodeName === 'INPUT' || nodeName === 'TEXTAREA') {
+        if (activeElement instanceof HTMLInputElement || activeElement instanceof HTMLTextAreaElement) {
           activeElement.select()
         }
       }
@@ -266,11 +276,11 @@ export default {
 
     handleInvalidateImageCache () {
       if (this.editor) {
-        this.editor.invalidateImageCache()
+        this.editor.invalidateImageCache?.()
       }
     }
   }
-}
+})
 </script>
 
 <style>

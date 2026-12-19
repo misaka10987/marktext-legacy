@@ -28,14 +28,15 @@
   </section>
 </template>
 
-<script>
-import { mapState } from 'vuex'
+<script lang="ts">
+import { defineComponent } from 'vue'
+import { mapState } from '@/store/mapState'
 import { shell } from 'electron'
-import Bool from '@/prefComponents/common/bool'
-import Compound from '@/prefComponents/common/compound'
-import TextBox from '@/prefComponents/common/textBox'
+import Bool from '@/prefComponents/common/bool/index.vue'
+import Compound from '@/prefComponents/common/compound/index.vue'
+import TextBox from '@/prefComponents/common/textBox/index.vue'
 
-export default {
+export default defineComponent({
   components: {
     Bool,
     Compound,
@@ -51,34 +52,25 @@ export default {
       imagePreferRelativeDirectory: state => state.preferences.imagePreferRelativeDirectory,
       imageRelativeDirectoryName: state => state.preferences.imageRelativeDirectoryName
     }),
-    imageInsertAction: {
-      get: function () {
-        return this.$store.state.preferences.imageInsertAction
-      }
+    folderPathPlaceholder (): string {
+      return this.imageFolderPath || ''
     },
-    folderPathPlaceholder: {
-      get: function () {
-        return this.$store.state.preferences.imageFolderPath || ''
-      }
-    },
-    relativeDirectoryNamePlaceholder: {
-      get: function () {
-        return this.$store.state.preferences.imageRelativeDirectoryName || 'assets'
-      }
+    relativeDirectoryNamePlaceholder (): string {
+      return this.imageRelativeDirectoryName || 'assets'
     }
   },
   methods: {
     openImageFolder () {
       shell.openPath(this.imageFolderPath)
     },
-    modifyImageFolderPath (value) {
+    modifyImageFolderPath (value?: string) {
       return this.$store.dispatch('SET_IMAGE_FOLDER_PATH', value)
     },
-    onSelectChange (type, value) {
+    onSelectChange (type: string, value: string | number | boolean) {
       this.$store.dispatch('SET_SINGLE_PREFERENCE', { type, value })
     }
   }
-}
+})
 </script>
 
 <style scoped>

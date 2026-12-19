@@ -11,24 +11,26 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import type { UploaderService } from './services'
+import { defineComponent, type PropType } from 'vue'
 import { shell } from 'electron'
 
-export default {
+export default defineComponent({
   data () {
     return {}
   },
   props: {
-    uploaderService: Object
+    uploaderService: { type: Object as PropType<UploaderService>, required: true }
   },
   methods: {
-    openUrl (link) {
+    openUrl (link: string) {
       if (link) {
         shell.openExternal(link)
       }
     }
   }
-}
+})
 </script>
 
 <style>

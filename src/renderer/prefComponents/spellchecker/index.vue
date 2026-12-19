@@ -75,7 +75,7 @@
           fixed="right"
           label="Operations"
           width="170">
-          <template slot-scope="scope">
+          <template v-slot:default="scope">
             <el-button @click="handleUpdateClick(scope.$index, scope.row)" type="text" size="small">Update</el-button>
             <el-button @click="handleDeleteClick(scope.$index, scope.row)" type="text" size="small">Delete</el-button>
           </template>
@@ -101,18 +101,19 @@
   </div>
 </template>
 
-<script>
-import { mapState } from 'vuex'
-import Compound from '../common/compound'
-import CurSelect from '../common/select'
-import Bool from '../common/bool'
-import Separator from '../common/separator'
+<script lang="ts">
+import { defineComponent } from 'vue'
+import { mapState } from '@/store/mapState'
+import Compound from '../common/compound/index.vue'
+import CurSelect from '../common/select/index.vue'
+import Bool from '../common/bool/index.vue'
+import Separator from '../common/separator/index.vue'
 import { isOsx, isLinux, isWindows, cloneObj } from '@/util'
 import { isOsSpellcheckerSupported, getAvailableHunspellDictionaries, SpellChecker } from '@/spellchecker'
 import { getLanguageName, HUNSPELL_DICTIONARY_LANGUAGE_MAP } from '@/spellchecker/languageMap'
 import { downloadHunspellDictionary, deleteHunspellDictionary } from '@/spellchecker/dictionaryDownloader'
 
-export default {
+export default defineComponent({
   components: {
     Bool,
     Compound,
@@ -120,14 +121,15 @@ export default {
     Separator
   },
   data () {
-    this.isOsx = isOsx
-    this.isLinux = isLinux
-    this.isWindows = isWindows
-    this.isOsSpellcheckerSupported = isOsSpellcheckerSupported()
-    this.dictionariesLanguagesOptions = cloneObj(HUNSPELL_DICTIONARY_LANGUAGE_MAP)
-    this.hunspellDictionaryDownloadCache = {}
     return {
-      availableDictionaries: [],
+      isOsx,
+      isLinux,
+      isWindows,
+      isOsSpellcheckerSupported: isOsSpellcheckerSupported(),
+      dictionariesLanguagesOptions: cloneObj(HUNSPELL_DICTIONARY_LANGUAGE_MAP),
+      hunspellDictionaryDownloadCache: {} as Record<string, number>,
+      spellchecker: null as SpellChecker | null,
+      availableDictionaries: [] as { value: string, label: string }[],
       selectedDictionaryToAdd: 'en-US',
       errorMessage: ''
     }
@@ -164,7 +166,7 @@ export default {
   },
   methods: {
     getAvailableDictionaries () {
-      let dictionaries = []
+      let dictionaries: string[] = []
       if (this.isHunspellSelected) {
         // Search hunspell dictionaries on disk.
         dictionaries = getAvailableHunspellDictionaries()
@@ -182,14 +184,14 @@ export default {
       return dictionaries.map(item => {
         return {
           value: item,
-          label: getLanguageName(item)
+          label: getLanguageName(item) || item
         }
       })
     },
     refreshDictionaryList () {
       this.availableDictionaries = this.getAvailableDictionaries()
     },
-    ensureDictLanguage (isHunspell) {
+    ensureDictLanguage (isHunspell: boolean) {
       const { isOsSpellcheckerSupported, spellcheckerLanguage } = this
       if (isHunspell || !isOsSpellcheckerSupported) {
         // Validate language for Hunspell.
@@ -210,7 +212,7 @@ export default {
         const index = dicts.indexOf(spellcheckerLanguage)
         if (index === -1 && dicts.length >= 1) {
           // Language is not supported, prefer OS language.
-          let lang = process.env.LANG
+          let lang: string | undefined | null = process.env.LANG
           lang = lang ? lang.split('.')[0] : null
           if (lang) {
             lang = lang.replace(/_/g, '-')
@@ -223,14 +225,14 @@ export default {
       }
     },
 
-    handleSpellcheckerEnabled (value) {
+    handleSpellcheckerEnabled (value: boolean) {
       if (value) {
         const { spellcheckerIsHunspell } = this
         this.ensureDictLanguage(spellcheckerIsHunspell)
       }
       this.onSelectChange('spellcheckerEnabled', value)
     },
-    onSelectChange (type, value) {
+    onSelectChange (type: string, value: string | number | boolean) {
       this.$store.dispatch('SET_SINGLE_PREFERENCE', { type, value })
     },
 
@@ -242,10 +244,10 @@ export default {
         this.startDownloadHunspellDictionary(selectedDictionaryToAdd)
       }
     },
-    handleUpdateClick (index, row) {
+    handleUpdateClick (index: number, row: { value: string }) {
       this.startDownloadHunspellDictionary(row.value)
     },
-    handleDeleteClick (index, row) {
+    handleDeleteClick (index: number, row: { value: string }) {
       const { spellcheckerLanguage } = this
       const { value: lang } = row
 
@@ -267,7 +269,7 @@ export default {
         })
     },
 
-    startDownloadHunspellDictionary (languageCode) {
+    startDownloadHunspellDictionary (languageCode: string) {
       this.errorMessage = ''
       if (this.hunspellDictionaryDownloadCache[languageCode]) {
         return
@@ -287,12 +289,12 @@ export default {
           this.errorMessage = `Error while downloading: ${error.message}`
         })
     },
-    isHunspellDictionaryAvailable (languageCode) {
+    isHunspellDictionaryAvailable (languageCode: string) {
       const { availableDictionaries } = this
       return availableDictionaries.findIndex(d => d.value === languageCode) !== -1
     }
   }
-}
+})
 </script>
 
 <style scoped>

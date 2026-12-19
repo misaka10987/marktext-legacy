@@ -25,10 +25,11 @@
   </section>
 </template>
 
-<script>
+<script lang="ts">
+import { defineComponent, type PropType } from 'vue'
 import { shell } from 'electron'
 
-export default {
+export default defineComponent({
   data () {
     return {
       selectValue: this.value
@@ -37,9 +38,9 @@ export default {
   props: {
     description: String,
     notes: String,
-    value: String | Number,
-    options: Array,
-    onChange: Function,
+    value: [String, Number],
+    options: Array as PropType<{ label: string, value: string | number }[]>,
+    onChange: { type: Function as PropType<(value: string | number) => void>, required: true },
     more: String,
     disable: {
       type: Boolean,
@@ -59,11 +60,11 @@ export default {
         shell.openExternal(this.more)
       }
     },
-    select (value) {
+    select (value: string | number) {
       this.onChange(value)
     }
   }
-}
+})
 </script>
 
 <style>

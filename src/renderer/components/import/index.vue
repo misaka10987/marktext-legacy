@@ -33,15 +33,16 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import { defineComponent } from 'vue'
 import bus from '@/bus'
 import { ipcRenderer, webUtils } from 'electron'
 import importIcon from '@/assets/icons/import_file.svg?url'
 
-export default {
+export default defineComponent({
   data () {
-    this.importIcon = importIcon
     return {
+      importIcon,
       showImport: false,
       isOver: false
     }
@@ -53,20 +54,20 @@ export default {
     bus.$off('importDialog', this.showDialog)
   },
   methods: {
-    showDialog (boolean) {
+    showDialog (boolean: boolean) {
       if (boolean !== this.showImport) {
         this.showImport = boolean
       }
     },
-    dragOverHandler (e) {
+    dragOverHandler (e: DragEvent) {
       this.isOver = true
     },
-    dragLeaveHandler (e) {
+    dragLeaveHandler (e: DragEvent) {
       this.isOver = false
     },
-    dropHandler (e) {
+    dropHandler (e: DragEvent) {
       e.preventDefault()
-      if (e.dataTransfer.files) {
+      if (e.dataTransfer?.files) {
         const fileList = []
         for (const file of e.dataTransfer.files) {
           const path = webUtils.getPathForFile(file)
@@ -76,7 +77,7 @@ export default {
       }
     }
   }
-}
+})
 </script>
 
 <style scoped>
