@@ -164,15 +164,16 @@
   </div>
 </template>
 
-<script>
-import { mapState } from 'vuex'
-import Compound from '../common/compound'
-import FontTextBox from '../common/fontTextBox'
-import Range from '../common/range'
-import CurSelect from '../common/select'
-import Bool from '../common/bool'
-import Separator from '../common/separator'
-import TextBox from '../common/textBox'
+<script lang="ts">
+import { defineComponent } from 'vue'
+import { mapState } from '@/store/mapState'
+import Compound from '../common/compound/index.vue'
+import FontTextBox from '../common/fontTextBox/index.vue'
+import Range from '../common/range/index.vue'
+import CurSelect from '../common/select/index.vue'
+import Bool from '../common/bool/index.vue'
+import Separator from '../common/separator/index.vue'
+import TextBox from '../common/textBox/index.vue'
 import {
   tabSizeOptions,
   endOfLineOptions,
@@ -181,7 +182,7 @@ import {
   getDefaultEncodingOptions
 } from './config'
 
-export default {
+export default defineComponent({
   components: {
     Compound,
     FontTextBox,
@@ -192,12 +193,13 @@ export default {
     TextBox
   },
   data () {
-    this.tabSizeOptions = tabSizeOptions
-    this.endOfLineOptions = endOfLineOptions
-    this.textDirectionOptions = textDirectionOptions
-    this.trimTrailingNewlineOptions = trimTrailingNewlineOptions
-    this.defaultEncodingOptions = getDefaultEncodingOptions()
-    return {}
+    return {
+      tabSizeOptions,
+      endOfLineOptions,
+      textDirectionOptions,
+      trimTrailingNewlineOptions,
+      defaultEncodingOptions: getDefaultEncodingOptions()
+    }
   },
   computed: {
     ...mapState({
@@ -224,11 +226,11 @@ export default {
     })
   },
   methods: {
-    onSelectChange (type, value) {
+    onSelectChange (type: string, value: string | number | boolean) {
       this.$store.dispatch('SET_SINGLE_PREFERENCE', { type, value })
     }
   }
-}
+})
 </script>
 
 <style scoped>

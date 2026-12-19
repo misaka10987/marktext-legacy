@@ -14,7 +14,7 @@
           slot="suffix"
         >
         </i>
-        <template slot-scope="{ item }">
+        <template v-slot:default="{ item }">
           <div class="name">{{ item.category }}</div>
           <span class="addr">{{ item.preference }}</span>
         </template>
@@ -33,15 +33,16 @@
     </section>
   </div>
 </template>
-<script>
+<script lang="ts">
+import { defineComponent } from 'vue'
 import { category, searchContent } from './config'
 
-export default {
+export default defineComponent({
   data () {
-    this.category = category
     return {
+      category,
       currentCategory: 'general',
-      restaurants: [],
+      restaurants: [] as typeof searchContent,
       state: ''
     }
   },
@@ -53,14 +54,14 @@ export default {
     }
   },
   methods: {
-    querySearch (queryString, cb) {
+    querySearch (queryString: string, cb: (items: typeof searchContent) => void) {
       const restaurants = this.restaurants
       const results = queryString ? restaurants.filter(this.createFilter(queryString)) : restaurants
       // call callback return this results
       cb(results)
     },
-    createFilter (queryString) {
-      return (restaurant) => {
+    createFilter (queryString: string) {
+      return (restaurant: typeof searchContent[number]) => {
         return (restaurant.preference.toLowerCase().indexOf(queryString.toLowerCase()) >= 0) ||
             (restaurant.category.toLowerCase().indexOf(queryString.toLowerCase()) >= 0)
       }
@@ -68,12 +69,12 @@ export default {
     loadAll () {
       return searchContent
     },
-    handleSelect (item) {
+    handleSelect (item: typeof searchContent[number]) {
       this.$router.push({
         path: `/preference/${item.category.toLowerCase()}`
       })
     },
-    handleCategoryItemClick (item) {
+    handleCategoryItemClick (item: typeof category[number]) {
       const { currentCategory } = this
       if (item.label !== currentCategory) {
         this.$router.push({
@@ -85,7 +86,7 @@ export default {
   mounted () {
     this.restaurants = this.loadAll()
   }
-}
+})
 </script>
 
 <style>

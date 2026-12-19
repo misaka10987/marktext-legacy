@@ -1,10 +1,18 @@
 // TODO: Remove information from other vue source files into this file.
 
-export const isValidService = name => {
+export const isValidService = (name: string) => {
   return name !== 'none' && services.hasOwnProperty(name)
 }
 
-const services = {
+export interface UploaderService {
+  name: string
+  isGdprCompliant: boolean
+  privacyUrl: string
+  tosUrl: string
+  agreedToLegalNotices: boolean
+}
+
+const services: Record<string, UploaderService> = {
   // Dummy service used to opt-in real services.
   none: {
     name: 'None',

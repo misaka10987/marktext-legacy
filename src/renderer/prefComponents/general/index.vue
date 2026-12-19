@@ -118,13 +118,14 @@
   </div>
 </template>
 
-<script>
-import { mapState } from 'vuex'
-import Compound from '../common/compound'
-import Range from '../common/range'
-import CurSelect from '../common/select'
-import Bool from '../common/bool'
-import Separator from '../common/separator'
+<script lang="ts">
+import { defineComponent } from 'vue'
+import { mapState } from '@/store/mapState'
+import Compound from '../common/compound/index.vue'
+import Range from '../common/range/index.vue'
+import CurSelect from '../common/select/index.vue'
+import Bool from '../common/bool/index.vue'
+import Separator from '../common/separator/index.vue'
 import { isOsx } from '@/util'
 
 import {
@@ -134,7 +135,7 @@ import {
   languageOptions
 } from './config'
 
-export default {
+export default defineComponent({
   components: {
     Compound,
     Bool,
@@ -143,12 +144,13 @@ export default {
     Separator
   },
   data () {
-    this.titleBarStyleOptions = titleBarStyleOptions
-    this.zoomOptions = zoomOptions
-    this.fileSortByOptions = fileSortByOptions
-    this.languageOptions = languageOptions
-    this.isOsx = isOsx
-    return {}
+    return {
+      titleBarStyleOptions,
+      zoomOptions,
+      fileSortByOptions,
+      languageOptions,
+      isOsx
+    }
   },
   computed: {
     ...mapState({
@@ -168,21 +170,21 @@ export default {
       get: function () {
         return this.$store.state.preferences.startUpAction
       },
-      set: function (value) {
+      set: function (value: string) {
         const type = 'startUpAction'
         this.$store.dispatch('SET_SINGLE_PREFERENCE', { type, value })
       }
     }
   },
   methods: {
-    onSelectChange (type, value) {
+    onSelectChange (type: string, value: string | number | boolean) {
       this.$store.dispatch('SET_SINGLE_PREFERENCE', { type, value })
     },
     selectDefaultDirectoryToOpen () {
       this.$store.dispatch('SELECT_DEFAULT_DIRECTORY_TO_OPEN')
     }
   }
-}
+})
 </script>
 
 <style scoped>

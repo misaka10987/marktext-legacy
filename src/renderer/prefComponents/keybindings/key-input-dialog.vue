@@ -36,28 +36,29 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import { defineComponent } from 'vue'
 import {
   isCompositionEvent,
   isValidElectronAccelerator,
   getAcceleratorFromKeyboardEvent
 } from '@hfelix/electron-localshortcut'
 
-export default {
+export default defineComponent({
   data () {
-    this.needCommitOnClose = true
-    this.currentKeybinding = null
-    this.defaultPlaceholderText = 'Press a key combination'
     return {
+      needCommitOnClose: true,
+      currentKeybinding: null as ReturnType<typeof getAcceleratorFromKeyboardEvent> | null,
+      defaultPlaceholderText: 'Press a key combination',
       showKeyInputDialog: false,
-      placeholderText: this.defaultPlaceholderText,
+      placeholderText: 'Press a key combination',
       isKeybindingValid: true,
       keybindingInputValue: ''
     }
   },
 
   props: {
-    onCommit: Function,
+    onCommit: { type: Function, required: true },
     showWithId: {
       type: String,
       default: null
@@ -81,7 +82,8 @@ export default {
       this.needCommitOnClose = true
       this.showKeyInputDialog = true
       this.$nextTick(() => {
-        this.$refs.intputTextbox.focus()
+        const input = this.$refs.intputTextbox
+        if (input && 'focus' in input && typeof input.focus === 'function') input.focus()
       })
     },
     handleDialogClose () {
@@ -90,7 +92,7 @@ export default {
       this.keybindingInputValue = ''
       this.showKeyInputDialog = false
     },
-    handleKeyDown (event) {
+    handleKeyDown (event: KeyboardEvent) {
       event.preventDefault()
       event.stopPropagation()
       if (isCompositionEvent(event)) {
@@ -110,7 +112,7 @@ export default {
       this.isKeybindingValid = keybinding.isValid && isValidElectronAccelerator(keybinding.accelerator)
       this.keybindingInputValue = keybinding.accelerator
     },
-    handleKeyUp (event) {
+    handleKeyUp (event: KeyboardEvent) {
       event.preventDefault()
       event.stopPropagation()
     },
@@ -138,12 +140,12 @@ export default {
       this.onCommit(accelerator)
       this.handleDialogClose()
     },
-    isRawKeyCode (event, keyCode) {
+    isRawKeyCode (event: KeyboardEvent, keyCode: string) {
       const { code, ctrlKey, altKey, shiftKey, metaKey } = event
       return event && code === keyCode && !ctrlKey && !altKey && !shiftKey && !metaKey
     }
   }
-}
+})
 </script>
 
 <style scoped>

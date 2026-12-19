@@ -112,12 +112,13 @@
   </div>
 </template>
 
-<script>
-import Compound from '../common/compound'
-import Separator from '../common/separator'
-import { mapState } from 'vuex'
-import Bool from '../common/bool'
-import CurSelect from '../common/select'
+<script lang="ts">
+import { defineComponent } from 'vue'
+import Compound from '../common/compound/index.vue'
+import Separator from '../common/separator/index.vue'
+import { mapState } from '@/store/mapState'
+import Bool from '../common/bool/index.vue'
+import CurSelect from '../common/select/index.vue'
 import {
   bulletListMarkerOptions,
   orderListDelimiterOptions,
@@ -127,7 +128,7 @@ import {
   sequenceThemeOptions
 } from './config'
 
-export default {
+export default defineComponent({
   components: {
     Compound,
     Separator,
@@ -135,13 +136,14 @@ export default {
     CurSelect
   },
   data () {
-    this.bulletListMarkerOptions = bulletListMarkerOptions
-    this.orderListDelimiterOptions = orderListDelimiterOptions
-    this.preferHeadingStyleOptions = preferHeadingStyleOptions
-    this.listIndentationOptions = listIndentationOptions
-    this.frontmatterTypeOptions = frontmatterTypeOptions
-    this.sequenceThemeOptions = sequenceThemeOptions
-    return {}
+    return {
+      bulletListMarkerOptions,
+      orderListDelimiterOptions,
+      preferHeadingStyleOptions,
+      listIndentationOptions,
+      frontmatterTypeOptions,
+      sequenceThemeOptions
+    }
   },
   computed: {
     ...mapState({
@@ -159,11 +161,11 @@ export default {
     })
   },
   methods: {
-    onSelectChange (type, value) {
+    onSelectChange (type: string, value: string | number | boolean) {
       this.$store.dispatch('SET_SINGLE_PREFERENCE', { type, value })
     }
   }
-}
+})
 </script>
 
 <style scoped>
