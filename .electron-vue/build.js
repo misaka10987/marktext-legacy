@@ -73,7 +73,7 @@ function config (name) {
   }
   if (muya) alias.path = 'path-browserify'
   const entries = {
-    main: dev ? 'main/index.dev.js' : 'main/index.js',
+    main: dev ? 'main/index.dev.ts' : 'main/index.ts',
     muya: 'muya/lib/index.js',
     renderer: 'renderer/main.js'
   }

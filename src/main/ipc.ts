@@ -1,7 +1,7 @@
 import { ipcMain, type IpcMainEvent, type WebContents } from 'electron'
 import Ajv from 'ajv'
 import { isValidElectronAccelerator } from '@hfelix/electron-localshortcut'
-import type { KeyboardInfo, Keybindings, MainEvents, OpenOptions, Preferences, RendererEvents, Requests } from 'common/ipc'
+import type { KeyboardInfo, Keybindings, MainEvents, OpenOptions, Preferences, RendererEvents, Requests, SaveDocument } from 'common/ipc'
 import schema from './preferences/schema.json'
 
 type Handler<K extends keyof Requests> = (...args: Parameters<Requests[K]>) =>
@@ -79,8 +79,34 @@ function validOptions (value: unknown): value is OpenOptions {
 }
 
 const validPath = (value: unknown) => typeof value === 'string' && value.length > 0 && !value.includes('\0')
+function validDocument (value: unknown): value is SaveDocument {
+  if (!isRecord(value) || typeof value.id !== 'string' || typeof value.markdown !== 'string') return false
+  const { pathname, filename, defaultPath, options } = value
+  if (pathname != null && pathname !== '' && !validPath(pathname)) return false
+  if (filename !== undefined && typeof filename !== 'string') return false
+  if (defaultPath != null && typeof defaultPath !== 'string') return false
+  if (!isRecord(options) || !isRecord(options.encoding)) return false
+  const { encoding, isBom } = options.encoding
+  return typeof encoding === 'string' && (isBom === undefined || typeof isBom === 'boolean') &&
+    (options.lineEnding === 'lf' || options.lineEnding === 'crlf') &&
+    typeof options.adjustLineEndingOnSave === 'boolean' &&
+    (options.trimTrailingNewline === undefined || Number.isInteger(options.trimTrailingNewline))
+}
+
+const singleDocument = (args: unknown[]) => args.length === 1 && validDocument(args[0])
+const documents = (args: unknown[]) => args.length === 1 && Array.isArray(args[0]) && args[0].every(validDocument)
+const fileTarget = (args: unknown[]) => args.length === 1 && isRecord(args[0]) &&
+  typeof args[0].id === 'string' && validPath(args[0].pathname)
+
 const noArgs = (args: unknown[]) => args.length === 0
 const validators: { [K in keyof MainEvents]: (args: unknown[]) => boolean } = {
+  'mt::response-file-save': singleDocument,
+  'mt::response-file-save-as': singleDocument,
+  'mt::save-tabs': documents,
+  'mt::save-and-close-tabs': documents,
+  'mt::close-window-confirm': documents,
+  'mt::response-file-move-to': fileTarget,
+  'mt::rename': args => fileTarget(args) && isRecord(args[0]) && validPath(args[0].newPathname),
   'mt::request-keybindings': noArgs,
   'mt::open-keybindings-config': noArgs,
   'mt::keybinding-debug-dump-keyboard-info': noArgs,

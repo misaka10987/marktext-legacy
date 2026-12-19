@@ -1,3 +1,4 @@
+import type { MarkdownOptions } from './markdown'
 import type { IKeyboardLayoutInfo, IKeyboardMapping } from 'native-keymap'
 import type defaults from '../../static/preference.json'
 
@@ -26,8 +27,24 @@ export interface OpenOptions {
   cursor?: { isCollapsed: boolean, anchor: Position, focus: Position }
 }
 
+export interface SaveDocument {
+  id: string
+  filename?: string
+  pathname?: string | null
+  defaultPath?: string | null
+  markdown: string
+  options: MarkdownOptions
+}
+
 // send/on events have no acknowledgement. Malformed renderer messages are ignored.
 export interface MainEvents {
+  'mt::response-file-save': [SaveDocument]
+  'mt::response-file-save-as': [SaveDocument]
+  'mt::save-tabs': [SaveDocument[]]
+  'mt::save-and-close-tabs': [SaveDocument[]]
+  'mt::close-window-confirm': [SaveDocument[]]
+  'mt::response-file-move-to': [{ id: string, pathname: string }]
+  'mt::rename': [{ id: string, pathname: string, newPathname: string }]
   'mt::request-keybindings': []
   'mt::open-keybindings-config': []
   'mt::keybinding-debug-dump-keyboard-info': []
@@ -39,11 +56,16 @@ export interface MainEvents {
 }
 
 // The data center also broadcasts updates on the preference channel.
-interface UserData {
+export interface ImageHistoryEntry {
+  url: string
+  timeStamp: number
+}
+
+export type UserData = {
   imageFolderPath: string
   screenshotFolderPath: string
-  webImages: unknown[]
-  cloudImages: unknown[]
+  webImages: ImageHistoryEntry[]
+  cloudImages: ImageHistoryEntry[]
   currentUploader: string
   imageBed: Record<string, unknown>
   githubToken: string | null

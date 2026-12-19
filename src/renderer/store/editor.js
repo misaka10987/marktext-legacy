@@ -410,7 +410,7 @@ const actions = {
     const options = getOptionsFromState(file)
 
     // Save the file content via main process and send a close tab response.
-    ipcRenderer.send('mt::save-and-close-tabs', [{ id, pathname, filename, markdown, options }])
+    send('mt::save-and-close-tabs', [{ id, pathname, filename, markdown, options }])
   },
 
   // need pass some data to main process when `save` menu item clicked
@@ -420,7 +420,7 @@ const actions = {
       const options = getOptionsFromState(state.currentFile)
       const defaultPath = getRootFolderFromState(rootState)
       if (id) {
-        ipcRenderer.send('mt::response-file-save', {
+        send('mt::response-file-save', {
           id,
           filename,
           pathname,
@@ -439,7 +439,7 @@ const actions = {
       const options = getOptionsFromState(state.currentFile)
       const defaultPath = getRootFolderFromState(rootState)
       if (id) {
-        ipcRenderer.send('mt::response-file-save-as', {
+        send('mt::response-file-save-as', {
           id,
           filename,
           pathname,
@@ -512,7 +512,7 @@ const actions = {
         })
 
       if (unsavedFiles.length) {
-        ipcRenderer.send('mt::close-window-confirm', unsavedFiles)
+        send('mt::close-window-confirm', unsavedFiles)
       } else {
         ipcRenderer.send('mt::close-window')
       }
@@ -540,12 +540,12 @@ const actions = {
     if (closeTabs) {
       if (unsavedFiles.length) {
         commit('CLOSE_TABS', tabs.filter(f => f.isSaved).map(f => f.id))
-        ipcRenderer.send('mt::save-and-close-tabs', unsavedFiles)
+        send('mt::save-and-close-tabs', unsavedFiles)
       } else {
         commit('CLOSE_TABS', tabs.map(f => f.id))
       }
     } else {
-      ipcRenderer.send('mt::save-tabs', unsavedFiles)
+      send('mt::save-tabs', unsavedFiles)
     }
   },
 
@@ -557,7 +557,7 @@ const actions = {
       if (!id) return
       if (!pathname) {
         // if current file is a newly created file, just save it!
-        ipcRenderer.send('mt::response-file-save', {
+        send('mt::response-file-save', {
           id,
           filename,
           pathname,
@@ -567,7 +567,7 @@ const actions = {
         })
       } else {
         // if not, move to a new(maybe) folder
-        ipcRenderer.send('mt::response-file-move-to', { id, pathname })
+        send('mt::response-file-move-to', { id, pathname })
       }
     })
   },
@@ -585,7 +585,7 @@ const actions = {
     if (!id) return
     if (!pathname) {
       // if current file is a newly created file, just save it!
-      ipcRenderer.send('mt::response-file-save', {
+      send('mt::response-file-save', {
         id,
         filename,
         pathname,
@@ -603,7 +603,7 @@ const actions = {
     const { id, pathname, filename } = state.currentFile
     if (typeof filename === 'string' && filename !== newFilename) {
       const newPathname = path.join(path.dirname(pathname), newFilename)
-      ipcRenderer.send('mt::rename', { id, pathname, newPathname })
+      send('mt::rename', { id, pathname, newPathname })
     }
   },
 
@@ -1029,7 +1029,7 @@ const actions = {
         const defaultPath = getRootFolderFromState(rootState)
 
         // Tab changed status is set after the file is saved.
-        ipcRenderer.send('mt::response-file-save', {
+        send('mt::response-file-save', {
           id,
           filename,
           pathname,

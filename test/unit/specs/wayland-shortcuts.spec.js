@@ -8,7 +8,7 @@ import linux from '../../../src/main/keyboard/keybindingsLinux'
 vi.mock('electron', () => ({ Menu: { getApplicationMenu: () => ({ getMenuItemById: () => ({ enabled: false }) }) } }))
 vi.mock('electron-log', () => ({ default: {} }))
 vi.mock('common/filesystem', () => ({}))
-vi.mock('../../../src/main/keyboard/index.js', () => ({
+vi.mock('../../../src/main/keyboard/index', () => ({
   keyboardLayoutMonitor: { addListener: vi.fn(), removeListener: vi.fn() },
   getKeyboardInfo: () => ({ layout: { name: 'us' }, keymap: { KeyS: { value: 's' } } })
 }))

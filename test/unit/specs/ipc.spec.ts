@@ -114,3 +114,32 @@ it('checks IPC contracts at compile time', () => {
   }
   expectTypeOf(invalidCalls).returns.toBeVoid()
 })
+
+it('validates every document before dispatching a save or close request', () => {
+  const receive = vi.fn()
+  const doc = {
+    id: 'mt-1',
+    pathname: '',
+    markdown: '',
+    options: { encoding: { encoding: 'utf8' }, lineEnding: 'lf' as const, adjustLineEndingOnSave: false }
+  }
+  on('mt::response-file-save', receive)
+  on('mt::close-window-confirm', receive)
+  send('mt::response-file-save', doc)
+  send('mt::close-window-confirm', [doc])
+  ipc.ipcRenderer.send('mt::response-file-save', { ...doc, markdown: null })
+  ipc.ipcRenderer.send('mt::close-window-confirm', [doc, { ...doc, options: {} }])
+  expect(receive).toHaveBeenCalledTimes(2)
+})
+
+it('requires both paths for rename and only the source for move', () => {
+  const receive = vi.fn()
+  on('mt::rename', receive)
+  on('mt::response-file-move-to', receive)
+  const source = { id: 'mt-1', pathname: 'before.md' }
+  send('mt::rename', { ...source, newPathname: 'after.md' })
+  send('mt::response-file-move-to', source)
+  ipc.ipcRenderer.send('mt::rename', source)
+  ipc.ipcRenderer.send('mt::response-file-move-to', { ...source, pathname: '' })
+  expect(receive).toHaveBeenCalledTimes(2)
+})

@@ -46,9 +46,22 @@
 
 ## 3. 迁移主进程
 
-- [ ] 先迁移 `src/main/utils/` 和 `filesystem/`，再处理 `preferences/`、`keyboard/` 和 `dataCenter/`。明确文件不存在、读写失败、旧配置缺字段时的返回值和处理分支。
-- [ ] 迁移菜单、窗口、CLI 和应用生命周期代码，检查窗口销毁、监听器清理和异步取消。最后迁移 `index.js` 与 `index.dev.js`，同步修改构建入口，保持输出文件名不变。
-- [ ] 运行 `bun run pack:main` 和 `bun run e2e`，用 `bun run dev` 验证启动、打开、保存、关闭窗口及重启后设置恢复。
+- [x] 先迁移 `src/main/utils/` 和 `filesystem/`，再处理 `preferences/`、`keyboard/` 和 `dataCenter/`。明确文件不存在、读写失败、旧配置缺字段时的返回值和处理分支。
+- [x] 迁移菜单、窗口、CLI 和应用生命周期代码，检查窗口销毁、监听器清理和异步取消。最后迁移 `index.js` 与 `index.dev.js`，同步修改构建入口，保持输出文件名不变。
+- [x] 运行 `bun run pack:main` 和 `bun run e2e`，用 `bun run dev` 验证启动、打开、保存、关闭窗口及重启后设置恢复。
+
+### 第三阶段记录
+
+- `src/main/` 中剩余的 53 个 JS 文件已迁移，现有 56 个 TS 实现文件和 3 个声明文件。开发与生产入口分别为 `index.dev.ts` 和 `index.ts`，输出仍为 `dist/electron/main.js`。新增的 `vendor.d.ts` 仅声明 fuzzaldrin 和 command-exists 用到的接口，待上游提供类型后移除。
+- 主进程内部事件通过 `src/main/events.ts` 约束参数。共享 IPC 增加了保存、另存为、批量保存、保存并关闭标签、关闭窗口确认、移动和重命名。其余使用 Electron 原生接口的通道仍可在第四阶段按调用链补充检查。
+- 路径不适用时 `normalizeMarkdownPath` 返回 null。文件读取及写入失败时底层 Promise 拒绝，编辑器负责提示。旧偏好设置移除过期字段、补齐缺项，数据中心保留已有值并补齐缺失的顶层字段。
+- 取消文件监听时清理重命名定时器。窗口重载或销毁后丢弃过时的异步读取结果。关闭所有窗口时释放图片目录监听并清空缓存。
+- Linux 验证通过。执行了 `bun run typecheck`、`bun run lint`、`bun run unit`（553 项）、`bun run pack:main` 和 `bun run e2e`（6 项，含编辑并通过文件菜单保存）。用 `bun run dev` 和 Playwright 在临时用户目录验证启动、打开、保存、关窗、重启恢复设置和旧配置补全。macOS 截图改用当前 Electron 的异步剪贴板接口，macOS 和 Windows 专属功能尚未实机验证。
+
+### 已知问题：取消保存或写入失败后窗口仍可能关闭
+
+- [ ] 单独复核 `src/main/menu/actions/file` 的 `mt::close-window-confirm`。关闭含未保存修改的窗口时选择保存，随后取消另存为，或遇到写入失败，`handleResponseForSave` 都可能以空结果正常结束。当前 `Promise.all` 完成后仍触发 `window-close-by-id`，可能丢失未保存内容。第三阶段按要求保留原行为。
+- 后续可区分成功、取消与失败，仅在全部成功或用户明确放弃时关闭。回归测试应覆盖多文档部分成功、取消和写盘失败。
 
 ## 4. 迁移渲染进程和 Vue 组件
 
