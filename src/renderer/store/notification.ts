@@ -1,6 +1,6 @@
 import type { ActionContext } from 'vuex'
 import { ipcRenderer, shell } from 'electron'
-import notice from '../services/notification'
+import notice, { type NoticeOptions } from '../services/notification'
 
 const state = {}
 
@@ -11,21 +11,21 @@ const mutations = {}
 
 const actions = {
   LISTEN_FOR_NOTIFICATION ({ commit }: ActionContext<State, unknown>) {
-    const DEFAULT_OPTS = {
+    const DEFAULT_OPTS: NoticeOptions = {
       title: 'Infomation',
       type: 'primary',
       time: 10000,
       message: 'You should never see this message'
     }
 
-    ipcRenderer.on('mt::show-notification', (e, opts) => {
-      const options = Object.assign(DEFAULT_OPTS, opts)
+    ipcRenderer.on('mt::show-notification', (e, opts: NoticeOptions) => {
+      const options = Object.assign({}, DEFAULT_OPTS, opts)
 
       notice.notify(options)
     })
 
-    ipcRenderer.on('mt::pandoc-not-exists', async (e, opts) => {
-      const options = Object.assign(DEFAULT_OPTS, opts)
+    ipcRenderer.on('mt::pandoc-not-exists', async (e, opts: NoticeOptions) => {
+      const options = Object.assign({}, DEFAULT_OPTS, opts)
       options.showConfirm = true
       await notice.notify(options)
       shell.openExternal('http://pandoc.org')

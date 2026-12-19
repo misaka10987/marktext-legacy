@@ -2,10 +2,13 @@
     <span :class="className" class="file-icon"></span>
 </template>
 
-<script>
-import fileIcons from 'muya/lib/ui/fileIcons'
+<script lang="ts">
+import { defineComponent } from 'vue'
+import icons from 'muya/lib/ui/fileIcons'
 
-export default {
+const fileIcons = icons as typeof icons & { getClassByName: (name: string) => string | null }
+
+export default defineComponent({
   props: {
     name: {
       type: String,
@@ -21,10 +24,10 @@ export default {
         // Use fallback icon when the icon is unknown.
         classNames = fileIcons.getClassByName('mock.md')
       }
-      return classNames.split(/\s/)
+      return (classNames || '').split(/\s/)
     }
   }
-}
+})
 </script>
 
 <style scoped>

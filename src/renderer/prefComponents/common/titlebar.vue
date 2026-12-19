@@ -13,7 +13,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue'
 import { getCurrentWindow } from '@electron/remote'
-import { closePath } from '../../assets/window-controls.js'
+import { closePath } from '../../assets/window-controls'
 
 export default defineComponent({
   data () {

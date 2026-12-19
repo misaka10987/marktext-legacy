@@ -18,3 +18,8 @@ declare module '*.html?raw' {
   export default html
 }
 declare module '*.md?raw' { const markdown: string; export default markdown }
+
+declare module '*.svg?url' {
+  const url: string
+  export default url
+}

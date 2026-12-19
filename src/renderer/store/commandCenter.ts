@@ -9,10 +9,19 @@ export interface Command {
   id: string
   description: string
   shortcut?: string[]
-  execute: () => void
+  title?: string
+  value?: unknown
+  execute?: () => void
+  run?: () => Promise<void>
+  unload?: () => void
+  subcommands?: Command[]
+  subcommandSelectedIndex?: number
+  placeholder?: string
+  search?: (query: string) => Promise<Command[]>
+  executeSubcommand?: (id: string, value: unknown) => void
 }
 
-const state: { rootCommand: { subcommands: Command[] } } = {
+const state: { rootCommand: Command & { subcommands: Command[] } } = {
   rootCommand: new RootCommand(staticCommands)
 }
 
@@ -53,7 +62,7 @@ const actions = {
     bus.$on('cmd::execute', (commandId: string) => {
       executeCommand(state, commandId)
     })
-    ipcRenderer.on('mt::execute-command-by-id', (e, commandId) => {
+    ipcRenderer.on('mt::execute-command-by-id', (e, commandId: string) => {
       executeCommand(state, commandId)
     })
   }
@@ -67,7 +76,7 @@ const executeCommand = (state: State, commandId: string) => {
     log.error(errorMsg)
     throw new Error(errorMsg)
   }
-  command.execute()
+  command.execute?.()
 }
 
 const normalizeAccelerator = (acc: string) => {

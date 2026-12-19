@@ -49,7 +49,6 @@ sourceMapSupport.install({
   hookRequire: false
 })
 
-global.marktext = {}
 bootstrapRenderer()
 
 addElementStyle()
@@ -88,11 +87,12 @@ Vue.use(Input)
 Vue.use(VueRouter)
 
 Vue.use(VueElectron)
-Vue.http = Vue.prototype.$http = axios
+Object.assign(Vue, { http: axios })
+Vue.prototype.$http = axios
 Vue.config.productionTip = false
 
 services.forEach(s => {
-  Vue.prototype['$' + s.name] = s[s.name]
+  Vue.prototype.$notify = s.notify.bind(s)
 })
 
 const router = new VueRouter({

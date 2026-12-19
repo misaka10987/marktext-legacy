@@ -4,7 +4,7 @@ import bus from '../bus'
 
 type Entry = 'showSideBar' | 'showTabBar'
 const width = localStorage.getItem('side-bar-width')
-const sideBarWidth = typeof Number(width) === 'number' ? Math.max(Number(width), 220) : 280
+const sideBarWidth = Math.max(Number(width), 220)
 
 // messages from main process, and do not change the state
 const state = {
@@ -37,7 +37,7 @@ const mutations = {
 
 const actions = {
   LISTEN_FOR_LAYOUT ({ state, commit }: ActionContext<State, unknown>) {
-    ipcRenderer.on('mt::set-view-layout', (e, layout) => {
+    ipcRenderer.on('mt::set-view-layout', (e, layout: Partial<State>) => {
       if (layout.rightColumn) {
         commit('SET_LAYOUT', {
           ...layout,

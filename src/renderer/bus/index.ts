@@ -2,11 +2,55 @@ import Vue from 'vue'
 import type { Command } from '../store/commandCenter'
 import type { DocumentState } from '../store/help'
 
-type LoadedFile = Pick<DocumentState, 'id' | 'markdown' | 'cursor'>
+export type LoadedFile = Pick<DocumentState, 'id' | 'markdown' | 'cursor'>
 
-interface Events {
+export interface SearchOptions {
+  isSingle?: boolean
+  isCaseSensitive?: boolean
+  isWholeWord?: boolean
+  isRegexp?: boolean
+  selectHighlight?: boolean
+}
+
+export interface ImageAction { id: string, result: string, alt: string }
+
+export interface Events {
+  'editor-blur': []
+  'editor-focus': []
+  'scroll-to-header': [string]
+  'find-action': ['prev' | 'next']
+  'image-action': [ImageAction]
+  'insert-image': [string]
+  'image-uploaded': [string, string]
+  'switch-spellchecker-language': [string]
+  importDialog: [boolean]
+  searchValue: [string, SearchOptions]
+  replaceValue: [string, SearchOptions]
+  export: [import('../util/pdf').ExportStyle]
+  'TABS::close-this': [string]
+  'TABS::close-others': [string]
+  'TABS::close-saved': [string]
+  'TABS::close-all': [string]
+  'TABS::rename': [string]
+  'TABS::copy-path': [string]
+  'TABS::show-in-folder': [string]
+  'find': [string]
+  'findNext': [string]
+  'findPrev': [string]
+  'replace': [string]
+  'undo': [string]
+  'redo': [string]
+  'duplicate': [string]
+  'selectAll': [string]
+  'findInFolder': [string]
+  'copyAsHtml': ['copyAsHtml']
+  'copyAsMarkdown': ['copyAsMarkdown']
+  'pasteAsPlainText': ['pasteAsPlainText']
+  'insertParagraph': [string]
+  'createParagraph': [string]
+  'deleteParagraph': [string]
   'file-loaded': [Omit<LoadedFile, 'cursor'> & Partial<Pick<LoadedFile, 'cursor'>>]
-  'file-changed': [LoadedFile & { renderCursor: boolean, history: DocumentState['history'] }]
+  'file-changed': [LoadedFile & { renderCursor: boolean, history?: DocumentState['history'] }]
   'view:toggle-view-entry': ['focus' | 'typewriter' | 'sourceCode']
   'view:toggle-view-layout-entry': ['showSideBar' | 'showTabBar']
   'cmd::register-command': [Command]

@@ -9,7 +9,7 @@ const mutations = {}
 
 const actions = {
   LISTEN_FOR_TWEET () {
-    ipcRenderer.on('mt::tweet', (e, type) => {
+    ipcRenderer.on('mt::tweet', (e, type: string) => {
       if (type === 'twitter') {
         bus.$emit('tweetDialog')
       }

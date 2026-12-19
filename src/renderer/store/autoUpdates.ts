@@ -12,7 +12,7 @@ const mutations = {}
 // mt::UPDATE_DOWNLOADED
 const actions = {
   LISTEN_FOR_UPDATE ({ commit }: ActionContext<State, unknown>) {
-    ipcRenderer.on('mt::UPDATE_ERROR', (e, message) => {
+    ipcRenderer.on('mt::UPDATE_ERROR', (e, message: string) => {
       notice.notify({
         title: 'Update',
         type: 'error',
@@ -20,21 +20,21 @@ const actions = {
         message
       })
     })
-    ipcRenderer.on('mt::UPDATE_NOT_AVAILABLE', (e, message) => {
+    ipcRenderer.on('mt::UPDATE_NOT_AVAILABLE', (e, message: string) => {
       notice.notify({
         title: 'Update not Available',
         type: 'primary',
         message
       })
     })
-    ipcRenderer.on('mt::UPDATE_DOWNLOADED', (e, message) => {
+    ipcRenderer.on('mt::UPDATE_DOWNLOADED', (e, message: string) => {
       notice.notify({
         title: 'Update Downloaded',
         type: 'info',
         message
       })
     })
-    ipcRenderer.on('mt::UPDATE_AVAILABLE', (e, message) => {
+    ipcRenderer.on('mt::UPDATE_AVAILABLE', (e, message: string) => {
       notice.notify({
         title: 'Update Available',
         type: 'primary',

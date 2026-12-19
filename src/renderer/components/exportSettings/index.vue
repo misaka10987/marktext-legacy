@@ -218,18 +218,19 @@
   </div>
 </template>
 
-<script>
-import { mapState } from 'vuex'
+<script lang="ts">
+import { defineComponent } from 'vue'
+import { mapState } from '@/store/mapState'
 import fs from 'fs'
 import fsPromises from 'fs/promises'
 import path from 'path'
 import { isDirectory, isFile } from 'common/filesystem'
 import bus from '../../bus'
-import Bool from '@/prefComponents/common/bool'
-import CurSelect from '@/prefComponents/common/select'
-import FontTextBox from '@/prefComponents/common/fontTextBox'
-import Range from '@/prefComponents/common/range'
-import TextBox from '@/prefComponents/common/textBox'
+import Bool from '@/prefComponents/common/bool/index.vue'
+import CurSelect from '@/prefComponents/common/select/index.vue'
+import FontTextBox from '@/prefComponents/common/fontTextBox/index.vue'
+import Range from '@/prefComponents/common/range/index.vue'
+import TextBox from '@/prefComponents/common/textBox/index.vue'
 import {
   pageSizeList,
   headerFooterTypes,
@@ -237,7 +238,7 @@ import {
   exportThemeList
 } from './exportOptions'
 
-export default {
+export default defineComponent({
   components: {
     Bool,
     CurSelect,
@@ -246,12 +247,12 @@ export default {
     TextBox
   },
   data () {
-    this.exportType = ''
-    this.themesLoaded = false
-    this.pageSizeList = pageSizeList
-    this.headerFooterTypes = headerFooterTypes
-    this.headerFooterStyles = headerFooterStyles
     return {
+      exportType: '',
+      themesLoaded: false,
+      pageSizeList,
+      headerFooterTypes,
+      headerFooterStyles,
       isPrintable: true,
       showExportSettingsDialog: false,
       activeName: 'info',
@@ -298,7 +299,7 @@ export default {
     bus.$off('showExportDialog', this.showDialog)
   },
   methods: {
-    showDialog (type) {
+    showDialog (type: string) {
       this.exportType = type
       this.isPrintable = type !== 'styledHtml'
       if (!this.isPrintable && (this.activeName === 'header' || this.activeName === 'page')) {
@@ -365,7 +366,7 @@ export default {
       }
 
       if (!isPrintable) {
-        options.htmlTitle = htmlTitle
+        Object.assign(options, { htmlTitle })
       }
 
       if (fontSettingsOverwrite) {
@@ -408,8 +409,8 @@ export default {
       this.showExportSettingsDialog = false
       bus.$emit('export', options)
     },
-    onSelectChange (key, value) {
-      this[key] = value
+    onSelectChange (key: string, value: string | number | boolean) {
+      Object.assign(this, { [key]: value })
     },
     loadThemesFromDisk () {
       const { userDataPath } = global.marktext.paths
@@ -426,7 +427,7 @@ export default {
               // Match comment with theme name in first line only.
               const match = content.match(/^(?:\/\*+[ \t]*([A-z0-9 -]+)[ \t]*(?:\*+\/|[\n\r])?)/)
 
-              let label
+              let label: string
               if (match && match[1]) {
                 label = match[1]
               } else {
@@ -445,7 +446,7 @@ export default {
       }
     }
   }
-}
+})
 </script>
 
 <style scoped>

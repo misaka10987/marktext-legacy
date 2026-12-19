@@ -4,38 +4,6 @@ import type { OpenOptions, SaveDocument } from 'common/ipc'
 import type { DocumentData, DocumentState, TabNotification } from './help'
 import type { Heading } from '../util/listToTree'
 
-declare global {
-  interface Window { DIRNAME: string }
-}
-
-interface State {
-  currentFile: DocumentState | Partial<Record<keyof DocumentState, never>>
-  tabs: DocumentState[]
-  listToc: Heading[]
-  toc: ReturnType<typeof listToTree>
-}
-type Context = ActionContext<State, RootState>
-type TabMove = { fromId: string, toId?: string | null }
-type ContentChange = Pick<DocumentState, 'id' | 'markdown'> & Partial<Pick<DocumentState, 'cursor' | 'history' | 'wordCount'>> & { toc?: Heading[] }
-interface SelectionPoint {
-  key: string
-  offset: number
-  type: string
-  block: { text: string, functionType?: string }
-}
-interface SelectionChange {
-  start: SelectionPoint
-  end: SelectionPoint
-  affiliation: {
-    type: string
-    functionType?: string
-    children: { isLooseListItem: boolean }[]
-    isLooseListItem: boolean
-    listItemType?: string
-    listType?: string
-  }[]
-}
-
 import { send } from '@/ipc'
 import { clipboard, ipcRenderer, shell, webFrame } from 'electron'
 import path from 'path'
@@ -53,6 +21,49 @@ import {
   QuickOpenCommand,
   TrailingNewlineCommand
 } from '../commands'
+
+declare global {
+  interface Window { DIRNAME: string }
+}
+
+interface EditorBootstrap {
+  addBlankTab: boolean
+  markdownList: string[]
+  lineEnding: DocumentData['lineEnding']
+  sideBarVisibility: boolean
+  tabBarVisibility: boolean
+  sourceCodeModeEnabled: boolean
+}
+
+interface State {
+  currentFile: DocumentState | Partial<Record<keyof DocumentState, never>>
+  tabs: DocumentState[]
+  listToc: Heading[]
+  toc: ReturnType<typeof listToTree>
+}
+type Context = ActionContext<State, RootState>
+type TabMove = { fromId: string, toId?: string | null }
+export type ContentChange = Pick<DocumentState, 'id' | 'markdown'> & Partial<Pick<DocumentState, 'cursor' | 'history' | 'wordCount'>> & { toc?: Heading[] }
+export interface ImagePathEntry { type: string, file: string }
+interface SelectionPoint {
+  key: string
+  offset: number
+  type: string
+  block: { text: string, functionType?: string }
+}
+export interface SelectionChange {
+  cursorCoords: { y: number }
+  start: SelectionPoint
+  end: SelectionPoint
+  affiliation: {
+    type: string
+    functionType?: string
+    children: { isLooseListItem: boolean }[]
+    isLooseListItem: boolean
+    listItemType?: string
+    listType?: string
+  }[]
+}
 
 const autoSaveTimers = new Map<string, ReturnType<typeof setTimeout>>()
 
@@ -390,8 +401,8 @@ const actions = {
     const { pathname } = state.currentFile
     if (pathname) {
       const id = getUniqueId()
-      return new Promise<string[]>(resolve => {
-        ipcRenderer.once(`mt::response-of-image-path-${id}`, (e, files: string[]) => resolve(files))
+      return new Promise<ImagePathEntry[]>(resolve => {
+        ipcRenderer.once(`mt::response-of-image-path-${id}`, (e, files: ImagePathEntry[]) => resolve(files))
         ipcRenderer.send('mt::ask-for-image-auto-path', { pathname, src, id })
       })
     } else {
@@ -453,16 +464,14 @@ const actions = {
       const { id, filename, pathname, markdown } = state.currentFile
       const options = getOptionsFromState(state.currentFile)
       const defaultPath = getRootFolderFromState(rootState)
-      if (id) {
-        send('mt::response-file-save', {
-          id,
-          filename,
-          pathname,
-          markdown,
-          options,
-          defaultPath
-        })
-      }
+      send('mt::response-file-save', {
+        id,
+        filename,
+        pathname,
+        markdown,
+        options,
+        defaultPath
+      })
     })
   },
 
@@ -473,21 +482,19 @@ const actions = {
       const { id, filename, pathname, markdown } = state.currentFile
       const options = getOptionsFromState(state.currentFile)
       const defaultPath = getRootFolderFromState(rootState)
-      if (id) {
-        send('mt::response-file-save-as', {
-          id,
-          filename,
-          pathname,
-          markdown,
-          options,
-          defaultPath
-        })
-      }
+      send('mt::response-file-save-as', {
+        id,
+        filename,
+        pathname,
+        markdown,
+        options,
+        defaultPath
+      })
     })
   },
 
   LISTEN_FOR_SET_PATHNAME ({ commit, dispatch, state }: Context) {
-    ipcRenderer.on('mt::set-pathname', (e, fileInfo) => {
+    ipcRenderer.on('mt::set-pathname', (e, fileInfo: Pick<DocumentState, 'id' | 'filename' | 'pathname'>) => {
       const { tabs } = state
       const { pathname, id } = fileInfo
       const tab = tabs.find(f => f.id === id)
@@ -505,7 +512,7 @@ const actions = {
       commit('SET_PATHNAME', { tab, fileInfo })
     })
 
-    ipcRenderer.on('mt::tab-saved', (e, tabId) => {
+    ipcRenderer.on('mt::tab-saved', (e, tabId: string) => {
       const { tabs } = state
       const tab = tabs.find(f => f.id === tabId)
       if (tab) {
@@ -513,7 +520,7 @@ const actions = {
       }
     })
 
-    ipcRenderer.on('mt::tab-save-failure', (e, tabId, msg) => {
+    ipcRenderer.on('mt::tab-save-failure', (e, tabId: string, msg: string) => {
       const { tabs } = state
       const tab = tabs.find(t => t.id === tabId)
       if (!tab) {
@@ -555,7 +562,7 @@ const actions = {
   },
 
   LISTEN_FOR_SAVE_CLOSE ({ commit }: Context) {
-    ipcRenderer.on('mt::force-close-tabs-by-id', (e, tabIdList) => {
+    ipcRenderer.on('mt::force-close-tabs-by-id', (e, tabIdList: string[]) => {
       if (Array.isArray(tabIdList) && tabIdList.length) {
         commit('CLOSE_TABS', tabIdList)
       }
@@ -590,7 +597,6 @@ const actions = {
       const { id, filename, pathname, markdown } = state.currentFile
       const options = getOptionsFromState(state.currentFile)
       const defaultPath = getRootFolderFromState(rootState)
-      if (!id) return
       if (!pathname) {
         // if current file is a newly created file, just save it!
         send('mt::response-file-save', {
@@ -619,7 +625,6 @@ const actions = {
     const { id, filename, pathname, markdown } = state.currentFile
     const options = getOptionsFromState(state.currentFile)
     const defaultPath = getRootFolderFromState(rootState)
-    if (!id) return
     if (!pathname) {
       // if current file is a newly created file, just save it!
       send('mt::response-file-save', {
@@ -669,7 +674,7 @@ const actions = {
       }, 100)
     }, 400)
 
-    ipcRenderer.on('mt::bootstrap-editor', (e, config) => {
+    ipcRenderer.on('mt::bootstrap-editor', (e, config: EditorBootstrap) => {
       const {
         addBlankTab,
         markdownList,
@@ -707,7 +712,7 @@ const actions = {
 
   // Open a new tab, optionally with content.
   LISTEN_FOR_NEW_TAB ({ dispatch }: Context) {
-    ipcRenderer.on('mt::open-new-tab', (e, markdownDocument, options = {}, selected = true) => {
+    ipcRenderer.on('mt::open-new-tab', (e, markdownDocument: DocumentData, options: OpenOptions = {}, selected = true) => {
       if (markdownDocument) {
         // Create tab with content.
         dispatch('NEW_TAB_WITH_CONTENT', { markdownDocument, options, selected })
@@ -1137,7 +1142,7 @@ const actions = {
   },
 
   LINTEN_FOR_EXPORT_SUCCESS ({ commit }: Context) {
-    ipcRenderer.on('mt::export-success', (e, { type, filePath }) => {
+    ipcRenderer.on('mt::export-success', (e, { type, filePath }: { type: string, filePath: string }) => {
       notice.notify({
         title: 'Exported successfully',
         message: `Exported "${path.basename(filePath)}" successfully!`,
@@ -1160,7 +1165,7 @@ const actions = {
   },
 
   LINTEN_FOR_SET_LINE_ENDING ({ commit, dispatch, state }: Context) {
-    ipcRenderer.on('mt::set-line-ending', (e, lineEnding) => {
+    ipcRenderer.on('mt::set-line-ending', (e, lineEnding: DocumentData['lineEnding']) => {
       const { lineEnding: oldLineEnding } = state.currentFile
       if (lineEnding !== oldLineEnding) {
         commit('SET_LINE_ENDING', lineEnding)
@@ -1176,7 +1181,7 @@ const actions = {
   },
 
   LINTEN_FOR_SET_ENCODING ({ commit, state }: Context) {
-    ipcRenderer.on('mt::set-file-encoding', (e, encodingName) => {
+    ipcRenderer.on('mt::set-file-encoding', (e, encodingName: string) => {
       if (!state.currentFile.encoding) return
       const { encoding } = state.currentFile.encoding
       if (encoding !== encodingName) {
@@ -1187,7 +1192,7 @@ const actions = {
   },
 
   LINTEN_FOR_SET_FINAL_NEWLINE ({ commit, state }: Context) {
-    ipcRenderer.on('mt::set-final-newline', (e, value) => {
+    ipcRenderer.on('mt::set-final-newline', (e, value: number) => {
       const { trimTrailingNewline } = state.currentFile
       if (trimTrailingNewline !== value) {
         commit('SET_FINAL_NEWLINE', value)
@@ -1197,7 +1202,9 @@ const actions = {
   },
 
   LISTEN_FOR_FILE_CHANGE ({ commit, state, rootState }: Context) {
-    ipcRenderer.on('mt::update-file', (e, { type, change }) => {
+    ipcRenderer.on('mt::update-file', (e, { type, change }:
+      | { type: 'unlink', change: { pathname: string } }
+      | { type: 'add' | 'change', change: { pathname: string, data: DocumentData } }) => {
       // TODO: We should only load the changed content if the user want to reload the document.
 
       const { tabs } = state
@@ -1262,7 +1269,7 @@ const actions = {
   },
 
   LISTEN_WINDOW_ZOOM ({ dispatch, rootState }: Context) {
-    ipcRenderer.on('mt::window-zoom', (e, zoomFactor) => {
+    ipcRenderer.on('mt::window-zoom', (e, zoomFactor: number) => {
       zoomFactor = Number.parseFloat(zoomFactor.toFixed(3)) // prevent float rounding errors
       const { zoom } = rootState.preferences
       if (zoom !== zoomFactor) {

@@ -59,3 +59,35 @@ test('Tab shortcuts restore unsaved edits in the correct document', async () => 
     await app.close()
   }
 })
+
+test('Source mode and preview preserve changes in both directions', async () => {
+  const { app, page } = await launchElectron()
+  try {
+    const file = test.info().outputPath('sync.md')
+    await writeFile(file, 'preview')
+    await app.evaluate(({ BrowserWindow, ipcMain }, pathname) => {
+      ipcMain.emit('app-open-file-by-id', BrowserWindow.getAllWindows()[0].id, pathname)
+    }, file)
+    const preview = page.locator('[contenteditable=true]').first()
+    await expect(preview).toContainText('preview')
+    await preview.click()
+    await page.keyboard.press('End')
+    await page.keyboard.insertText(' change')
+    const toggle = process.platform === 'darwin' ? 'Meta+Alt+s' : 'Control+e'
+    await page.keyboard.press(toggle)
+    const source = page.locator('.source-code .CodeMirror-code')
+    await expect(source).toContainText('preview change')
+    await source.locator('.CodeMirror-line').first().click()
+    await page.keyboard.press('End')
+    await page.keyboard.insertText(' from source')
+    await expect(source).toContainText('from source')
+    const changed = await source.locator('.CodeMirror-line').first().innerText()
+    await page.keyboard.press(toggle)
+    await expect(source).toHaveCount(0)
+    await expect(preview).toContainText(changed)
+    await page.keyboard.press(process.platform === 'darwin' ? 'Meta+s' : 'Control+s')
+    await expect.poll(() => readFile(file, 'utf8')).toContain(changed)
+  } finally {
+    await app.close()
+  }
+})

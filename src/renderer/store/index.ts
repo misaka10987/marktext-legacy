@@ -44,7 +44,7 @@ const mutations = {
 
 const actions = {
   LINTEN_WIN_STATUS ({ commit }: ActionContext<State, RootState>) {
-    ipcRenderer.on('mt::window-active-status', (e, { status }) => {
+    ipcRenderer.on('mt::window-active-status', (e, { status }: { status: boolean }) => {
       commit('SET_WIN_STATUS', status)
     })
   },

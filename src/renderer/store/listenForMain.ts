@@ -24,7 +24,7 @@ const actions = {
   },
 
   LISTEN_FOR_VIEW ({ commit }: ActionContext<State, unknown>) {
-    ipcRenderer.on('mt::editor-change-view', (e, data) => {
+    ipcRenderer.on('mt::editor-change-view', (e, data: { type: 'focus' | 'typewriter' | 'sourceCode', checked: boolean }) => {
       commit('SET_MODE', data)
     })
     ipcRenderer.on('mt::show-command-palette', () => {
@@ -36,16 +36,16 @@ const actions = {
     ipcRenderer.on('mt::about-dialog', _e => {
       bus.$emit('aboutDialog')
     })
-    ipcRenderer.on('mt::show-export-dialog', (e, type) => {
+    ipcRenderer.on('mt::show-export-dialog', (e, type: string) => {
       bus.$emit('showExportDialog', type)
     })
   },
 
   LISTEN_FOR_PARAGRAPH_INLINE_STYLE () {
-    ipcRenderer.on('mt::editor-paragraph-action', (e, { type }) => {
+    ipcRenderer.on('mt::editor-paragraph-action', (e, { type }: { type: string }) => {
       bus.$emit('paragraph', type)
     })
-    ipcRenderer.on('mt::editor-format-action', (e, { type }) => {
+    ipcRenderer.on('mt::editor-format-action', (e, { type }: { type: string }) => {
       bus.$emit('format', type)
     })
   }

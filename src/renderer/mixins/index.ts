@@ -1,15 +1,19 @@
+import type Vue from 'vue'
+import type { DocumentState } from '../store/help'
+import type { Folder, TreeItem } from '../store/treeCtrl'
+import type { RootState } from '../store'
 import { send } from '@/ipc'
 import { isSamePathSync } from 'common/filesystem/paths'
 import bus from '../bus'
 
 export const tabsMixins = {
   methods: {
-    selectFile (file) {
+    selectFile (this: Vue & { currentFile: RootState['editor']['currentFile'] }, file: DocumentState) {
       if (file.id !== this.currentFile.id) {
         this.$store.dispatch('UPDATE_CURRENT_FILE', file)
       }
     },
-    removeFileInTab (file) {
+    removeFileInTab (this: Vue, file: DocumentState) {
       const { isSaved } = file
       if (isSaved) {
         this.$store.dispatch('FORCE_CLOSE_TAB', file)
@@ -33,7 +37,10 @@ export const loadingPageMixins = {
 
 export const fileMixins = {
   methods: {
-    handleSearchResultClick (searchMatch) {
+    handleSearchResultClick (
+      this: Vue & RootState['editor'] & { searchResult: { filePath: string } },
+      searchMatch: { range: [[number, number], [number, number]] }
+    ) {
       const { range } = searchMatch
       const { filePath } = this.searchResult
 
@@ -64,7 +71,7 @@ export const fileMixins = {
         })
       }
     },
-    handleFileClick () {
+    handleFileClick (this: Vue & RootState['editor'] & { file: TreeItem }) {
       const { isMarkdown, pathname } = this.file
       if (!isMarkdown) return
       const openedTab = this.tabs.find(file => isSamePathSync(file.pathname, pathname))
@@ -82,9 +89,9 @@ export const fileMixins = {
 
 export const createFileOrDirectoryMixins = {
   methods: {
-    handleInputFocus () {
+    handleInputFocus (this: Vue & { createName: string, folder?: Folder }) {
       this.$nextTick(() => {
-        if (this.$refs.input) {
+        if (this.$refs.input instanceof HTMLElement) {
           this.$refs.input.focus()
           this.createName = ''
           if (this.folder) {
@@ -93,7 +100,7 @@ export const createFileOrDirectoryMixins = {
         }
       })
     },
-    handleInputEnter () {
+    handleInputEnter (this: Vue & { createName: string }) {
       const { createName } = this
       this.$store.dispatch('CREATE_FILE_DIRECTORY', createName)
     }

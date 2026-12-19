@@ -2,13 +2,6 @@ import path from 'path'
 import { getUniqueId } from '../util'
 import { PATH_SEPARATOR } from '../config'
 
-/**
- * Return all sub-directories relative to the root directory.
- *
- * @param {string} rootPath Root directory path
- * @param {string} pathname Full directory path
- * @returns {Array<string>} Sub-directories relative to root.
- */
 export interface TreeItem {
   id?: string
   pathname: string
@@ -25,6 +18,13 @@ export interface Folder extends TreeItem {
   files: TreeItem[]
 }
 
+/**
+ * Return all sub-directories relative to the root directory.
+ *
+ * @param {string} rootPath Root directory path
+ * @param {string} pathname Full directory path
+ * @returns {Array<string>} Sub-directories relative to root.
+ */
 const getSubdirectoriesFromRoot = (rootPath: string, pathname: string) => {
   if (!path.isAbsolute(pathname)) {
     throw new Error('Invalid path!')
@@ -99,7 +99,7 @@ export const addFile = (tree: Folder, file: TreeItem) => {
  * @param {*} tree Root file tree
  * @param {*} dir The directory that should be added
  */
-export const addDirectory = (tree: Folder, dir: Pick<TreeItem, "pathname">) => {
+export const addDirectory = (tree: Folder, dir: Pick<TreeItem, 'pathname'>) => {
   const subDirectories = getSubdirectoriesFromRoot(tree.pathname, dir.pathname)
 
   let currentPath = tree.pathname
@@ -158,7 +158,7 @@ export const unlinkFile = (tree: Folder, file: TreeItem) => {
  * @param {*} tree Root file tree
  * @param {*} dir The directory that should be deleted
  */
-export const unlinkDirectory = (tree: Folder, dir: Pick<TreeItem, "pathname">) => {
+export const unlinkDirectory = (tree: Folder, dir: Pick<TreeItem, 'pathname'>) => {
   const { pathname } = dir
   const subDirectories = getSubdirectoriesFromRoot(tree.pathname, pathname)
 

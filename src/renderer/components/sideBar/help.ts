@@ -22,3 +22,8 @@ export const sideBarBottomIcons = [
     icon: SettingIcon
   }
 ]
+
+export interface SearchResult {
+  filePath: string
+  matches: { range: [[number, number], [number, number]], lineText: string, matchText: string }[]
+}

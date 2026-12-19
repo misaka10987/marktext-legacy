@@ -1,3 +1,4 @@
+import { getUniqueId, cloneObj } from '../util'
 import type { MarkdownOptions, LineEnding } from 'common/markdown'
 import type { OpenOptions } from 'common/ipc'
 
@@ -27,14 +28,10 @@ export interface DocumentState extends DocumentData {
   notifications: TabNotification[]
 }
 
-import { getUniqueId, cloneObj } from '../util'
-
 /**
- * Default internel markdown document with editor options.
- *
- * @type {IDocumentState} Internel markdown document
+ * Default internal markdown document with editor options.
  */
-export const defaultFileState: Omit<DocumentState, "id"> = {
+export const defaultFileState: Omit<DocumentState, 'id'> = {
   // Indicates whether there are unsaved changes.
   isSaved: true,
   // Full path to the file or empty. If the value is empty the file doesn't exist on disk.
@@ -127,7 +124,7 @@ export const getBlankFileState = (tabs: DocumentState[], defaultEncoding = 'utf8
   })
 }
 
-export const getSingleFileState = ({ id = getUniqueId(), markdown, filename, pathname, options }: Pick<DocumentData, "markdown" | "filename" | "pathname"> & { id?: string, options: MarkdownOptions }): DocumentState => {
+export const getSingleFileState = ({ id = getUniqueId(), markdown, filename, pathname, options }: Pick<DocumentData, 'markdown' | 'filename' | 'pathname'> & { id?: string, options: MarkdownOptions }): DocumentState => {
   // TODO(refactor:renderer/editor): Replace this function with `createDocumentState`.
 
   const fileState = cloneObj(defaultFileState, true)

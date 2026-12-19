@@ -124,7 +124,7 @@ export const setEditorWidth = (value: string) => {
   styleEle.innerHTML = result
 }
 
-export const addCommonStyle = (options: StyleOptions) => {
+export const addCommonStyle = (options: Omit<StyleOptions, 'theme'>) => {
   const { codeFontFamily, codeFontSize, hideScrollbar } = options
   let sheet = document.querySelector(`#${COMMON_STYLE_ID}`)
   if (!sheet) {

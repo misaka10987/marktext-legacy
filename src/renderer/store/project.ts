@@ -91,7 +91,7 @@ const mutations = {
 
 const actions = {
   LISTEN_FOR_LOAD_PROJECT ({ commit, dispatch }: ActionContext<State, unknown>) {
-    ipcRenderer.on('mt::open-directory', (e, pathname) => {
+    ipcRenderer.on('mt::open-directory', (e, pathname: string) => {
       commit('SET_ROOT_DIRECTORY', pathname)
       commit('SET_LAYOUT', {
         rightColumn: 'files',
@@ -102,12 +102,15 @@ const actions = {
     })
   },
   LISTEN_FOR_UPDATE_PROJECT ({ commit, state, dispatch }: ActionContext<State, unknown>) {
-    ipcRenderer.on('mt::update-object-tree', (e, { type, change }) => {
+    ipcRenderer.on('mt::update-object-tree', (e, { type, change }: {
+      type: 'add' | 'unlink' | 'addDir' | 'unlinkDir' | 'change'
+      change: TreeItem & { data?: import('./help').DocumentData }
+    }) => {
       switch (type) {
         case 'add': {
           const { pathname, data, isMarkdown } = change
           commit('ADD_FILE', change)
-          if (isMarkdown && state.newFileNameCache && pathname === state.newFileNameCache) {
+          if (isMarkdown && data && state.newFileNameCache && pathname === state.newFileNameCache) {
             const fileState = getFileStateFromData(data)
             dispatch('UPDATE_CURRENT_FILE', fileState)
             commit('SET_NEWFILENAME', '')

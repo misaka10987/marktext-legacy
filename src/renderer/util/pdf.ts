@@ -10,20 +10,29 @@ import { sanitize, EXPORT_DOMPURIFY_CONFIG } from '../util/dompurify'
 
 import type { Heading } from './listToTree'
 
-interface ExportStyle {
+export interface ExportStyle extends TocOptions {
+  htmlTitle?: string
+  pageSize: string
+  pageSizeWidth: number
+  pageSizeHeight: number
+  isLandscape: boolean
+  header?: PageDecoration
+  footer?: PageDecoration
+  headerFooterStyled?: boolean
   type: string
   pageMarginTop: number
   pageMarginRight: number
   pageMarginBottom: number
   pageMarginLeft: number
-  fontFamily?: string
+  fontFamily?: string | null
   fontSize?: number
   lineHeight?: number
   autoNumberingHeadings?: boolean
   showFrontMatter?: boolean
-  theme?: string
+  theme?: string | null
   headerFooterFontSize?: number
 }
+interface PageDecoration { type: number, left: string, center: string, right: string }
 interface TocOptions {
   tocIncludeTopHeading?: boolean
   tocTitle?: string

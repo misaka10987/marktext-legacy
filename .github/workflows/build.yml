@@ -24,8 +24,8 @@ jobs:
           bun-version-file: package.json
       # The root postinstall invokes electron-builder to rebuild native modules.
       - run: bun install --frozen-lockfile --ignore-scripts
-      - run: bun run typecheck
-      - run: bun run typecheck:vue
+      - name: Check TypeScript and Vue templates
+        run: bun run typecheck
       - name: Require zero Biome diagnostics
         shell: bash
         run: |

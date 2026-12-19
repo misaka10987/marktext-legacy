@@ -23,14 +23,16 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import type { TreeItem } from '@/store/treeCtrl'
+import { defineComponent, type PropType } from 'vue'
 import FileIcon from './icon.vue'
-import { mapState } from 'vuex'
+import { mapState } from '@/store/mapState'
 import { fileMixins } from '../../mixins'
 import { showContextMenu } from '../../contextMenu/sideBar'
 import bus from '../../bus'
 
-export default {
+export default defineComponent({
   mixins: [fileMixins],
   name: 'file',
   data () {
@@ -40,7 +42,7 @@ export default {
   },
   props: {
     file: {
-      type: Object,
+      type: Object as PropType<TreeItem>,
       required: true
     },
     depth: {
@@ -62,7 +64,9 @@ export default {
   },
   created () {
     this.$nextTick(() => {
-      this.$refs.file.addEventListener('contextmenu', event => {
+      const element = this.$refs.file
+      if (!(element instanceof HTMLElement)) return
+      element.addEventListener('contextmenu', event => {
         event.preventDefault()
         this.$store.dispatch('CHANGE_ACTIVE_ITEM', this.file)
         showContextMenu(event, !!this.clipboard)
@@ -75,7 +79,7 @@ export default {
     noop () {},
     focusRenameInput () {
       this.$nextTick(() => {
-        if (this.$refs.renameInput) {
+        if (this.$refs.renameInput instanceof HTMLElement) {
           this.$refs.renameInput.focus()
           this.newName = this.file.name
         }
@@ -88,7 +92,7 @@ export default {
       }
     }
   }
-}
+})
 </script>
 
 <style scoped>

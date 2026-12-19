@@ -19,9 +19,9 @@ const CONTEXT_ITEMS = [INSERT_BEFORE, INSERT_AFTER, SEPARATOR, CUT, COPY, PASTE,
  *
  * @param {MouseEvent} event The native mouse event.
  * @param {*} selection The editor line with start and end offset.
- * @param {[SpellChecker]} spellchecker The spellcheck wrapper.
- * @param {[string]} selectedWord The selected word.
- * @param {[string[]]} wordSuggestions Suggestions for `word`.
+ * @param {Pick<import('../../spellchecker').SpellChecker, 'isEnabled' | 'provider'> | null} spellchecker The spellcheck wrapper.
+ * @param {string} selectedWord The selected word.
+ * @param {string[] | null} wordSuggestions Suggestions for `word`.
  * @param {*} replaceCallback The callback to replace the word by a replacement.
  */
 export const showContextMenu = (event, selection, spellchecker, selectedWord, wordSuggestions, replaceCallback) => {

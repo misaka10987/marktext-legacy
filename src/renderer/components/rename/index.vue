@@ -23,11 +23,12 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import { defineComponent } from 'vue'
 import bus from '../../bus'
-import { mapState } from 'vuex'
+import { mapState } from '@/store/mapState'
 
-export default {
+export default defineComponent({
   data () {
     return {
       showRename: false,
@@ -50,15 +51,16 @@ export default {
   methods: {
     handleRename () {
       this.showRename = true
-      this.tempName = this.filename
-      this.$refs.search.focus()
+      this.tempName = this.filename || ''
+      const input = this.$refs.search
+      if (input instanceof HTMLElement) input.focus()
     },
     confirm () {
       this.$store.dispatch('RENAME', this.tempName)
       this.showRename = false
     }
   }
-}
+})
 </script>
 
 <style>
