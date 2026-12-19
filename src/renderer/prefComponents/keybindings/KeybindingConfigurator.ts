@@ -1,4 +1,5 @@
-import { ipcRenderer } from 'electron'
+import type { Keybindings } from 'common/ipc'
+import { invoke } from '@/ipc'
 import { isEqualAccelerator } from 'common/keybinding'
 import getCommandDescriptionById from '@/commands/descriptions'
 import { isOsx } from '@/util'
@@ -6,7 +7,7 @@ import { isOsx } from '@/util'
 const SHORTCUT_TYPE_DEFAULT = 0
 const SHORTCUT_TYPE_USER = 1
 
-const getShortcutDescriptionById = id => {
+const getShortcutDescriptionById = (id: string) => {
   const description = getCommandDescriptionById(id)
   if (!description) {
     return id
@@ -15,19 +16,17 @@ const getShortcutDescriptionById = id => {
 }
 
 export default class KeybindingConfigurator {
-  /**
-   * ctor
-   *
-   * @param {Map<String, String>} defaultKeybindings
-   * @param {Map<String, String>} userKeybindings
-   */
-  constructor (defaultKeybindings, userKeybindings) {
+  defaultKeybindings: Keybindings
+  keybindingList: { id: string, description: string, accelerator: string, type: number }[]
+  isDirty: boolean
+
+  constructor (defaultKeybindings: Keybindings, userKeybindings: Keybindings) {
     this.defaultKeybindings = defaultKeybindings
     this.keybindingList = this._buildUiKeybindingList(defaultKeybindings, userKeybindings)
     this.isDirty = false
   }
 
-  _buildUiKeybindingList (defaultKeybindings, userKeybindings) {
+  _buildUiKeybindingList (defaultKeybindings: Keybindings, userKeybindings: Keybindings) {
     const uiKeybindings = []
     for (const [id] of defaultKeybindings) {
       if (!isOsx && id.startsWith('mt.')) {
@@ -40,18 +39,18 @@ export default class KeybindingConfigurator {
     return uiKeybindings
   }
 
-  _toUiKeybinding (id, defaultKeybindings, userKeybindings) {
+  _toUiKeybinding (id: string, defaultKeybindings: Keybindings, userKeybindings: Keybindings) {
     const description = getShortcutDescriptionById(id)
     const userAccelerator = userKeybindings.get(id)
     let type = SHORTCUT_TYPE_DEFAULT
 
     // Overwrite accelerator if key is present (empty string unset old binding).
-    let accelerator
+    let accelerator: string
     if (userAccelerator != null) {
       type = SHORTCUT_TYPE_USER
       accelerator = userAccelerator
     } else {
-      accelerator = defaultKeybindings.get(id)
+      accelerator = defaultKeybindings.get(id) ?? ''
     }
     return { id, description, accelerator, type }
   }
@@ -66,7 +65,7 @@ export default class KeybindingConfigurator {
     }
 
     const userKeybindings = this._getUserKeybindingMap()
-    const result = await ipcRenderer.invoke('mt::keybinding-save-user-keybindings', userKeybindings)
+    const result = await invoke('mt::keybinding-save-user-keybindings', userKeybindings)
     if (result) {
       this.isDirty = false
       return true
@@ -75,7 +74,7 @@ export default class KeybindingConfigurator {
   }
 
   _getUserKeybindingMap () {
-    const userKeybindings = new Map()
+    const userKeybindings = new Map<string, string>()
     for (const entry of this.keybindingList) {
       const { id, accelerator, type } = entry
       if (type !== SHORTCUT_TYPE_DEFAULT) {
@@ -85,7 +84,7 @@ export default class KeybindingConfigurator {
     return userKeybindings
   }
 
-  change (id, accelerator) {
+  change (id: string, accelerator: string) {
     const entry = this.keybindingList.find(entry => entry.id === id)
     if (!entry) {
       return false
@@ -103,11 +102,11 @@ export default class KeybindingConfigurator {
     return true
   }
 
-  unbind (id) {
+  unbind (id: string) {
     return this.change(id, '')
   }
 
-  resetToDefault (id) {
+  resetToDefault (id: string) {
     const accelerator = this.defaultKeybindings.get(id)
     if (accelerator == null) { // allow empty string
       return false
@@ -130,15 +129,15 @@ export default class KeybindingConfigurator {
     return this.save()
   }
 
-  getDefaultAccelerator (id) {
+  getDefaultAccelerator (id: string) {
     return this.defaultKeybindings.get(id)
   }
 
-  _isDuplicate (accelerator) {
+  _isDuplicate (accelerator: string) {
     return accelerator !== '' && this.keybindingList.findIndex(entry => isEqualAccelerator(entry.accelerator, accelerator)) !== -1
   }
 
-  _isDefaultBinding (id, accelerator) {
+  _isDefaultBinding (id: string, accelerator: string) {
     return this.defaultKeybindings.get(id) === accelerator
   }
 }

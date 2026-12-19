@@ -1,3 +1,4 @@
+import { send } from '@/ipc'
 import { clipboard, ipcRenderer, shell, webFrame } from 'electron'
 import path from 'path'
 import { isDeepStrictEqual as equal } from 'util'
@@ -626,7 +627,7 @@ const actions = {
       bus.$emit('cmd::register-command', new TrailingNewlineCommand(rootState.editor))
 
       setTimeout(() => {
-        ipcRenderer.send('mt::request-keybindings')
+        send('mt::request-keybindings')
         bus.$emit('cmd::sort-commands')
       }, 100)
     }, 400)

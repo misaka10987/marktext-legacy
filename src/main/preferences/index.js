@@ -1,3 +1,4 @@
+import { notify, on } from '../ipc'
 import fs from 'fs'
 import path from 'path'
 import EventEmitter from 'events'
@@ -138,14 +139,14 @@ class Preference extends EventEmitter {
   }
 
   _listenForIpcMain () {
-    ipcMain.on('mt::ask-for-user-preference', e => {
+    on('mt::ask-for-user-preference', e => {
       const win = BrowserWindow.fromWebContents(e.sender)
-      win.webContents.send('mt::user-preference', this.getAll())
+      notify(win.webContents, 'mt::user-preference', this.getAll())
     })
-    ipcMain.on('mt::set-user-preference', (e, settings) => {
+    on('mt::set-user-preference', (e, settings) => {
       this.setItems(settings)
     })
-    ipcMain.on('mt::cmd-toggle-autosave', _e => {
+    on('mt::cmd-toggle-autosave', _e => {
       this.setItem('autoSave', !!this.getItem('autoSave'))
     })
 

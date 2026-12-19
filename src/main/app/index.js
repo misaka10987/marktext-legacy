@@ -1,3 +1,4 @@
+import { on, registerKeybindings } from '../ipc'
 import path from 'path'
 import fsPromises from 'fs/promises'
 import { exec } from 'child_process'
@@ -522,7 +523,7 @@ class App {
       app.quit()
     })
 
-    ipcMain.on('mt::open-file-by-window-id', (e, windowId, filePath) => {
+    on('mt::open-file-by-window-id', (e, windowId, filePath) => {
       const resolvedPath = normalizeAndResolvePath(filePath)
       const openFilesInNewWindow = this._accessor.preferences.getItem('openFilesInNewWindow')
       if (openFilesInNewWindow) {
@@ -558,29 +559,7 @@ class App {
       ipcMain.emit('screen-capture', win)
     })
 
-    ipcMain.on('mt::request-keybindings', e => {
-      const win = BrowserWindow.fromWebContents(e.sender)
-      const { keybindings } = this._accessor
-      // Convert map to object
-      win.webContents.send('mt::keybindings-response', Object.fromEntries(keybindings.keys))
-    })
-
-    ipcMain.on('mt::open-keybindings-config', () => {
-      const { keybindings } = this._accessor
-      keybindings.openConfigInFileManager()
-    })
-
-    ipcMain.handle('mt::keybinding-get-pref-keybindings', () => {
-      const { keybindings } = this._accessor
-      const defaultKeybindings = keybindings.getDefaultKeybindings()
-      const userKeybindings = keybindings.getUserKeybindings()
-      return { defaultKeybindings, userKeybindings }
-    })
-
-    ipcMain.handle('mt::keybinding-save-user-keybindings', async (event, userKeybindings) => {
-      const { keybindings } = this._accessor
-      return await keybindings.setUserKeybindings(userKeybindings)
-    })
+    registerKeybindings(this._accessor.keybindings)
   }
 }
 

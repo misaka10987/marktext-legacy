@@ -22,9 +22,27 @@
 
 ## 2. 明确主进程与渲染进程的约定
 
-- [ ] 在 `src/common/` 按功能定义共享数据结构。先梳理快捷键设置的读取和保存，记录每个 IPC 通道的参数、返回值及失败形式。
-- [ ] 以 `mt::keybinding-save-user-keybindings` 为试点，用同一份通道类型约束主进程处理函数和渲染端调用。保留通道名及现有序列化格式，验证来自外部的输入。
-- [ ] 为正确调用、错误参数和保存失败添加测试。用类型测试确认错误参数会被编译器拒绝，再按相同方式覆盖偏好设置和文件操作。单向事件与请求响应分别建模。
+- [x] 在 `src/common/` 按功能定义共享数据结构。先梳理快捷键设置的读取和保存，记录每个 IPC 通道的参数、返回值及失败形式。
+- [x] 以 `mt::keybinding-save-user-keybindings` 为试点，用同一份通道类型约束主进程处理函数和渲染端调用。保留通道名及现有序列化格式，验证来自外部的输入。
+- [x] 为正确调用、错误参数和保存失败添加测试。用类型测试确认错误参数会被编译器拒绝，再按相同方式覆盖偏好设置和文件操作。单向事件与请求响应分别建模。
+
+### 第二阶段记录
+
+共享约定见 `src/common/ipc.ts`。主进程和渲染进程分别通过 `src/main/ipc.ts`、`src/renderer/ipc.ts` 注册和调用。下表省略通道名前缀 `mt::`。请求参数数量不符或处理函数抛错时，调用方收到拒绝的 Promise。单向事件无返回值，主进程忽略格式错误的事件。
+
+| 通道 | 参数 | 返回值或后续事件 |
+| --- | --- | --- |
+| `keybinding-get-keyboard-info` | 无 | 键盘布局和键位映射 |
+| `keybinding-get-pref-keybindings` | 无 | 默认和用户快捷键，均为 `Map<string, string>` |
+| `keybinding-save-user-keybindings` | 用户快捷键 Map，空字符串表示解绑 | 成功为 true，格式错误、未知命令或写盘失败为 false |
+| `request-keybindings` | 无 | `keybindings-response` 发送当前快捷键的普通对象 |
+| `open-keybindings-config`、`keybinding-debug-dump-keyboard-info` | 无 | 打开配置文件、导出调试信息 |
+| `ask-for-user-preference` | 无 | `user-preference` 发送偏好设置，该事件也承载用户数据和增量更新 |
+| `set-user-preference`、`cmd-toggle-autosave` | 分别为符合现有 Schema 的部分设置、无参数 | 沿用原设置更新逻辑 |
+| `open-file`、`open-file-by-window-id` | 分别为路径和可选含光标的选项对象、窗口 ID 和路径 | 交给对应窗口打开 |
+
+- 本批迁移了快捷键配置器，渲染进程剩 73 个 JS 文件。仍为 JS 或 Vue 的调用点尚未逐行接受 TypeScript 检查。第三阶段处理文件保存、另存为、重命名等其余文件通道时继续复用上述约定。
+- 类型检查、lint、547 项单测、完整打包和 5 项 Electron 端到端测试通过。类型反例随 `bun run typecheck` 检查。端到端测试在临时用户目录验证了快捷键 Map 读写和非法对象拒绝。
 
 ## 3. 迁移主进程
 

@@ -1,3 +1,4 @@
+import { notify, on } from '../ipc'
 import { app, BrowserWindow, ipcMain } from 'electron'
 import EventEmitter from 'events'
 import log from 'electron-log'
@@ -358,7 +359,7 @@ class WindowManager extends EventEmitter {
       this.forceClose(win)
     })
 
-    ipcMain.on('mt::open-file', (e, filePath, options) => {
+    on('mt::open-file', (e, filePath, options) => {
       const win = BrowserWindow.fromWebContents(e.sender)
       const editor = this.get(win.id)
       if (!editor) {
@@ -446,14 +447,14 @@ class WindowManager extends EventEmitter {
       }
       if (Object.keys(prefs).length > 0) {
         for (const { browserWindow } of this._windows.values()) {
-          browserWindow.webContents.send('mt::user-preference', prefs)
+          notify(browserWindow.webContents, 'mt::user-preference', prefs)
         }
       }
     })
 
     ipcMain.on('broadcast-user-data-changed', userData => {
       for (const { browserWindow } of this._windows.values()) {
-        browserWindow.webContents.send('mt::user-preference', userData)
+        notify(browserWindow.webContents, 'mt::user-preference', userData)
       }
     })
   }

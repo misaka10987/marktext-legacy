@@ -1,3 +1,4 @@
+import { send } from '@/ipc'
 // List of all static commands that are loaded into command center.
 import { ipcRenderer, shell } from 'electron'
 import { getCurrentWindow } from '@electron/remote'
@@ -88,7 +89,7 @@ const commands = [
   {
     id: 'file.toggle-auto-save',
     execute: async () => {
-      ipcRenderer.send('mt::cmd-toggle-autosave')
+      send('mt::cmd-toggle-autosave')
     }
   }, {
     id: 'file.move-file',
@@ -552,7 +553,7 @@ const commands = [
       value: 'ulysses'
     }],
     executeSubcommand: async (_, theme) => {
-      ipcRenderer.send('mt::set-user-preference', { theme })
+      send('mt::set-user-preference', { theme })
     }
   },
 
@@ -602,7 +603,7 @@ const commands = [
       value: 'rtl'
     }],
     executeSubcommand: async (_, value) => {
-      ipcRenderer.send('mt::set-user-preference', { textDirection: value })
+      send('mt::set-user-preference', { textDirection: value })
     }
   },
 

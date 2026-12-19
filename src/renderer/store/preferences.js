@@ -1,3 +1,4 @@
+import { listen, send } from '@/ipc'
 import { ipcRenderer } from 'electron'
 import bus from '../bus'
 
@@ -118,17 +119,17 @@ const mutations = {
 
 const actions = {
   ASK_FOR_USER_PREFERENCE ({ commit, state, rootState }) {
-    ipcRenderer.send('mt::ask-for-user-preference')
+    send('mt::ask-for-user-preference')
     ipcRenderer.send('mt::ask-for-user-data')
 
-    ipcRenderer.on('mt::user-preference', (e, preferences) => {
+    listen('mt::user-preference', preferences => {
       commit('SET_USER_PREFERENCE', preferences)
     })
   },
 
   SET_SINGLE_PREFERENCE ({ commit }, { type, value }) {
     // save to electron-store
-    ipcRenderer.send('mt::set-user-preference', { [type]: value })
+    send('mt::set-user-preference', { [type]: value })
   },
 
   SET_USER_DATA ({ commit }, { type, value }) {
