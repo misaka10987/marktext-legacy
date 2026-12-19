@@ -56,7 +56,7 @@ function resources (): Plugin {
 // dependencies and asset imports so Vite can transform them.
 function external (id: string) {
   if (isBuiltin(id) || ['electron', 'dotenv/config', 'electron-devtools-installer'].includes(id)) return true
-  if (id.includes('?') || ['vue', 'mermaid', 'vega-embed', 'vega', 'vega-lite'].includes(id)) return false
+  if (id.includes('?') || id === 'vue') return false
   return Object.hasOwn(dependencies, id) || /^(element-ui|@electron\/remote)\//.test(id)
 }
 

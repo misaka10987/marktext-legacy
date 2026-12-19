@@ -1,8 +1,20 @@
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
 import checker from 'license-checker'
 
 const getLicenses = (rootDir, callback) => {
+  // Vite bundles these devDependencies into the renderer. Include their full
+  // dependency trees in the license scan without shipping them twice.
+  const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'))
+  for (const name of ['mermaid', 'vega', 'vega-embed', 'vega-lite']) {
+    pkg.dependencies[name] = pkg.devDependencies[name]
+  }
+  const scanDir = fs.mkdtempSync(path.join(os.tmpdir(), 'marktext-licenses-'))
+  fs.writeFileSync(path.join(scanDir, 'package.json'), JSON.stringify(pkg))
+  fs.symlinkSync(path.join(rootDir, 'node_modules'), path.join(scanDir, 'node_modules'), 'junction')
   checker.init({
-    start: rootDir,
+    start: scanDir,
     production: true,
     development: false,
     direct: true,
@@ -14,6 +26,7 @@ const getLicenses = (rootDir, callback) => {
       licenseText: 'none'
     }
   }, function (err, packages) {
+    fs.rmSync(scanDir, { recursive: true, force: true })
     callback(err, packages, checker)
   })
 }
