@@ -6,7 +6,7 @@
     ></div>
     <div
       class="title-bar"
-      :class="[{ 'active': active }, { 'tabs-visible': showTabBar }, { 'frameless': titleBarStyle === 'custom' }, { 'isOsx': isOsx }]"
+      :class="[{ 'active': active, 'with-sidebar': showCustomTitleBar && showSideBar }, { 'tabs-visible': showTabBar }, { 'frameless': titleBarStyle === 'custom' }, { 'isOsx': isOsx }]"
     >
       <div class="title" @dblclick.stop="toggleMaxmizeOnMacOS">
         <span v-if="!filename">MarkText</span>
@@ -158,6 +158,7 @@ export default defineComponent({
   computed: {
     ...mapState({
       titleBarStyle: state => state.preferences.titleBarStyle,
+      showSideBar: state => state.layout.showSideBar,
       showTabBar: state => state.layout.showTabBar
     }),
     paths () {
@@ -274,6 +275,16 @@ export default defineComponent({
     z-index: 2;
     transition: color .4s ease-in-out;
     cursor: default;
+  }
+  /* Anchor the counter and filename to the editor as the sidebar resizes. */
+  .title-bar.with-sidebar {
+    position: absolute;
+  }
+  .with-sidebar .frameless-titlebar-menu {
+    position: fixed;
+    top: 0;
+    left: 10px;
+    height: var(--titleBarHeight);
   }
   .active {
     color: var(--editorColor);
