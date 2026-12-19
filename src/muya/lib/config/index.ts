@@ -3,7 +3,7 @@ import htmlTags, { voidHtmlTags } from 'html-tags'
 
 // [0.25, 0.5, 1, 2, 4, 8] <—?—> [256M, 500M/768M, 1G/1000M, 2G, 4G, 8G]
 // Electron 2.0.2 not support yet! So give a default value 4
-export const DEVICE_MEMORY = navigator.deviceMemory || 4 // Get the divice memory number(Chrome >= 63)
+export const DEVICE_MEMORY = ('deviceMemory' in navigator && typeof navigator.deviceMemory === 'number' && navigator.deviceMemory) || 4 // Get the divice memory number(Chrome >= 63)
 export const UNDO_DEPTH = DEVICE_MEMORY >= 4 ? 100 : 50
 export const HAS_TEXT_BLOCK_REG = /^span$/i
 export const VOID_HTML_TAGS = Object.freeze(voidHtmlTags)
@@ -177,7 +177,7 @@ export const DEFAULT_TURNDOWN_CONFIG = Object.freeze({
   strongDelimiter: '**', // ** or __
   linkStyle: 'inlined',
   linkReferenceStyle: 'full',
-  blankReplacement (content, node, options) {
+  blankReplacement (content: string, node: Element & { isBlock: boolean }, options: unknown) {
     if (node && node.classList.contains('ag-soft-line-break')) {
       return LINE_BREAK
     } else if (node && node.classList.contains('ag-hard-line-break')) {
@@ -275,7 +275,7 @@ export const MUYA_DEFAULT_OPTION = Object.freeze({
   // implementation like in MarkText.
   spellcheckEnabled: false,
   // transform the image to local folder, cloud or just return the local path
-  getPathForFile: file => file.path,
+  getPathForFile: (file: { path: string }) => file.path,
   imageAction: null,
   // Call Electron open dialog or input element type is file.
   imagePathPicker: null,

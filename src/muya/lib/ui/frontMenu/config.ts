@@ -30,7 +30,14 @@ export const menu = [{
   shortCut: `⇧${COMMAND_KEY}D`
 }]
 
-export const getLabel = block => {
+interface MenuBlock {
+  key: string
+  type: string
+  functionType?: string
+  listType?: string
+}
+
+export const getLabel = (block: MenuBlock) => {
   const { type, functionType, listType } = block
   let label = ''
   switch (type) {
@@ -107,7 +114,7 @@ export const getLabel = block => {
   return label
 }
 
-export const getSubMenu = (block, startBlock, endBlock) => {
+export const getSubMenu = (block: MenuBlock, startBlock: MenuBlock, endBlock: MenuBlock) => {
   const { type } = block
   switch (type) {
     case 'p': {

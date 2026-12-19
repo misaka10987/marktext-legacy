@@ -1,4 +1,4 @@
-import prism from './.electron-vue/prism.js'
+import prism from './.electron-vue/prism.mts'
 import { defineConfig } from 'vitest/config'
 import { resolve } from 'node:path'
 

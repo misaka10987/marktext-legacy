@@ -63,6 +63,12 @@
 - [ ] 单独复核 `src/main/menu/actions/file` 的 `mt::close-window-confirm`。关闭含未保存修改的窗口时选择保存，随后取消另存为，或遇到写入失败，`handleResponseForSave` 都可能以空结果正常结束。当前 `Promise.all` 完成后仍触发 `window-close-by-id`，可能丢失未保存内容。第三阶段按要求保留原行为。
 - 后续可区分成功、取消与失败，仅在全部成功或用户明确放弃时关闭。回归测试应覆盖多文档部分成功、取消和写盘失败。
 
+### 配置迁移补充
+
+- [x] 将 Electron 的 Vite 构建入口、环境变量和 Prism 插件迁至 `.mts`，同步更新 npm 脚本。Node.js 24 直接执行 `.electron-vue/build.mts`。
+- [x] 将 Vitest、Playwright、规范测试及渲染进程和 Muya 的配置模块纳入类型检查。保留 Vetur 的 JS 入口和原生 JSON、YAML 配置格式。
+- [ ] 修复 `bun run test:specs` 的远端版本选择。CommonMark 0.31 的规范与 marked 对照文件地址均返回 404。本次使用仓库内 652 个 CommonMark 和 24 个 GFM 样例，固定邮箱编码随机选择后，配置迁移前后输出一致。
+
 ## 4. 迁移渲染进程和 Vue 组件
 
 - [ ] 从 `src/renderer/util/`、`services/` 和 `bus/` 开始，逐个迁移 store 模块，明确状态、事件参数、action 返回值和 mutation 载荷。

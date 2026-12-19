@@ -1,6 +1,6 @@
 // This file is copy from marked and modified.
 import { removeCustomClass, padding } from '../help.js'
-import { MT_MARKED_OPTIONS } from '../config.js'
+import { MT_MARKED_OPTIONS } from '../config.ts'
 import { marked as markedJs } from 'marked'
 import marked from '../../../src/muya/lib/parser/marked/index.js'
 import { HtmlDiffer } from '@markedjs/html-differ'

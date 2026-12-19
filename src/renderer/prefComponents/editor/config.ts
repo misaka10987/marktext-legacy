@@ -47,7 +47,7 @@ export const textDirectionOptions = [{
   value: 'rtl'
 }]
 
-let defaultEncodingOptions = null
+let defaultEncodingOptions: { value: string, label: string }[] | null = null
 export const getDefaultEncodingOptions = () => {
   if (defaultEncodingOptions) {
     return defaultEncodingOptions
@@ -55,7 +55,7 @@ export const getDefaultEncodingOptions = () => {
 
   defaultEncodingOptions = []
   for (const [value, label] of Object.entries(ENCODING_NAME_MAP)) {
-    defaultEncodingOptions.push({ label, value })
+    defaultEncodingOptions.push({ label: label ?? value, value })
   }
   return defaultEncodingOptions
 }

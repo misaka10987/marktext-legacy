@@ -1,3 +1,4 @@
+import type { Plugin } from 'vite'
 import { readFile } from 'node:fs/promises'
 
 // Rollup inlines dynamic imports in UMD libraries. Prism grammars must still
@@ -10,4 +11,4 @@ export default {
     const code = await readFile(id, 'utf8')
     return `export default function (Prism) {\n${code}\n}`
   }
-}
+} satisfies Plugin

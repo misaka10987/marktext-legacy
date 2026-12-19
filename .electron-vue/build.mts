@@ -2,13 +2,13 @@ import fs from 'fs-extra'
 import path from 'node:path'
 import { spawn } from 'node:child_process'
 import { isBuiltin } from 'node:module'
-import { build } from 'vite'
+import { build, type InlineConfig, type Plugin } from 'vite'
 import { optimize } from 'svgo'
-import prism from './prism.js'
+import prism from './prism.mts'
 import vue from '@vitejs/plugin-vue2'
 import postcssPresetEnv from 'postcss-preset-env'
 import pkg from '../package.json' with { type: 'json' }
-import { getEnvironmentDefinitions, getRendererEnvironmentDefinitions } from './marktextEnvironment.js'
+import { getEnvironmentDefinitions, getRendererEnvironmentDefinitions } from './marktextEnvironment.mts'
 
 const { dependencies } = pkg
 const target = process.argv[2]
@@ -19,7 +19,7 @@ if (dev) await import('dotenv/config')
 
 // Existing <use> elements expect an object with a URL. Keep symbols in the
 // document so file:// windows and standalone Muya need no sprite server.
-function icons () {
+function icons (): Plugin {
   return {
     name: 'marktext-icons',
     enforce: 'pre',
@@ -37,7 +37,7 @@ function icons () {
   }
 }
 
-function resources () {
+function resources (): Plugin {
   return {
     name: 'marktext-resources',
     async writeBundle () {
@@ -54,16 +54,18 @@ function resources () {
 
 // Electron resolves installed packages at runtime. Bundle browser-only
 // dependencies and asset imports so Vite can transform them.
-function external (id) {
+function external (id: string) {
   if (isBuiltin(id) || ['electron', 'dotenv/config', 'electron-devtools-installer'].includes(id)) return true
   if (id.includes('?') || ['vue', 'mermaid', 'vega-embed', 'vega', 'vega-lite'].includes(id)) return false
   return Object.hasOwn(dependencies, id) || /^(element-ui|@electron\/remote)\//.test(id)
 }
 
-function config (name) {
+type Target = 'main' | 'renderer' | 'muya'
+
+function config (name: Target): InlineConfig {
   const main = name === 'main'
   const muya = name === 'muya'
-  const alias = {
+  const alias: Record<string, string> = {
     '@': path.resolve('src/renderer'),
     common: path.resolve('src/common'),
     main: path.resolve('src/main'),
@@ -134,13 +136,17 @@ function config (name) {
 async function run () {
   if (!target || dev || target === 'clean') await fs.emptyDir(out)
   if (target === 'clean') return
-  const names = !target || dev ? ['main', 'renderer'] : [target]
-  const electron = dev && (await import('electron')).default
+  let names: Target[]
+  if (!target || dev) names = ['main', 'renderer']
+  else if (target === 'main' || target === 'renderer' || target === 'muya') names = [target]
+  else throw new Error(`Unknown build target: ${target}`)
+  const electron: unknown = dev ? (await import('electron')).default : null
   const ready = new Set()
-  let child
+  let child: ReturnType<typeof spawn> | undefined
   for (const name of names) {
     const result = await build(config(name))
     if (!dev) continue
+    if (typeof electron !== 'string' || !('on' in result)) throw new Error('Expected an Electron executable and Vite watcher')
     result.on('event', event => {
       if (event.code === 'START') ready.delete(name)
       if (event.code === 'ERROR') console.error(event.error)

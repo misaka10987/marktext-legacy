@@ -6,7 +6,7 @@ import ImageIcon from '@/assets/icons/pref_image.svg'
 import SpellIcon from '@/assets/icons/pref_spellcheck.svg'
 import KeyBindingIcon from '@/assets/icons/pref_key_binding.svg'
 
-import preferences from '../../../main/preferences/schema'
+import preferences from '../../../main/preferences/schema.json'
 
 export const category = [{
   name: 'General',
@@ -45,11 +45,12 @@ export const category = [{
   path: '/preference/keybindings'
 }]
 
-export const searchContent = Object.keys(preferences).map(k => {
-  const { description, enum: emums } = preferences[k]
+export const searchContent = Object.values(preferences).map(entry => {
+  const { description } = entry
+  const values = 'enum' in entry ? entry.enum : undefined
   let [category, preference] = description.split('--')
-  if (Array.isArray(emums)) {
-    preference += ` optional values: ${emums.join(', ')}`
+  if (Array.isArray(values)) {
+    preference += ` optional values: ${values.join(', ')}`
   }
   return {
     category,
