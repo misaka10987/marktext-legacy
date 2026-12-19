@@ -33,8 +33,10 @@ If you have any questions regarding MarkText, you are welcome to write an issue.
 
 ## Contributors
 
-Thank you to all the people who have already contributed to MarkText[[contributors](https://github.com/marktext/marktext/graphs/contributors)].
+Thanks to all contributors to the original [MarkText](https://marktext.me/) project!
 
-Special thanks to @[Yasujizr](https://github.com/Yasujizr) who designed the MarkText logo.
-
-<a href="https://github.com/marktext/marktext/graphs/contributors"><img src="https://opencollective.com/marktext/contributors.svg?width=890" /></a>
+> Thank you to all the people who have already contributed to MarkText[[contributors](https://github.com/marktext/marktext/graphs/contributors)].
+>
+> Special thanks to @[Yasujizr](https://github.com/Yasujizr) who designed the MarkText logo.
+> 
+> <a href="https://github.com/marktext/marktext/graphs/contributors"><img src="https://opencollective.com/marktext/contributors.svg?width=890" /></a>
