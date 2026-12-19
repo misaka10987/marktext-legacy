@@ -13,6 +13,8 @@
     "skipLibCheck": true,
     "types": ["node", "electron"],
     "paths": {
+      "vuex": ["./node_modules/vuex/types/index.d.ts"],
+      "@hfelix/electron-localshortcut/src/*": ["./node_modules/@hfelix/electron-localshortcut/types/*"],
       "common/*": ["./src/common/*"],
       "main/*": ["./src/main/*"],
       "@/*": ["./src/renderer/*"],

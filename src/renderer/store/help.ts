@@ -1,3 +1,32 @@
+import type { MarkdownOptions, LineEnding } from 'common/markdown'
+import type { OpenOptions } from 'common/ipc'
+
+export interface TabNotification {
+  msg: string
+  showConfirm: boolean
+  style: string
+  exclusiveType: string
+  action: (status: boolean) => void
+}
+
+export interface DocumentData extends MarkdownOptions {
+  markdown: string
+  filename: string
+  pathname: string
+  isMixedLineEndings?: boolean
+  cursor?: OpenOptions['cursor'] | null
+}
+
+export interface DocumentState extends DocumentData {
+  id: string
+  isSaved: boolean
+  cursor: OpenOptions['cursor'] | null
+  history: { stack: unknown[], index: number }
+  wordCount: { paragraph: number, word: number, character: number, all: number }
+  searchMatches: { index: number, matches: unknown[], value: string }
+  notifications: TabNotification[]
+}
+
 import { getUniqueId, cloneObj } from '../util'
 
 /**
@@ -5,7 +34,7 @@ import { getUniqueId, cloneObj } from '../util'
  *
  * @type {IDocumentState} Internel markdown document
  */
-export const defaultFileState = {
+export const defaultFileState: Omit<DocumentState, "id"> = {
   // Indicates whether there are unsaved changes.
   isSaved: true,
   // Full path to the file or empty. If the value is empty the file doesn't exist on disk.
@@ -39,13 +68,13 @@ export const defaultFileState = {
   notifications: []
 }
 
-export const getOptionsFromState = file => {
+export const getOptionsFromState = (file: MarkdownOptions) => {
   const { encoding, lineEnding, adjustLineEndingOnSave, trimTrailingNewline } = file
   return { encoding, lineEnding, adjustLineEndingOnSave, trimTrailingNewline }
 }
 
-export const getFileStateFromData = data => {
-  const fileState = JSON.parse(JSON.stringify(defaultFileState))
+export const getFileStateFromData = (data: DocumentData): DocumentState => {
+  const fileState = cloneObj(defaultFileState)
   const {
     markdown,
     filename,
@@ -71,7 +100,7 @@ export const getFileStateFromData = data => {
   })
 }
 
-export const getBlankFileState = (tabs, defaultEncoding = 'utf8', lineEnding = 'lf', markdown = '') => {
+export const getBlankFileState = (tabs: DocumentState[], defaultEncoding = 'utf8', lineEnding: LineEnding = 'lf', markdown = ''): DocumentState => {
   const fileState = cloneObj(defaultFileState, true)
   let untitleId = Math.max(...tabs.map(f => {
     if (f.pathname === '') {
@@ -98,7 +127,7 @@ export const getBlankFileState = (tabs, defaultEncoding = 'utf8', lineEnding = '
   })
 }
 
-export const getSingleFileState = ({ id = getUniqueId(), markdown, filename, pathname, options }) => {
+export const getSingleFileState = ({ id = getUniqueId(), markdown, filename, pathname, options }: Pick<DocumentData, "markdown" | "filename" | "pathname"> & { id?: string, options: MarkdownOptions }): DocumentState => {
   // TODO(refactor:renderer/editor): Replace this function with `createDocumentState`.
 
   const fileState = cloneObj(defaultFileState, true)
@@ -125,7 +154,7 @@ export const getSingleFileState = ({ id = getUniqueId(), markdown, filename, pat
  * @param {String} [id] Random identifier
  * @returns {IDocumentState} Returns a document state
  */
-export const createDocumentState = (markdownDocument, id = getUniqueId()) => {
+export const createDocumentState = (markdownDocument: DocumentData, id = getUniqueId()): DocumentState => {
   const docState = cloneObj(defaultFileState, true)
   const {
     markdown,
@@ -153,7 +182,7 @@ export const createDocumentState = (markdownDocument, id = getUniqueId()) => {
   })
 }
 
-const assertLineEnding = (adjustLineEndingOnSave, lineEnding) => {
+const assertLineEnding = (adjustLineEndingOnSave: boolean, lineEnding: string) => {
   lineEnding = lineEnding.toLowerCase()
   if ((adjustLineEndingOnSave && lineEnding !== 'crlf') ||
     (!adjustLineEndingOnSave && lineEnding === 'crlf')) {

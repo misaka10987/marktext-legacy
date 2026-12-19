@@ -9,7 +9,23 @@ import { PATH_SEPARATOR } from '../config'
  * @param {string} pathname Full directory path
  * @returns {Array<string>} Sub-directories relative to root.
  */
-const getSubdirectoriesFromRoot = (rootPath, pathname) => {
+export interface TreeItem {
+  id?: string
+  pathname: string
+  name: string
+  isDirectory: boolean
+  isFile: boolean
+  isMarkdown: boolean
+  birthTime?: Date
+}
+
+export interface Folder extends TreeItem {
+  isCollapsed?: boolean
+  folders: Folder[]
+  files: TreeItem[]
+}
+
+const getSubdirectoriesFromRoot = (rootPath: string, pathname: string) => {
   if (!path.isAbsolute(pathname)) {
     throw new Error('Invalid path!')
   }
@@ -23,7 +39,7 @@ const getSubdirectoriesFromRoot = (rootPath, pathname) => {
  * @param {*} tree Root file tree
  * @param {*} file The file that should be added
  */
-export const addFile = (tree, file) => {
+export const addFile = (tree: Folder, file: TreeItem) => {
   const { pathname, name } = file
   const dirname = path.dirname(pathname)
   const subDirectories = getSubdirectoriesFromRoot(tree.pathname, dirname)
@@ -83,7 +99,7 @@ export const addFile = (tree, file) => {
  * @param {*} tree Root file tree
  * @param {*} dir The directory that should be added
  */
-export const addDirectory = (tree, dir) => {
+export const addDirectory = (tree: Folder, dir: Pick<TreeItem, "pathname">) => {
   const subDirectories = getSubdirectoriesFromRoot(tree.pathname, dir.pathname)
 
   let currentPath = tree.pathname
@@ -116,7 +132,7 @@ export const addDirectory = (tree, dir) => {
  * @param {*} tree Root file tree
  * @param {*} file The file that should be deleted
  */
-export const unlinkFile = (tree, file) => {
+export const unlinkFile = (tree: Folder, file: TreeItem) => {
   const { pathname } = file
   const dirname = path.dirname(pathname)
   const subDirectories = getSubdirectoriesFromRoot(tree.pathname, dirname)
@@ -142,7 +158,7 @@ export const unlinkFile = (tree, file) => {
  * @param {*} tree Root file tree
  * @param {*} dir The directory that should be deleted
  */
-export const unlinkDirectory = (tree, dir) => {
+export const unlinkDirectory = (tree: Folder, dir: Pick<TreeItem, "pathname">) => {
   const { pathname } = dir
   const subDirectories = getSubdirectoriesFromRoot(tree.pathname, pathname)
 

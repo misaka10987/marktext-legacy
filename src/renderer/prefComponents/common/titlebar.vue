@@ -10,21 +10,21 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import { defineComponent } from 'vue'
 import { getCurrentWindow } from '@electron/remote'
 import { closePath } from '../../assets/window-controls.js'
 
-export default {
+export default defineComponent({
   data () {
-    this.windowIconClose = closePath
-    return {}
+    return { windowIconClose: closePath }
   },
   methods: {
     handleCloseClick () {
       getCurrentWindow().close()
     }
   }
-}
+})
 </script>
 
 <style scoped>

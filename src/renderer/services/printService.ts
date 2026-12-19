@@ -1,13 +1,14 @@
 import { getImageInfo } from 'muya/lib/utils'
 
 class MarkdownPrint {
+  private container?: HTMLElement
   /**
    * Prepare document export and append a hidden print container to the window.
    *
    * @param {string} html HTML string
    * @param {boolean} [renderStatic] Render for static files like PDF documents
    */
-  renderMarkdown (html, renderStatic = false) {
+  renderMarkdown (html: string, renderStatic = false) {
     this.clearup()
     const printContainer = document.createElement('article')
     printContainer.classList.add('print-container')
@@ -20,7 +21,7 @@ class MarkdownPrint {
       const images = printContainer.getElementsByTagName('img')
       for (const image of images) {
         const rawSrc = image.getAttribute('src')
-        image.src = getImageInfo(rawSrc).src
+        if (rawSrc) image.src = getImageInfo(rawSrc).src
       }
     }
     document.body.appendChild(printContainer)
@@ -32,6 +33,7 @@ class MarkdownPrint {
   clearup () {
     if (this.container) {
       this.container.remove()
+      this.container = undefined
     }
   }
 }

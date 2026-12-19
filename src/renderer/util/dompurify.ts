@@ -27,6 +27,6 @@ export const EXPORT_DOMPURIFY_CONFIG = Object.freeze({
   ALLOWED_URI_REGEXP: /^(?:(?:(?:f|ht)tps?|mailto|tel|callto|cid|xmpp|file):|[^a-z]|[a-z+.\-]+(?:[^a-z+.\-:]|$))/i
 })
 
-export const sanitize = (html, purifyOptions) => {
+export const sanitize = (html: string, purifyOptions: typeof PREVIEW_DOMPURIFY_CONFIG | typeof EXPORT_DOMPURIFY_CONFIG): string => {
   return runSanitize(html, purifyOptions)
 }

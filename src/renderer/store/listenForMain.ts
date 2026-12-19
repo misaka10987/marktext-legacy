@@ -1,15 +1,17 @@
+import type { ActionContext } from 'vuex'
 import { ipcRenderer } from 'electron'
 import bus from '../bus'
 
 // messages from main process, and do not change the state
 const state = {}
 
+type State = typeof state
 const getters = {}
 
 const mutations = {}
 
 const actions = {
-  LISTEN_FOR_EDIT ({ commit }) {
+  LISTEN_FOR_EDIT ({ commit }: ActionContext<State, unknown>) {
     ipcRenderer.on('mt::editor-edit-action', (e, type) => {
       if (type === 'findInFolder') {
         commit('SET_LAYOUT', {
@@ -21,7 +23,7 @@ const actions = {
     })
   },
 
-  LISTEN_FOR_VIEW ({ commit }) {
+  LISTEN_FOR_VIEW ({ commit }: ActionContext<State, unknown>) {
     ipcRenderer.on('mt::editor-change-view', (e, data) => {
       commit('SET_MODE', data)
     })
@@ -30,7 +32,7 @@ const actions = {
     })
   },
 
-  LISTEN_FOR_SHOW_DIALOG ({ commit }) {
+  LISTEN_FOR_SHOW_DIALOG ({ commit }: ActionContext<State, unknown>) {
     ipcRenderer.on('mt::about-dialog', _e => {
       bus.$emit('aboutDialog')
     })

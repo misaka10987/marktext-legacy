@@ -1,20 +1,18 @@
-export const delay = time => {
-  let timerId
-  let rejectFn
-  const p = new Promise((resolve, reject) => {
+export const delay = (time: number) => {
+  let timerId: ReturnType<typeof setTimeout>
+  let rejectFn: (() => void) | undefined
+  const p = Object.assign(new Promise<void>((resolve, reject) => {
     rejectFn = reject
     timerId = setTimeout(() => {
-      p.cancel = () => {}
-      rejectFn = null
+      rejectFn = undefined
       resolve()
     }, time)
-  })
+  }), { cancel () {} })
 
   p.cancel = () => {
     clearTimeout(timerId)
-    timerId = null
-    rejectFn()
-    rejectFn = null
+    rejectFn?.()
+    rejectFn = undefined
   }
   return p
 }
@@ -22,35 +20,35 @@ export const delay = time => {
 const ID_PREFEX = 'mt-'
 let id = 0
 
-export const serialize = function (params) {
+export const serialize = function (params: Record<string, string>) {
   return Object.keys(params).map(key => `${key}=${encodeURI(params[key])}`).join('&')
 }
 
-export const merge = function (...args) {
+export const merge = function (...args: object[]) {
   return Object.assign({}, ...args)
 }
 
-export const dataURItoBlob = function (dataURI) {
+export const dataURItoBlob = function (dataURI: string) {
   const data = dataURI.split(';base64,')
   const byte = window.atob(data[1])
   const mime = data[0].split(':')[1]
   const ab = new ArrayBuffer(byte.length)
   const ia = new Uint8Array(ab)
   const len = byte.length
-  let i
-  for (i = 0; i < len; i++) {
+  for (let i = 0; i < len; i++) {
     ia[i] = byte.charCodeAt(i)
   }
   return new window.Blob([ab], { type: mime })
 }
 
-export const adjustCursor = (cursor, preline, line, nextline) => {
-  let newCursor = Object.assign({}, { line: cursor.line, ch: cursor.ch })
+type Position = { line: number, ch: number }
+export const adjustCursor = (cursor: Position, preline: string | undefined, line: string, nextline: string | undefined) => {
+  const newCursor = Object.assign({}, { line: cursor.line, ch: cursor.ch })
   // It's need to adjust the cursor when cursor is at begin or end in table row.
   if (/\|[^|]+\|.+\|\s*$/.test(line)) {
     if (/\|\s*:?-+:?\s*\|[:-\s|]+\|\s*$/.test(line)) { // cursor in `| --- | :---: |` :the second line of table
       newCursor.line += 1 // reset the cursor to the next line
-      newCursor.ch = nextline.indexOf('|') + 1
+      newCursor.ch = (nextline ?? '').indexOf('|') + 1
     } else { // cursor is not at the second line to table
       if (cursor.ch <= line.indexOf('|')) newCursor.ch = line.indexOf('|') + 1
       if (cursor.ch >= line.lastIndexOf('|')) newCursor.ch = line.lastIndexOf('|') - 1
@@ -76,12 +74,12 @@ export const adjustCursor = (cursor, preline, line, nextline) => {
   // Need to adjust the cursor when cursor at blank line or in a line contains HTML tag.
   // set the newCursor to null, the new cursor will at the last line of document.
   if (!/\S/.test(line) || /<\/?([a-zA-Z\d-]+)(?=\s|>).*>/.test(line)) {
-    newCursor = null
+    return null
   }
   return newCursor
 }
 
-export const animatedScrollTo = function (element, to, duration, callback) {
+export const animatedScrollTo = function (element: HTMLElement, to: number, duration: number, callback?: () => void) {
   const start = element.scrollTop
   const change = to - start
   const animationStart = Date.now()
@@ -92,7 +90,7 @@ export const animatedScrollTo = function (element, to, duration, callback) {
     return
   }
 
-  const easeInOutQuad = function (t, b, c, d) {
+  const easeInOutQuad = function (t: number, b: number, c: number, d: number) {
     t /= d / 2
     if (t < 1) return (c / 2) * t * t + b
     t--
@@ -122,7 +120,7 @@ export const getUniqueId = () => {
   return `${ID_PREFEX}${id++}`
 }
 
-export const hasKeys = obj => Object.keys(obj).length > 0
+export const hasKeys = (obj: object) => Object.keys(obj).length > 0
 
 /**
  * Clone an object as a shallow or deep copy.
@@ -130,7 +128,7 @@ export const hasKeys = obj => Object.keys(obj).length > 0
  * @param {*} obj Object to clone
  * @param {Boolean} deepCopy Create a shallow (false) or deep copy (true)
  */
-export const cloneObj = (obj, deepCopy = true) => {
+export const cloneObj = <T extends object>(obj: T, deepCopy = true): T => {
   return deepCopy ? JSON.parse(JSON.stringify(obj)) : Object.assign({}, obj)
 }
 

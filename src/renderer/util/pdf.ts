@@ -8,7 +8,27 @@ import liberTheme from '@/assets/themes/export/liber.theme.css?inline'
 import { cloneObj } from '../util'
 import { sanitize, EXPORT_DOMPURIFY_CONFIG } from '../util/dompurify'
 
-export const getCssForOptions = options => {
+import type { Heading } from './listToTree'
+
+interface ExportStyle {
+  type: string
+  pageMarginTop: number
+  pageMarginRight: number
+  pageMarginBottom: number
+  pageMarginLeft: number
+  fontFamily?: string
+  fontSize?: number
+  lineHeight?: number
+  autoNumberingHeadings?: boolean
+  showFrontMatter?: boolean
+  theme?: string
+  headerFooterFontSize?: number
+}
+interface TocOptions {
+  tocIncludeTopHeading?: boolean
+  tocTitle?: string
+}
+export const getCssForOptions = (options: ExportStyle) => {
   const {
     type,
     pageMarginTop,
@@ -90,7 +110,7 @@ export const getCssForOptions = options => {
   return unescapeHTML(sanitize(escapeHTML(output), EXPORT_DOMPURIFY_CONFIG))
 }
 
-const generateHtmlToc = (tocList, slugger, currentLevel, options) => {
+const generateHtmlToc = (tocList: Heading[], slugger: Slugger, currentLevel: number, options: TocOptions): string => {
   if (!tocList || tocList.length === 0) {
     return ''
   }
@@ -103,7 +123,8 @@ const generateHtmlToc = (tocList, slugger, currentLevel, options) => {
     return ''
   }
 
-  const { content, lvl } = tocList.shift()
+  const { content, lvl } = tocList[0]
+  tocList.shift()
   const slug = slugger.slug(content)
 
   let html = `<li><span><a class="toc-h${lvl}" href="#${slug}">${content}</a><span class="dots"></span></span>`
@@ -117,7 +138,7 @@ const generateHtmlToc = (tocList, slugger, currentLevel, options) => {
   return html
 }
 
-export const getHtmlToc = (toc, options = {}) => {
+export const getHtmlToc = (toc: Heading[], options: TocOptions = {}) => {
   const list = cloneObj(toc)
   const slugger = new Slugger()
   const tocList = generateHtmlToc(list, slugger, 0, options)

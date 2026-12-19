@@ -1,15 +1,17 @@
+import type { ActionContext } from 'vuex'
 import { ipcRenderer } from 'electron'
 import notice from '../services/notification'
 
 const state = {}
 
+type State = typeof state
 const getters = {}
 
 const mutations = {}
 
 // mt::UPDATE_DOWNLOADED
 const actions = {
-  LISTEN_FOR_UPDATE ({ commit }) {
+  LISTEN_FOR_UPDATE ({ commit }: ActionContext<State, unknown>) {
     ipcRenderer.on('mt::UPDATE_ERROR', (e, message) => {
       notice.notify({
         title: 'Update',

@@ -9,17 +9,17 @@
     <div v-if="notes" class="notes">
       {{notes}}
     </div>
-    </div>
   </section>
 </template>
 
-<script>
+<script lang="ts">
+import { defineComponent } from 'vue'
 
-export default {
+export default defineComponent({
   props: {
     notes: String
   }
-}
+})
 </script>
 
 <style>

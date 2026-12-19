@@ -23,6 +23,7 @@
     "test": "bun run unit && bun run e2e",
     "test:specs": "tsx test/specs/commonMark/run.spec.js && tsx test/specs/gfm/run.spec.js",
     "typecheck": "tsc --noEmit",
+    "typecheck:vue": "vue-tsc --noEmit -p tsconfig.vue.json",
     "unit": "vitest run",
     "preinstall": "node .electron-vue/preinstall.js",
     "build:muya": "node .electron-vue/build.mts muya",
@@ -90,8 +91,10 @@
     "@biomejs/biome": "2.6.11",
     "@markedjs/html-differ": "^5.0.5",
     "@playwright/test": "^1.66.0",
+    "@types/codemirror": "5.60.18",
     "@types/fs-extra": "11",
     "@types/node": "24",
+    "@types/underscore": "1.13.0",
     "@vitejs/plugin-vue2": "^2.3.4",
     "ajv": "^8.17.1",
     "cheerio": "^1.2.0",
@@ -113,7 +116,8 @@
     "tsx": "^4.21.0",
     "typescript": "5.9.3",
     "vite": "^6.4.1",
-    "vitest": "^3.2.6"
+    "vitest": "^3.2.6",
+    "vue-tsc": "2.2.12"
   },
   "overrides": {
     "graceful-fs": "4.2.11",

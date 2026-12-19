@@ -1,14 +1,16 @@
+import type { ActionContext } from 'vuex'
 import { ipcRenderer, shell } from 'electron'
 import notice from '../services/notification'
 
 const state = {}
 
+type State = typeof state
 const getters = {}
 
 const mutations = {}
 
 const actions = {
-  LISTEN_FOR_NOTIFICATION ({ commit }) {
+  LISTEN_FOR_NOTIFICATION ({ commit }: ActionContext<State, unknown>) {
     const DEFAULT_OPTS = {
       title: 'Infomation',
       type: 'primary',

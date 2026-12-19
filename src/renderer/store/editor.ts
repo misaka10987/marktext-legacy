@@ -1,3 +1,41 @@
+import type { ActionContext } from 'vuex'
+import type { RootState } from './index'
+import type { OpenOptions, SaveDocument } from 'common/ipc'
+import type { DocumentData, DocumentState, TabNotification } from './help'
+import type { Heading } from '../util/listToTree'
+
+declare global {
+  interface Window { DIRNAME: string }
+}
+
+interface State {
+  currentFile: DocumentState | Partial<Record<keyof DocumentState, never>>
+  tabs: DocumentState[]
+  listToc: Heading[]
+  toc: ReturnType<typeof listToTree>
+}
+type Context = ActionContext<State, RootState>
+type TabMove = { fromId: string, toId?: string | null }
+type ContentChange = Pick<DocumentState, 'id' | 'markdown'> & Partial<Pick<DocumentState, 'cursor' | 'history' | 'wordCount'>> & { toc?: Heading[] }
+interface SelectionPoint {
+  key: string
+  offset: number
+  type: string
+  block: { text: string, functionType?: string }
+}
+interface SelectionChange {
+  start: SelectionPoint
+  end: SelectionPoint
+  affiliation: {
+    type: string
+    functionType?: string
+    children: { isLooseListItem: boolean }[]
+    isLooseListItem: boolean
+    listItemType?: string
+    listType?: string
+  }[]
+}
+
 import { send } from '@/ipc'
 import { clipboard, ipcRenderer, shell, webFrame } from 'electron'
 import path from 'path'
@@ -16,9 +54,9 @@ import {
   TrailingNewlineCommand
 } from '../commands'
 
-const autoSaveTimers = new Map()
+const autoSaveTimers = new Map<string, ReturnType<typeof setTimeout>>()
 
-const state = {
+const state: State = {
   currentFile: {},
   tabs: [],
   listToc: [], // Just use for deep equal check. and replace with new toc if needed.
@@ -27,14 +65,14 @@ const state = {
 
 const mutations = {
   // set search key and matches also index
-  SET_SEARCH (state, value) {
+  SET_SEARCH (state: State, value: DocumentState['searchMatches']) {
     state.currentFile.searchMatches = value
   },
-  SET_TOC (state, toc) {
+  SET_TOC (state: State, toc: Heading[]) {
     state.listToc = toc
     state.toc = listToTree(toc)
   },
-  SET_CURRENT_FILE (state, currentFile) {
+  SET_CURRENT_FILE (state: State, currentFile: DocumentState) {
     const oldCurrentFile = state.currentFile
     if (!oldCurrentFile.id || oldCurrentFile.id !== currentFile.id) {
       const { id, markdown, cursor, history, pathname } = currentFile
@@ -44,10 +82,10 @@ const mutations = {
       bus.$emit('file-changed', { id, markdown, cursor, renderCursor: true, history })
     }
   },
-  ADD_FILE_TO_TABS (state, currentFile) {
+  ADD_FILE_TO_TABS (state: State, currentFile: DocumentState) {
     state.tabs.push(currentFile)
   },
-  REMOVE_FILE_WITHIN_TABS (state, file) {
+  REMOVE_FILE_WITHIN_TABS (state: State, file: DocumentState) {
     const { tabs, currentFile } = state
     const index = tabs.indexOf(file)
     tabs.splice(index, 1)
@@ -75,12 +113,12 @@ const mutations = {
     }
   },
   // Exchange from with to and move from to the end if to is null or empty.
-  EXCHANGE_TABS_BY_ID (state, tabIDs) {
+  EXCHANGE_TABS_BY_ID (state: State, tabIDs: TabMove) {
     const { fromId } = tabIDs
     const toId = tabIDs.toId // may be null
 
     const { tabs } = state
-    const moveItem = (arr, from, to) => {
+    const moveItem = (arr: DocumentState[], from: number, to: number) => {
       if (from === to) return true
       const len = arr.length
       const item = arr.splice(from, 1)
@@ -99,7 +137,7 @@ const mutations = {
       moveItem(tabs, fromIndex, realToIndex)
     }
   },
-  LOAD_CHANGE (state, change) {
+  LOAD_CHANGE (state: State, change: { data: DocumentData, pathname: string }) {
     const { tabs, currentFile } = state
     const { data, pathname } = change
     const {
@@ -172,7 +210,7 @@ const mutations = {
     }
   },
   // NOTE: Please call this function only from main process via "mt::set-pathname" and free resources before!
-  SET_PATHNAME (state, { tab, fileInfo }) {
+  SET_PATHNAME (state: State, { tab, fileInfo }: { tab: DocumentState, fileInfo: Pick<DocumentState, 'id' | 'pathname' | 'filename'> }) {
     const { currentFile } = state
     const { filename, pathname, id } = fileInfo
 
@@ -185,71 +223,71 @@ const mutations = {
       Object.assign(tab, { filename, pathname, isSaved: true })
     }
   },
-  SET_SAVE_STATUS_BY_TAB (state, { tab, status }) {
+  SET_SAVE_STATUS_BY_TAB (state: State, { tab, status }: { tab: DocumentState, status: boolean }) {
     if (hasKeys(tab)) {
       tab.isSaved = status
     }
   },
-  SET_SAVE_STATUS (state, status) {
+  SET_SAVE_STATUS (state: State, status: boolean) {
     if (hasKeys(state.currentFile)) {
       state.currentFile.isSaved = status
     }
   },
-  SET_SAVE_STATUS_WHEN_REMOVE (state, { pathname }) {
+  SET_SAVE_STATUS_WHEN_REMOVE (state: State, { pathname }: { pathname: string }) {
     state.tabs.forEach(f => {
       if (f.pathname === pathname) {
         f.isSaved = false
       }
     })
   },
-  SET_MARKDOWN (state, markdown) {
+  SET_MARKDOWN (state: State, markdown: string) {
     if (hasKeys(state.currentFile)) {
       state.currentFile.markdown = markdown
     }
   },
-  SET_DOCUMENT_ENCODING (state, encoding) {
+  SET_DOCUMENT_ENCODING (state: State, encoding: DocumentState['encoding']) {
     if (hasKeys(state.currentFile)) {
       state.currentFile.encoding = encoding
     }
   },
-  SET_LINE_ENDING (state, lineEnding) {
+  SET_LINE_ENDING (state: State, lineEnding: DocumentState['lineEnding']) {
     if (hasKeys(state.currentFile)) {
       state.currentFile.lineEnding = lineEnding
     }
   },
-  SET_FILE_ENCODING_BY_NAME (state, encodingName) {
-    if (hasKeys(state.currentFile)) {
+  SET_FILE_ENCODING_BY_NAME (state: State, encodingName: string) {
+    if (state.currentFile.encoding) {
       const { encoding: encodingObj } = state.currentFile
       encodingObj.encoding = encodingName
       encodingObj.isBom = false
     }
   },
-  SET_FINAL_NEWLINE (state, value) {
+  SET_FINAL_NEWLINE (state: State, value: number) {
     if (hasKeys(state.currentFile) && value >= 0 && value <= 3) {
       state.currentFile.trimTrailingNewline = value
     }
   },
-  SET_ADJUST_LINE_ENDING_ON_SAVE (state, adjustLineEndingOnSave) {
+  SET_ADJUST_LINE_ENDING_ON_SAVE (state: State, adjustLineEndingOnSave: boolean) {
     if (hasKeys(state.currentFile)) {
       state.currentFile.adjustLineEndingOnSave = adjustLineEndingOnSave
     }
   },
-  SET_WORD_COUNT (state, wordCount) {
+  SET_WORD_COUNT (state: State, wordCount: DocumentState['wordCount']) {
     if (hasKeys(state.currentFile)) {
       state.currentFile.wordCount = wordCount
     }
   },
-  SET_CURSOR (state, cursor) {
+  SET_CURSOR (state: State, cursor: DocumentState['cursor']) {
     if (hasKeys(state.currentFile)) {
       state.currentFile.cursor = cursor
     }
   },
-  SET_HISTORY (state, history) {
+  SET_HISTORY (state: State, history: DocumentState['history']) {
     if (hasKeys(state.currentFile)) {
       state.currentFile.history = history
     }
   },
-  CLOSE_TABS (state, tabIdList) {
+  CLOSE_TABS (state: State, tabIdList: string[]) {
     if (!tabIdList || tabIdList.length === 0) return
 
     let tabIndex = 0
@@ -287,7 +325,7 @@ const mutations = {
       state.toc = []
     }
   },
-  RENAME_IF_NEEDED (state, { src, dest }) {
+  RENAME_IF_NEEDED (state: State, { src, dest }: { src: string, dest: string }) {
     const { tabs } = state
     tabs.forEach(f => {
       if (f.pathname === src) {
@@ -298,7 +336,7 @@ const mutations = {
   },
 
   // Push a tab specific notification on stack that never disappears.
-  PUSH_TAB_NOTIFICATION (state, data) {
+  PUSH_TAB_NOTIFICATION (state: State, data: Partial<TabNotification> & { tabId: string, msg: string }) {
     const defaultAction = () => {}
     const { tabId, msg } = data
     const action = data.action || defaultAction
@@ -337,40 +375,35 @@ const mutations = {
 }
 
 const actions = {
-  FORMAT_LINK_CLICK ({ commit }, { data, dirname }) {
+  FORMAT_LINK_CLICK ({ commit }: Context, { data, dirname }: { data: unknown, dirname: string }) {
     ipcRenderer.send('mt::format-link-click', { data, dirname })
   },
 
-  LISTEN_SCREEN_SHOT ({ commit }) {
+  LISTEN_SCREEN_SHOT ({ commit }: Context) {
     ipcRenderer.on('mt::screenshot-captured', _e => {
       bus.$emit('screenshot-captured')
     })
   },
 
   // image path auto complement
-  ASK_FOR_IMAGE_AUTO_PATH ({ commit, state }, src) {
+  ASK_FOR_IMAGE_AUTO_PATH ({ commit, state }: Context, src: string) {
     const { pathname } = state.currentFile
     if (pathname) {
-      let rs
-      const promise = new Promise((resolve, reject) => {
-        rs = resolve
-      })
       const id = getUniqueId()
-      ipcRenderer.once(`mt::response-of-image-path-${id}`, (e, files) => {
-        rs(files)
+      return new Promise<string[]>(resolve => {
+        ipcRenderer.once(`mt::response-of-image-path-${id}`, (e, files: string[]) => resolve(files))
+        ipcRenderer.send('mt::ask-for-image-auto-path', { pathname, src, id })
       })
-      ipcRenderer.send('mt::ask-for-image-auto-path', { pathname, src, id })
-      return promise
     } else {
       return []
     }
   },
 
-  SEARCH ({ commit }, value) {
+  SEARCH ({ commit }: Context, value: DocumentState['searchMatches']) {
     commit('SET_SEARCH', value)
   },
 
-  SHOW_IMAGE_DELETION_URL ({ commit }, deletionUrl) {
+  SHOW_IMAGE_DELETION_URL ({ commit }: Context, deletionUrl: string) {
     notice.notify({
       title: 'Image deletion URL',
       message: `Click to copy the deletion URL of the uploaded image to the clipboard (${deletionUrl}).`,
@@ -382,7 +415,7 @@ const actions = {
       })
   },
 
-  FORCE_CLOSE_TAB ({ commit, dispatch }, file) {
+  FORCE_CLOSE_TAB ({ commit, dispatch }: Context, file: DocumentState) {
     commit('REMOVE_FILE_WITHIN_TABS', file)
     const { pathname } = file
 
@@ -392,12 +425,12 @@ const actions = {
     }
   },
 
-  EXCHANGE_TABS_BY_ID ({ commit }, tabIDs) {
+  EXCHANGE_TABS_BY_ID ({ commit }: Context, tabIDs: TabMove) {
     commit('EXCHANGE_TABS_BY_ID', tabIDs)
   },
 
   // We need to update line endings menu when changing tabs.
-  UPDATE_LINE_ENDING_MENU ({ state }) {
+  UPDATE_LINE_ENDING_MENU ({ state }: Context) {
     const { lineEnding } = state.currentFile
     if (lineEnding) {
       const { windowId } = global.marktext.env
@@ -405,7 +438,7 @@ const actions = {
     }
   },
 
-  CLOSE_UNSAVED_TAB ({ commit, state }, file) {
+  CLOSE_UNSAVED_TAB ({ commit, state }: Context, file: DocumentState) {
     const { id, pathname, filename, markdown } = file
     const options = getOptionsFromState(file)
 
@@ -414,8 +447,9 @@ const actions = {
   },
 
   // need pass some data to main process when `save` menu item clicked
-  LISTEN_FOR_SAVE ({ state, rootState }) {
+  LISTEN_FOR_SAVE ({ state, rootState }: Context) {
     ipcRenderer.on('mt::editor-ask-file-save', () => {
+      if (!state.currentFile.id) return
       const { id, filename, pathname, markdown } = state.currentFile
       const options = getOptionsFromState(state.currentFile)
       const defaultPath = getRootFolderFromState(rootState)
@@ -433,8 +467,9 @@ const actions = {
   },
 
   // need pass some data to main process when `save as` menu item clicked
-  LISTEN_FOR_SAVE_AS ({ state, rootState }) {
+  LISTEN_FOR_SAVE_AS ({ state, rootState }: Context) {
     ipcRenderer.on('mt::editor-ask-file-save-as', () => {
+      if (!state.currentFile.id) return
       const { id, filename, pathname, markdown } = state.currentFile
       const options = getOptionsFromState(state.currentFile)
       const defaultPath = getRootFolderFromState(rootState)
@@ -451,13 +486,13 @@ const actions = {
     })
   },
 
-  LISTEN_FOR_SET_PATHNAME ({ commit, dispatch, state }) {
+  LISTEN_FOR_SET_PATHNAME ({ commit, dispatch, state }: Context) {
     ipcRenderer.on('mt::set-pathname', (e, fileInfo) => {
       const { tabs } = state
       const { pathname, id } = fileInfo
       const tab = tabs.find(f => f.id === id)
       if (!tab) {
-        console.err('[ERROR] Cannot change file path from unknown tab.')
+        console.error('[ERROR] Cannot change file path from unknown tab.')
         return
       }
 
@@ -501,7 +536,7 @@ const actions = {
     })
   },
 
-  LISTEN_FOR_CLOSE ({ state }) {
+  LISTEN_FOR_CLOSE ({ state }: Context) {
     ipcRenderer.on('mt::ask-for-close', _e => {
       const unsavedFiles = state.tabs
         .filter(file => !file.isSaved)
@@ -519,7 +554,7 @@ const actions = {
     })
   },
 
-  LISTEN_FOR_SAVE_CLOSE ({ commit }) {
+  LISTEN_FOR_SAVE_CLOSE ({ commit }: Context) {
     ipcRenderer.on('mt::force-close-tabs-by-id', (e, tabIdList) => {
       if (Array.isArray(tabIdList) && tabIdList.length) {
         commit('CLOSE_TABS', tabIdList)
@@ -527,7 +562,7 @@ const actions = {
     })
   },
 
-  ASK_FOR_SAVE_ALL ({ commit, state }, closeTabs) {
+  ASK_FOR_SAVE_ALL ({ commit, state }: Context, closeTabs: boolean) {
     const { tabs } = state
     const unsavedFiles = tabs
       .filter(file => !(file.isSaved && /[^\n]/.test(file.markdown)))
@@ -549,8 +584,9 @@ const actions = {
     }
   },
 
-  LISTEN_FOR_MOVE_TO ({ state, rootState }) {
+  LISTEN_FOR_MOVE_TO ({ state, rootState }: Context) {
     ipcRenderer.on('mt::editor-move-file', () => {
+      if (!state.currentFile.id) return
       const { id, filename, pathname, markdown } = state.currentFile
       const options = getOptionsFromState(state.currentFile)
       const defaultPath = getRootFolderFromState(rootState)
@@ -572,13 +608,14 @@ const actions = {
     })
   },
 
-  LISTEN_FOR_RENAME ({ commit, state, dispatch }) {
+  LISTEN_FOR_RENAME ({ commit, state, dispatch }: Context) {
     ipcRenderer.on('mt::editor-rename-file', () => {
       dispatch('RESPONSE_FOR_RENAME')
     })
   },
 
-  RESPONSE_FOR_RENAME ({ state, rootState }) {
+  RESPONSE_FOR_RENAME ({ state, rootState }: Context) {
+    if (!state.currentFile.id) return
     const { id, filename, pathname, markdown } = state.currentFile
     const options = getOptionsFromState(state.currentFile)
     const defaultPath = getRootFolderFromState(rootState)
@@ -599,7 +636,7 @@ const actions = {
   },
 
   // ask for main process to rename this file to a new name `newFilename`
-  RENAME ({ commit, state }, newFilename) {
+  RENAME ({ commit, state }: Context, newFilename: string) {
     const { id, pathname, filename } = state.currentFile
     if (typeof filename === 'string' && filename !== newFilename) {
       const newPathname = path.join(path.dirname(pathname), newFilename)
@@ -607,7 +644,7 @@ const actions = {
     }
   },
 
-  UPDATE_CURRENT_FILE ({ commit, state, dispatch }, currentFile) {
+  UPDATE_CURRENT_FILE ({ commit, state, dispatch }: Context, currentFile: DocumentState) {
     commit('SET_CURRENT_FILE', currentFile)
     const { tabs } = state
     if (!tabs.some(file => file.id === currentFile.id)) {
@@ -617,7 +654,7 @@ const actions = {
   },
 
   // This events are only used during window creation.
-  LISTEN_FOR_BOOTSTRAP_WINDOW ({ commit, state, dispatch, rootState }) {
+  LISTEN_FOR_BOOTSTRAP_WINDOW ({ commit, state, dispatch, rootState }: Context) {
     registerEditorShortcuts(ipcRenderer, window)
     // Delay load runtime commands and initialize commands.
     setTimeout(() => {
@@ -669,7 +706,7 @@ const actions = {
   },
 
   // Open a new tab, optionally with content.
-  LISTEN_FOR_NEW_TAB ({ dispatch }) {
+  LISTEN_FOR_NEW_TAB ({ dispatch }: Context) {
     ipcRenderer.on('mt::open-new-tab', (e, markdownDocument, options = {}, selected = true) => {
       if (markdownDocument) {
         // Create tab with content.
@@ -686,7 +723,7 @@ const actions = {
     })
   },
 
-  LISTEN_FOR_CLOSE_TAB ({ commit, state, dispatch }) {
+  LISTEN_FOR_CLOSE_TAB ({ commit, state, dispatch }: Context) {
     ipcRenderer.on('mt::editor-close-tab', _e => {
       const file = state.currentFile
       if (!hasKeys(file)) return
@@ -694,7 +731,7 @@ const actions = {
     })
   },
 
-  LISTEN_FOR_TAB_CYCLE ({ commit, state, dispatch }) {
+  LISTEN_FOR_TAB_CYCLE ({ commit, state, dispatch }: Context) {
     ipcRenderer.on('mt::tabs-cycle-left', _e => {
       dispatch('CYCLE_TABS', false)
     })
@@ -703,7 +740,7 @@ const actions = {
     })
   },
 
-  LISTEN_FOR_SWITCH_TABS ({ commit, state, dispatch }) {
+  LISTEN_FOR_SWITCH_TABS ({ commit, state, dispatch }: Context) {
     ipcRenderer.on('mt::switch-first-tab', _e => {
       dispatch('SWITCH_TABS', 1)
     })
@@ -736,7 +773,7 @@ const actions = {
     })
   },
 
-  CLOSE_TAB ({ dispatch }, file) {
+  CLOSE_TAB ({ dispatch }: Context, file: DocumentState) {
     const { isSaved } = file
     if (isSaved) {
       dispatch('FORCE_CLOSE_TAB', file)
@@ -745,35 +782,35 @@ const actions = {
     }
   },
 
-  CLOSE_OTHER_TABS ({ state, dispatch }, file) {
+  CLOSE_OTHER_TABS ({ state, dispatch }: Context, file: DocumentState) {
     const { tabs } = state
     tabs.filter(f => f.id !== file.id).forEach(tab => {
       dispatch('CLOSE_TAB', tab)
     })
   },
 
-  CLOSE_SAVED_TABS ({ state, dispatch }) {
+  CLOSE_SAVED_TABS ({ state, dispatch }: Context) {
     const { tabs } = state
     tabs.filter(f => f.isSaved).forEach(tab => {
       dispatch('CLOSE_TAB', tab)
     })
   },
 
-  CLOSE_ALL_TABS ({ state, dispatch }) {
+  CLOSE_ALL_TABS ({ state, dispatch }: Context) {
     const { tabs } = state
     tabs.slice().forEach(tab => {
       dispatch('CLOSE_TAB', tab)
     })
   },
 
-  RENAME_FILE ({ commit, dispatch }, file) {
+  RENAME_FILE ({ commit, dispatch }: Context, file: DocumentState) {
     commit('SET_CURRENT_FILE', file)
     dispatch('UPDATE_LINE_ENDING_MENU')
     bus.$emit('rename')
   },
 
   // Direction is a boolean where false is left and true right.
-  CYCLE_TABS ({ commit, dispatch, state }, direction) {
+  CYCLE_TABS ({ commit, dispatch, state }: Context, direction: boolean) {
     const { tabs, currentFile } = state
     if (tabs.length <= 1) {
       return
@@ -804,7 +841,7 @@ const actions = {
   },
 
   // switch tabs with Alt+#num.
-  SWITCH_TABS ({ commit, dispatch, state }, num) {
+  SWITCH_TABS ({ commit, dispatch, state }: Context, num: number) {
     const { tabs, currentFile } = state
     if (tabs.length <= 1 || num > tabs.length) {
       return
@@ -833,7 +870,7 @@ const actions = {
    * @param {{markdown?: string, selected?: boolean}} obj Optional markdown string
    * and whether the tab should become the selected tab (true if not set).
    */
-  NEW_UNTITLED_TAB ({ commit, state, dispatch, rootState }, { markdown: markdownString, selected }) {
+  NEW_UNTITLED_TAB ({ commit, state, dispatch, rootState }: Context, { markdown: markdownString, selected }: { markdown?: string, selected?: boolean }) {
     // If not set select the tab.
     if (selected == null) {
       selected = true
@@ -843,7 +880,8 @@ const actions = {
 
     const { defaultEncoding, endOfLine } = rootState.preferences
     const { tabs } = state
-    const fileState = getBlankFileState(tabs, defaultEncoding, endOfLine, markdownString)
+    const fileState = getBlankFileState(tabs, defaultEncoding,
+      endOfLine === 'crlf' || (endOfLine === 'default' && process.platform === 'win32') ? 'crlf' : 'lf', markdownString)
 
     if (selected) {
       const { id, markdown } = fileState
@@ -861,7 +899,7 @@ const actions = {
    * @param {{markdownDocument: IMarkdownDocumentRaw, selected?: boolean}} obj The markdown document
    * and optional whether the tab should become the selected tab (true if not set).
    */
-  NEW_TAB_WITH_CONTENT ({ commit, state, dispatch }, { markdownDocument, options = {}, selected }) {
+  NEW_TAB_WITH_CONTENT ({ commit, state, dispatch }: Context, { markdownDocument, options = {}, selected }: { markdownDocument: DocumentData, options?: OpenOptions, selected?: boolean }) {
     if (!markdownDocument) {
       console.warn('Cannot create a file tab without a markdown document!')
       dispatch('NEW_UNTITLED_TAB', {})
@@ -915,7 +953,7 @@ const actions = {
     }
   },
 
-  SHOW_TAB_VIEW ({ commit, state, dispatch }, always) {
+  SHOW_TAB_VIEW ({ commit, state, dispatch }: Context, always: boolean) {
     const { tabs } = state
     if (always || tabs.length === 1) {
       commit('SET_LAYOUT', { showTabBar: true })
@@ -925,7 +963,7 @@ const actions = {
 
   // Content change from realtime preview editor and source code editor
   // WORKAROUND: id is "muya" if changes come from muya and not source code editor! So we don't have to apply the workaround.
-  LISTEN_FOR_CONTENT_CHANGE ({ commit, dispatch, state, rootState }, { id, markdown, wordCount, cursor, history, toc }) {
+  LISTEN_FOR_CONTENT_CHANGE ({ commit, dispatch, state, rootState }: Context, { id, markdown, wordCount, cursor, history, toc }: ContentChange) {
     const { autoSave } = rootState.preferences
     const {
       id: currentId,
@@ -1004,7 +1042,7 @@ const actions = {
     }
   },
 
-  HANDLE_AUTO_SAVE ({ commit, state, rootState }, { id, filename, pathname, markdown, options }) {
+  HANDLE_AUTO_SAVE ({ commit, state, rootState }: Context, { id, filename, pathname, markdown, options }: SaveDocument) {
     if (!id || !pathname) {
       throw new Error('HANDLE_AUTO_SAVE: Invalid tab.')
     }
@@ -1042,7 +1080,7 @@ const actions = {
     autoSaveTimers.set(id, timer)
   },
 
-  SELECTION_CHANGE ({ commit }, changes) {
+  SELECTION_CHANGE ({ commit }: Context, changes: SelectionChange) {
     const { start, end } = changes
     // Set search keyword to store.
     if (start.key === end.key && start.block.text) {
@@ -1058,12 +1096,12 @@ const actions = {
     ipcRenderer.send('mt::editor-selection-changed', windowId, createApplicationMenuState(changes))
   },
 
-  SELECTION_FORMATS (_, formats) {
+  SELECTION_FORMATS (_: Context, formats: { type: string }[]) {
     const { windowId } = global.marktext.env
     ipcRenderer.send('mt::update-format-menu', windowId, createSelectionFormatState(formats))
   },
 
-  EXPORT ({ state }, { type, content, pageOptions }) {
+  EXPORT ({ state }: Context, { type, content, pageOptions }: { type: string, content: string, pageOptions: unknown }) {
     if (!hasKeys(state.currentFile)) return
 
     // Extract title from TOC buffer.
@@ -1098,7 +1136,7 @@ const actions = {
     })
   },
 
-  LINTEN_FOR_EXPORT_SUCCESS ({ commit }) {
+  LINTEN_FOR_EXPORT_SUCCESS ({ commit }: Context) {
     ipcRenderer.on('mt::export-success', (e, { type, filePath }) => {
       notice.notify({
         title: 'Exported successfully',
@@ -1111,17 +1149,17 @@ const actions = {
     })
   },
 
-  PRINT_RESPONSE ({ commit }) {
+  PRINT_RESPONSE ({ commit }: Context) {
     ipcRenderer.send('mt::response-print')
   },
 
-  LINTEN_FOR_PRINT_SERVICE_CLEARUP ({ commit }) {
+  LINTEN_FOR_PRINT_SERVICE_CLEARUP ({ commit }: Context) {
     ipcRenderer.on('mt::print-service-clearup', _e => {
       bus.$emit('print-service-clearup')
     })
   },
 
-  LINTEN_FOR_SET_LINE_ENDING ({ commit, dispatch, state }) {
+  LINTEN_FOR_SET_LINE_ENDING ({ commit, dispatch, state }: Context) {
     ipcRenderer.on('mt::set-line-ending', (e, lineEnding) => {
       const { lineEnding: oldLineEnding } = state.currentFile
       if (lineEnding !== oldLineEnding) {
@@ -1137,8 +1175,9 @@ const actions = {
     })
   },
 
-  LINTEN_FOR_SET_ENCODING ({ commit, state }) {
+  LINTEN_FOR_SET_ENCODING ({ commit, state }: Context) {
     ipcRenderer.on('mt::set-file-encoding', (e, encodingName) => {
+      if (!state.currentFile.encoding) return
       const { encoding } = state.currentFile.encoding
       if (encoding !== encodingName) {
         commit('SET_FILE_ENCODING_BY_NAME', encodingName)
@@ -1147,7 +1186,7 @@ const actions = {
     })
   },
 
-  LINTEN_FOR_SET_FINAL_NEWLINE ({ commit, state }) {
+  LINTEN_FOR_SET_FINAL_NEWLINE ({ commit, state }: Context) {
     ipcRenderer.on('mt::set-final-newline', (e, value) => {
       const { trimTrailingNewline } = state.currentFile
       if (trimTrailingNewline !== value) {
@@ -1157,7 +1196,7 @@ const actions = {
     })
   },
 
-  LISTEN_FOR_FILE_CHANGE ({ commit, state, rootState }) {
+  LISTEN_FOR_FILE_CHANGE ({ commit, state, rootState }: Context) {
     ipcRenderer.on('mt::update-file', (e, { type, change }) => {
       // TODO: We should only load the changed content if the user want to reload the document.
 
@@ -1201,7 +1240,7 @@ const actions = {
               msg: `"${filename}" has been changed on disk. Do you want to reload it?`,
               showConfirm: true,
               exclusiveType: 'file_changed',
-              action: status => {
+              action: (status: boolean) => {
                 if (status) {
                   commit('LOAD_CHANGE', change)
                 }
@@ -1218,11 +1257,11 @@ const actions = {
     })
   },
 
-  ASK_FOR_IMAGE_PATH ({ commit }) {
+  ASK_FOR_IMAGE_PATH ({ commit }: Context) {
     return ipcRenderer.sendSync('mt::ask-for-image-path')
   },
 
-  LISTEN_WINDOW_ZOOM ({ dispatch, rootState }) {
+  LISTEN_WINDOW_ZOOM ({ dispatch, rootState }: Context) {
     ipcRenderer.on('mt::window-zoom', (e, zoomFactor) => {
       zoomFactor = Number.parseFloat(zoomFactor.toFixed(3)) // prevent float rounding errors
       const { zoom } = rootState.preferences
@@ -1247,7 +1286,7 @@ const actions = {
  *
  * @param {*} rootState The root state.
  */
-const getRootFolderFromState = rootState => {
+const getRootFolderFromState = (rootState: RootState) => {
   const openedFolder = rootState.project.projectTree
   if (openedFolder) {
     return openedFolder.pathname
@@ -1261,7 +1300,7 @@ const getRootFolderFromState = rootState => {
  * @param {string} markdown The text to trim.
  * @param {*} trimTrailingNewlineOption The option how we should trim the final newlines.
  */
-const adjustTrailingNewlines = (markdown, trimTrailingNewlineOption) => {
+const adjustTrailingNewlines = (markdown: string, trimTrailingNewlineOption?: number) => {
   if (!markdown) {
     return ''
   }
@@ -1304,7 +1343,7 @@ const adjustTrailingNewlines = (markdown, trimTrailingNewlineOption) => {
  *
  * @param {string} text The text to trim.
  */
-const trimTrailingNewlines = text => {
+const trimTrailingNewlines = (text: string) => {
   return text.replace(/[\r?\n]+$/, '')
 }
 
@@ -1314,7 +1353,7 @@ const trimTrailingNewlines = text => {
  * @param {*} selection The selection.
  * @returns A object that represents the application menu state.
  */
-const createApplicationMenuState = ({ start, end, affiliation }) => {
+const createApplicationMenuState = ({ start, end, affiliation }: SelectionChange) => {
   const state = {
     isDisabled: false,
     // Whether multiple lines are selected.
@@ -1329,7 +1368,7 @@ const createApplicationMenuState = ({ start, end, affiliation }) => {
     // Whether the selection contains a table.
     isTable: false,
     // Contains keys about the selection type(s) (string, boolean) like "ul: true".
-    affiliation: {}
+    affiliation: {} as Record<string, boolean>
   }
   const { isMultiline } = state
 
@@ -1403,10 +1442,10 @@ const createApplicationMenuState = ({ start, end, affiliation }) => {
  * @param {*} selection The selection.
  * @returns A object that represents the formats menu state.
  */
-const createSelectionFormatState = formats => {
+const createSelectionFormatState = (formats: { type: string }[]) => {
   // NOTE: Normally only one format can be selected but the selection is
   // given as array by Muya.
-  const state = {}
+  const state: Record<string, boolean> = {}
   for (const item of formats) {
     state[item.type] = true
   }

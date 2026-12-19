@@ -1,5 +1,15 @@
+export interface Heading {
+  lvl: number
+  content: string
+  slug: string
+}
 class Node {
-  constructor (item) {
+  parent: Node | null
+  lvl: number
+  label: string
+  slug: string
+  children: Node[]
+  constructor (item: Heading & { parent: Node | null }) {
     const { parent, lvl, content, slug } = item
     this.parent = parent
     this.lvl = lvl
@@ -9,12 +19,12 @@ class Node {
   }
 
   // Add child node.
-  addChild (node) {
+  addChild (node: Node) {
     this.children.push(node)
   }
 }
 
-const findParent = (item, lastNode, rootNode) => {
+const findParent = (item: Heading, lastNode: Node | null, rootNode: Node): Node => {
   if (!lastNode) {
     return rootNode
   }
@@ -24,14 +34,14 @@ const findParent = (item, lastNode, rootNode) => {
   if (lvl < lastLvl) {
     return findParent(item, lastNode.parent, rootNode)
   } else if (lvl === lastLvl) {
-    return lastNode.parent
+    return lastNode.parent ?? rootNode
   } else {
     return lastNode
   }
 }
 
-const listToTree = list => {
-  const rootNode = new Node({ parent: null, lvl: null, content: null, slug: null })
+const listToTree = (list: Heading[]) => {
+  const rootNode = new Node({ parent: null, lvl: 0, content: '', slug: '' })
   let lastNode = null
 
   for (const item of list) {

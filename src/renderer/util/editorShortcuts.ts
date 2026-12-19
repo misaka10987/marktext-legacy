@@ -5,9 +5,10 @@ import { normalizeKeyboardEvent, isValidKeyBinding, setKeyboardLayout } from '@h
 import { toKeyEvent } from '@hfelix/electron-localshortcut/src/convert-accelerator'
 import matches from '@hfelix/electron-localshortcut/src/match-accelerator'
 
-export const registerEditorShortcuts = (ipc, target) => {
-  let bindings = []
-  const onKeyDown = event => {
+import type { KeyboardInfo } from 'common/ipc'
+export const registerEditorShortcuts = (ipc: Electron.IpcRenderer, target: Window) => {
+  let bindings: ReturnType<typeof toKeyEvent>[] = []
+  const onKeyDown = (event: KeyboardEvent) => {
     if (event.defaultPrevented || isCompositionEvent(event) || event.keyCode === 229 ||
         event.key === 'Process' || event.getModifierState('AltGraph')) return
 
@@ -22,7 +23,7 @@ export const registerEditorShortcuts = (ipc, target) => {
     if (!event.repeat) ipc.send('mt::editor-shortcut', index)
   }
 
-  ipc.on('mt::editor-shortcuts', (_, accelerators, { layout, keymap }) => {
+  ipc.on('mt::editor-shortcuts', (_, accelerators: string[], { layout, keymap }: KeyboardInfo) => {
     setKeyboardLayout(layout, keymap)
     bindings = accelerators.map(accelerator => toKeyEvent(accelerator))
     target.addEventListener('keydown', onKeyDown, true)

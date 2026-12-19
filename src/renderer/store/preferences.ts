@@ -1,6 +1,12 @@
+import type { ActionContext } from 'vuex'
 import { listen, send } from '@/ipc'
 import { ipcRenderer } from 'electron'
 import bus from '../bus'
+
+import type { Preferences, UserData } from 'common/ipc'
+
+type Mode = 'focus' | 'typewriter' | 'sourceCode'
+type Setting<T> = { [K in keyof T]: { type: K, value: T[K] } }[keyof T]
 
 // user preference
 const state = {
@@ -68,7 +74,7 @@ const state = {
   tabBarVisibility: false,
   sourceCodeModeEnabled: false,
 
-  searchExclusions: [],
+  searchExclusions: [] as string[],
   searchMaxFileSize: '',
   searchIncludeHidden: false,
   searchNoIgnore: false,
@@ -85,10 +91,10 @@ const state = {
 
   // user configration
   imageFolderPath: '',
-  webImages: [],
-  cloudImages: [],
+  webImages: [] as UserData['webImages'],
+  cloudImages: [] as UserData['cloudImages'],
   currentUploader: 'none',
-  githubToken: '',
+  githubToken: '' as string | null,
   imageBed: {
     github: {
       owner: '',
@@ -99,26 +105,27 @@ const state = {
   cliScript: ''
 }
 
+type State = typeof state
 const getters = {}
 
 const mutations = {
-  SET_USER_PREFERENCE (state, preference) {
-    Object.keys(preference).forEach(key => {
-      if (typeof preference[key] !== 'undefined' && typeof state[key] !== 'undefined') {
-        state[key] = preference[key]
+  SET_USER_PREFERENCE (state: State, preference: Partial<Preferences & UserData>) {
+    Object.entries(preference).forEach(([key, value]) => {
+      if (value !== undefined && Object.hasOwn(state, key)) {
+        Object.assign(state, { [key]: value })
       }
     })
   },
-  SET_MODE (state, { type, checked }) {
+  SET_MODE (state: State, { type, checked }: { type: Mode, checked: boolean }) {
     state[type] = checked
   },
-  TOGGLE_VIEW_MODE (state, entryName) {
+  TOGGLE_VIEW_MODE (state: State, entryName: Mode) {
     state[entryName] = !state[entryName]
   }
 }
 
 const actions = {
-  ASK_FOR_USER_PREFERENCE ({ commit, state, rootState }) {
+  ASK_FOR_USER_PREFERENCE ({ commit, state, rootState }: ActionContext<State, unknown>) {
     send('mt::ask-for-user-preference')
     ipcRenderer.send('mt::ask-for-user-data')
 
@@ -127,29 +134,28 @@ const actions = {
     })
   },
 
-  SET_SINGLE_PREFERENCE ({ commit }, { type, value }) {
+  SET_SINGLE_PREFERENCE ({ commit }: ActionContext<State, unknown>, { type, value }: Setting<Preferences>) {
     // save to electron-store
     send('mt::set-user-preference', { [type]: value })
   },
 
-  SET_USER_DATA ({ commit }, { type, value }) {
+  SET_USER_DATA ({ commit }: ActionContext<State, unknown>, { type, value }: Setting<UserData & { cliScript: string }>) {
     ipcRenderer.send('mt::set-user-data', { [type]: value })
   },
 
-  SET_IMAGE_FOLDER_PATH ({ commit }, value) {
+  SET_IMAGE_FOLDER_PATH ({ commit }: ActionContext<State, unknown>, value?: string) {
     ipcRenderer.send('mt::ask-for-modify-image-folder-path', value)
   },
 
-  SELECT_DEFAULT_DIRECTORY_TO_OPEN ({ commit }) {
+  SELECT_DEFAULT_DIRECTORY_TO_OPEN ({ commit }: ActionContext<State, unknown>) {
     ipcRenderer.send('mt::select-default-directory-to-open')
   },
 
   // Toggle a view option and notify main process to toggle menu item.
-  LISTEN_TOGGLE_VIEW ({ commit, state }) {
-    bus.$on('view:toggle-view-entry', entryName => {
+  LISTEN_TOGGLE_VIEW ({ commit, state }: ActionContext<State, unknown>) {
+    bus.$on('view:toggle-view-entry', (entryName: Mode) => {
       commit('TOGGLE_VIEW_MODE', entryName)
-      const item = {}
-      item[entryName] = state[entryName]
+      const item = { [entryName]: state[entryName] }
       const { windowId } = global.marktext.env
       ipcRenderer.send('mt::view-layout-changed', windowId, item)
     })

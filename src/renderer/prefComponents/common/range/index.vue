@@ -11,16 +11,17 @@
       @change="select"
       :min="min"
       :max="max"
-      :format-tooltip="value => value + (unit ? unit : '')"
+      :format-tooltip="formatTooltip"
       :step="step">
     </el-slider>
   </section>
 </template>
 
-<script>
+<script lang="ts">
+import { defineComponent, type PropType } from 'vue'
 import { shell } from 'electron'
 
-export default {
+export default defineComponent({
   data () {
     return {
       selectValue: this.value
@@ -28,10 +29,10 @@ export default {
   },
   props: {
     description: String,
-    value: String | Number,
+    value: [String, Number],
     min: Number,
     max: Number,
-    onChange: Function,
+    onChange: { type: Function as PropType<(value: number) => void>, required: true },
     unit: String,
     step: Number,
     more: String,
@@ -48,16 +49,19 @@ export default {
     }
   },
   methods: {
+    formatTooltip (value: number) {
+      return value + (this.unit || '')
+    },
     handleMoreClick () {
       if (typeof this.more === 'string') {
         shell.openExternal(this.more)
       }
     },
-    select (value) {
+    select (value: number) {
       this.onChange(value)
     }
   }
-}
+})
 </script>
 
 <style>

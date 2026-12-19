@@ -4,7 +4,14 @@ import { isLinux } from './index'
 import elementStyle from 'element-ui/lib/theme-chalk/index.css?inline'
 
 const ORIGINAL_THEME = '#409EFF'
-const patchTheme = css => {
+interface StyleOptions {
+  theme: string
+  codeFontFamily: string
+  codeFontSize: string | number
+  hideScrollbar: boolean
+}
+
+const patchTheme = (css: string) => {
   return `@media not print {\n${css}\n}`
 }
 
@@ -14,8 +21,8 @@ const getEmojiPickerPatch = () => {
     : ''
 }
 
-const getThemeCluster = themeColor => {
-  const tintColor = (color, tint) => {
+const getThemeCluster = (themeColor: string) => {
+  const tintColor = (color: string, tint: number) => {
     let red = parseInt(color.slice(1, 3), 16)
     let green = parseInt(color.slice(3, 5), 16)
     let blue = parseInt(color.slice(5, 7), 16)
@@ -25,10 +32,7 @@ const getThemeCluster = themeColor => {
       red += Math.round(tint * (255 - red))
       green += Math.round(tint * (255 - green))
       blue += Math.round(tint * (255 - blue))
-      red = red.toString(16)
-      green = green.toString(16)
-      blue = blue.toString(16)
-      return `#${red}${green}${blue}`
+      return '#' + [red, green, blue].map(value => value.toString(16)).join('')
     }
   }
 
@@ -46,7 +50,7 @@ const getThemeCluster = themeColor => {
   return clusters
 }
 
-export const addThemeStyle = theme => {
+export const addThemeStyle = (theme: string) => {
   const isCmRailscasts = railscastsThemes.includes(theme)
   const isCmOneDark = oneDarkThemes.includes(theme)
   const isDarkTheme = isCmOneDark || isCmRailscasts
@@ -103,7 +107,7 @@ export const addThemeStyle = theme => {
   }
 }
 
-export const setEditorWidth = value => {
+export const setEditorWidth = (value: string) => {
   const EDITOR_WIDTH_STYLE_ID = 'editor-width'
   let result = ''
   if (value && /^[0-9]+(?:ch|px|%)$/.test(value)) {
@@ -120,7 +124,7 @@ export const setEditorWidth = value => {
   styleEle.innerHTML = result
 }
 
-export const addCommonStyle = options => {
+export const addCommonStyle = (options: StyleOptions) => {
   const { codeFontFamily, codeFontSize, hideScrollbar } = options
   let sheet = document.querySelector(`#${COMMON_STYLE_ID}`)
   if (!sheet) {
@@ -169,7 +173,7 @@ export const addElementStyle = () => {
 }
 
 // Append common sheet and theme at the end of head - order is important.
-export const addStyles = options => {
+export const addStyles = (options: StyleOptions) => {
   const { theme } = options
   addThemeStyle(theme)
   addCommonStyle(options)

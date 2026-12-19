@@ -1,5 +1,5 @@
 import Vue from 'vue'
-import Vuex from 'vuex'
+import Vuex, { type ActionContext } from 'vuex'
 import { ipcRenderer } from 'electron'
 
 import listenForMain from './listenForMain'
@@ -22,31 +22,41 @@ const state = {
   init: false // whether MarkText is initialized
 }
 
+type State = typeof state
+export type RootState = State & {
+  editor: typeof editor.state
+  layout: typeof layout.state
+  preferences: typeof preferences.state
+  project: typeof project.state
+  commandCenter: typeof commandCenter.state
+}
+
 const getters = {}
 
 const mutations = {
-  SET_WIN_STATUS (state, status) {
+  SET_WIN_STATUS (state: State, status: boolean) {
     state.windowActive = status
   },
-  SET_INITIALIZED (state) {
+  SET_INITIALIZED (state: State) {
     state.init = true
   }
 }
 
 const actions = {
-  LINTEN_WIN_STATUS ({ commit, state }) {
+  LINTEN_WIN_STATUS ({ commit }: ActionContext<State, RootState>) {
     ipcRenderer.on('mt::window-active-status', (e, { status }) => {
       commit('SET_WIN_STATUS', status)
     })
   },
 
-  SEND_INITIALIZED ({ commit }) {
+  SEND_INITIALIZED ({ commit }: ActionContext<State, RootState>) {
     commit('SET_INITIALIZED')
   }
 }
 
-const store = new Vuex.Store({
-  state,
+const store = new Vuex.Store<RootState>({
+  // Vuex installs module state during construction.
+  state: state as RootState,
   getters,
   mutations,
   actions,

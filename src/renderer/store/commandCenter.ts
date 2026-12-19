@@ -1,26 +1,35 @@
+import type { ActionContext } from 'vuex'
 import { listen } from '@/ipc'
 import { ipcRenderer } from 'electron'
 import log from 'electron-log/node'
 import bus from '../bus'
 import staticCommands, { RootCommand } from '../commands'
 
-const state = {
+export interface Command {
+  id: string
+  description: string
+  shortcut?: string[]
+  execute: () => void
+}
+
+const state: { rootCommand: { subcommands: Command[] } } = {
   rootCommand: new RootCommand(staticCommands)
 }
 
+type State = typeof state
 const getters = {}
 
 const mutations = {
-  REGISTER_COMMAND (state, command) {
+  REGISTER_COMMAND (state: State, command: Command) {
     state.rootCommand.subcommands.push(command)
   },
-  SORT_COMMANDS (state) {
+  SORT_COMMANDS (state: State) {
     state.rootCommand.subcommands.sort((a, b) => a.description.localeCompare(b.description))
   }
 }
 
 const actions = {
-  LISTEN_COMMAND_CENTER_BUS ({ commit, state }) {
+  LISTEN_COMMAND_CENTER_BUS ({ commit, state }: ActionContext<State, unknown>) {
     // Init stuff
     bus.$on('cmd::sort-commands', () => {
       commit('SORT_COMMANDS')
@@ -36,12 +45,12 @@ const actions = {
     })
 
     // Register commands that are created at runtime.
-    bus.$on('cmd::register-command', command => {
+    bus.$on('cmd::register-command', (command: Command) => {
       commit('REGISTER_COMMAND', command)
     })
 
     // Allow other compontents to execute commands with predefined values.
-    bus.$on('cmd::execute', commandId => {
+    bus.$on('cmd::execute', (commandId: string) => {
       executeCommand(state, commandId)
     })
     ipcRenderer.on('mt::execute-command-by-id', (e, commandId) => {
@@ -50,7 +59,7 @@ const actions = {
   }
 }
 
-const executeCommand = (state, commandId) => {
+const executeCommand = (state: State, commandId: string) => {
   const { subcommands } = state.rootCommand
   const command = subcommands.find(c => c.id === commandId)
   if (!command) {
@@ -61,7 +70,7 @@ const executeCommand = (state, commandId) => {
   command.execute()
 }
 
-const normalizeAccelerator = acc => {
+const normalizeAccelerator = (acc: string) => {
   try {
     return acc
       .replace(/cmdorctrl|cmd/i, 'Cmd')
