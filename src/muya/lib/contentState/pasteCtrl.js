@@ -125,7 +125,7 @@ const pasteCtrl = ContentState => {
 
   ContentState.prototype.pasteImage = async function (event) {
     // Try to guess the clipboard file path.
-    const imagePath = this.muya.options.clipboardFilePath()
+    const imagePath = this.muya.options.clipboardFilePath(event)
     if (imagePath && typeof imagePath === 'string' && IMAGE_EXT_REG.test(imagePath)) {
       const id = `loading-${getUniqueId()}`
       if (this.selectedImage) {

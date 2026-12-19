@@ -22,25 +22,22 @@
     </div>
 </template>
 
-<script>
-import { mapState } from 'vuex'
+<script lang="ts">
+import type { DocumentState } from '@/store/help'
+import { defineComponent, type PropType } from 'vue'
+import { mapState } from '@/store/mapState'
 import Tabs from './tabs.vue'
 import Editor from './editor.vue'
 import SourceCode from './sourceCode.vue'
 import TabNotifications from './notifications.vue'
 
-export default {
+export default defineComponent({
   props: {
     markdown: {
       type: String,
       required: true
     },
-    cursor: {
-      validator (value) {
-        return typeof value === 'object'
-      },
-      required: true
-    },
+    cursor: Object as PropType<DocumentState['cursor']>,
     sourceCode: {
       type: Boolean,
       required: true
@@ -64,13 +61,13 @@ export default {
     SourceCode,
     TabNotifications
   },
-    computed: {
+  computed: {
     ...mapState({
       showSideBar: state => state.layout.showSideBar,
       sideBarWidth: state => state.layout.sideBarWidth
     })
   }
-}
+})
 </script>
 
 <style scoped>

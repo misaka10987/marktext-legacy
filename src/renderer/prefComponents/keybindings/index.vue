@@ -15,7 +15,7 @@
         <el-table-column prop="accelerator" label="Key Combination" width="220">
         </el-table-column>
         <el-table-column fixed="right" label="Options" width="90">
-          <template slot-scope="scope">
+          <template v-slot:default="scope">
             <el-button @click="handleEditClick(scope.$index, scope.row)" type="text" size="small" title="Edit">
               <i class="el-icon-edit"></i>
             </el-button>
@@ -40,24 +40,25 @@
       <el-button size="medium" @click="dumpKeyboardInformation">Dump keyboard information</el-button>
     </section>
     <key-input-dialog
-      :showWithId="selectedShortcutId"
+      :showWithId="selectedShortcutId || undefined"
       :onCommit="onKeybinding"
     ></key-input-dialog>
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import { defineComponent } from 'vue'
 import { invoke, send } from '@/ipc'
 import { shell } from 'electron'
 import log from 'electron-log/node'
 import { setKeyboardLayout } from '@hfelix/electron-localshortcut'
-import Compound from '../common/compound'
-import Separator from '../common/separator'
+import Compound from '../common/compound/index.vue'
+import Separator from '../common/separator/index.vue'
 import KeyInputDialog from './key-input-dialog.vue'
 import KeybindingConfigurator from './KeybindingConfigurator'
 import notice from '@/services/notification'
 
-export default {
+export default defineComponent({
   components: {
     Compound,
     Separator,
@@ -66,9 +67,9 @@ export default {
   data () {
     return {
       showDebugTools: false,
-      keybindingConfigurator: null,
-      selectedShortcutId: null,
-      keybindingList: []
+      keybindingConfigurator: null as KeybindingConfigurator | null,
+      selectedShortcutId: null as string | null,
+      keybindingList: [] as ReturnType<KeybindingConfigurator['getKeybindings']>
     }
   },
 
@@ -92,7 +93,7 @@ export default {
     this.showDebugTools = global.marktext.env.debug
   },
 
-  unmounted () {
+  beforeDestroy () {
     this.keybindingList = []
     this.keybindingConfigurator = null
   },
@@ -117,7 +118,7 @@ export default {
       }
     },
     restoreDefaults () {
-      this.keybindingConfigurator.resetAll()
+      this.keybindingConfigurator?.resetAll()
         .then(success => {
           if (!success) {
             notice.notify({
@@ -129,25 +130,26 @@ export default {
         })
         .catch(error => log.error(error))
     },
-    handleEditClick (index, entry) {
+    handleEditClick (index: number, entry: { id: string }) {
       if (index >= 0 && entry) {
         this.selectedShortcutId = entry.id
       }
     },
-    handleResetClick (index, entry) {
+    handleResetClick (index: number, entry: { id: string }) {
       const { keybindingConfigurator } = this
+      if (!keybindingConfigurator) return
       const { id } = entry
       const success = keybindingConfigurator.resetToDefault(id)
       if (!success) {
         this.handleDuplicateShortcut(id, keybindingConfigurator.getDefaultAccelerator(id))
       }
     },
-    handleUnbindClick (index, entry) {
-      this.keybindingConfigurator.unbind(entry.id)
+    handleUnbindClick (index: number, entry: { id: string }) {
+      this.keybindingConfigurator?.unbind(entry.id)
     },
-    onKeybinding (value) {
+    onKeybinding (value: string | null) {
       const selectedId = this.selectedShortcutId
-      if (value && selectedId) {
+      if (value && selectedId && this.keybindingConfigurator) {
         const success = this.keybindingConfigurator.change(selectedId, value)
         if (!success) {
           this.handleDuplicateShortcut(selectedId, value)
@@ -155,7 +157,7 @@ export default {
       }
       this.selectedShortcutId = null
     },
-    handleDuplicateShortcut (id, accelerator) {
+    handleDuplicateShortcut (id: string, accelerator?: string) {
       notice.notify({
         title: 'Shortcut already in use',
         type: 'warning',
@@ -166,7 +168,7 @@ export default {
       send('mt::keybinding-debug-dump-keyboard-info')
     }
   }
-}
+})
 </script>
 
 <style scoped>

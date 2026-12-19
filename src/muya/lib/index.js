@@ -209,6 +209,7 @@ class Muya {
     this.options.focusMode = bool
   }
 
+  /** @param {{ fontSize?: number, lineHeight?: number }} options */
   setFont ({ fontSize, lineHeight }) {
     if (fontSize) {
       this.options.fontSize = parseInt(fontSize, 10)

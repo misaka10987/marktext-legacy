@@ -115,19 +115,20 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import { defineComponent } from 'vue'
 import bus from '../../bus'
-import { mapState } from 'vuex'
+import { mapState } from '@/store/mapState'
 import FindCaseIcon from '@/assets/icons/searchIcons/iconCase.svg'
 import FindWordIcon from '@/assets/icons/searchIcons/iconWord.svg'
 import FindRegexIcon from '@/assets/icons/searchIcons/iconRegex.svg'
 
-export default {
+export default defineComponent({
   data () {
-    this.FindCaseIcon = FindCaseIcon
-    this.FindWordIcon = FindWordIcon
-    this.FindRegexIcon = FindRegexIcon
     return {
+      FindCaseIcon,
+      FindWordIcon,
+      FindRegexIcon,
       showSearch: false,
       isCaseSensitive: false,
       isWholeWord: false,
@@ -188,7 +189,7 @@ export default {
   },
 
   methods: {
-    toggleCtrl (ctrl) {
+    toggleCtrl (ctrl: 'isCaseSensitive' | 'isWholeWord' | 'isRegexp') {
       this[ctrl] = !this[ctrl]
       this.search()
     },
@@ -197,7 +198,8 @@ export default {
       this.showSearch = true
       this.type = 'search'
       this.$nextTick(() => {
-        this.$refs.search.focus()
+        const input = this.$refs.search
+        if (input instanceof HTMLElement) input.focus()
         if (this.searchValue) {
           this.search()
         }
@@ -217,7 +219,7 @@ export default {
       this.find('prev')
     },
 
-    docKeyup (event) {
+    docKeyup (event: KeyboardEvent) {
       if (event.key === 'Escape') {
         this.emptySearch(true)
       }
@@ -244,11 +246,11 @@ export default {
      * Find the previous or next search result.
      * action: prev or next
      */
-    find (action) {
+    find (action: 'next' | 'prev') {
       bus.$emit('find-action', action)
     },
 
-    search (event) {
+    search (event?: KeyboardEvent) {
       if (event && event.key === 'Escape') {
         return
       }
@@ -298,7 +300,7 @@ export default {
 
     noop () {}
   }
-}
+})
 </script>
 
 <style scoped>

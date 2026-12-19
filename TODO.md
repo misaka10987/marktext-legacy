@@ -71,10 +71,20 @@
 
 ## 4. 迁移渲染进程和 Vue 组件
 
-- [ ] 从 `src/renderer/util/`、`services/` 和 `bus/` 开始，逐个迁移 store 模块，明确状态、事件参数、action 返回值和 mutation 载荷。
-- [ ] 选一个简单组件试用 `<script lang="ts">`，验证与 Vue 2.7 和现有构建链兼容的 `vue-tsc` 版本及配置。在脚本和模板中分别引入临时类型错误，确认都能检出后撤回错误，将检查接入 CI。
-- [ ] 从叶子组件推进到偏好设置、编辑器和页面，逐步标注 props、事件、refs、mixins 和注入属性。最后更新渲染入口及其构建路径。
-- [ ] 运行 `bun run pack:renderer` 和端到端测试，验证设置变更、标签页切换、快捷键与编辑器同步。
+- [x] 从 `src/renderer/util/`、`services/` 和 `bus/` 开始，逐个迁移 store 模块，明确状态、事件参数、action 返回值和 mutation 载荷。
+- [x] 选一个简单组件试用 `<script lang="ts">`，验证与 Vue 2.7 和现有构建链兼容的 `vue-tsc` 版本及配置。在脚本和模板中分别引入临时类型错误，确认都能检出后撤回错误，将检查接入 CI。
+- [x] 从叶子组件推进到偏好设置、编辑器和页面，逐步标注 props、事件、refs、mixins 和注入属性。最后更新渲染入口及其构建路径。
+- [x] 运行 `bun run pack:renderer` 和端到端测试，验证设置变更、标签页切换、快捷键与编辑器同步。
+
+### 第四阶段记录
+
+- 渲染进程的工具、服务、事件总线、Vuex、mixins、路由和入口已迁移。构建入口为 `src/renderer/main.ts`。46 个 Vue 文件中有 45 个包含脚本，已全部启用 TypeScript。共享选区、文档状态及标签页事件类型供编辑器和源码视图使用。
+- Vue 2.7 配合 `vue-tsc@2.2.12`。在偏好设置的 Compound 组件分别加入脚本赋值错误和模板调用错误，确认能检出 TS2322 与 TS2551 后撤回。CI 的 `bun run typecheck` 同时检查原有 TS 文件、Vue 脚本和模板。`bun run typecheck:vue` 可单独检查应用源码。
+- `src/renderer/vendor.d.ts` 补充 dom-autoscroller、vue-electron、Element UI 子路径及构建时全局变量。Vuex 和 electron-localshortcut 的包导出暂时无法解析自带声明，通过 tsconfig 路径映射使用。上游补齐导出后删除对应声明和映射。
+- 退出源码模式时先同步待提交的修改，避免立即保存写入旧内容。Muya 在延迟派发选区事件前重新检查光标。第三阶段记录的关闭窗口保存问题保持原行为。
+- 文件粘贴通过 Electron 的 `webUtils.getPathForFile` 获取原始路径。Linux 继续使用原有回退逻辑。Windows 和 macOS 文件粘贴、图片上传服务尚未实机验证。
+- Linux 下通过两项类型检查、lint、556 项单测、渲染打包和完整打包，8 项 Electron 端到端测试通过。新增用例覆盖标签页快捷键、未保存内容恢复、源码与预览双向同步及立即保存。
+- 渲染进程现有 48 个 TS 实现文件、2 个声明文件。剩余 28 个 JS 文件包括 contextMenu 10 个、commands 7 个、codeMirror 5 个、spellchecker 3 个、node 2 个和 assets 1 个。收尾阶段继续迁移这些辅助模块及尚未共享类型的原生 IPC 通道。
 
 ## 5. 迁移 Muya 编辑器内核
 

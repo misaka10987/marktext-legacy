@@ -82,6 +82,9 @@ class Keyboard {
 
       if (timer) clearTimeout(timer)
       timer = setTimeout(() => {
+        // Switching to source mode can move the selection before this timer runs.
+        const range = selection.getCursorRange()
+        if (!range.start || !range.end) return
         this.muya.dispatchSelectionChange()
         this.muya.dispatchSelectionFormats()
         if (!this.isComposed && event.type === 'click') {

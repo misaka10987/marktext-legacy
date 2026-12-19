@@ -48,13 +48,16 @@
   </div>
 </template>
 
-<script>
-import { mapState } from 'vuex'
+<script lang="ts">
+import { defineComponent } from 'vue'
+import { mapState } from '@/store/mapState'
 import log from 'electron-log/node'
 import bus from '../../bus'
-import loading from '../loading'
+import loading from '../loading/index.vue'
 
-export default {
+import type { Command } from '@/store/commandCenter'
+
+export default defineComponent({
   components: {
     loading
   },
@@ -64,14 +67,14 @@ export default {
     })
   },
   data () {
-    this.currentCommand = null
-    this.defaultPlaceholderText = 'Type a command to execute'
     return {
+      currentCommand: null as Command | null,
+      defaultPlaceholderText: 'Type a command to execute',
       showCommandPalette: false,
-      placeholderText: this.defaultPlaceholderText,
+      placeholderText: 'Type a command to execute',
       query: '',
       selectedCommandIndex: -1,
-      availableCommands: [],
+      availableCommands: [] as Command[],
       searcherBusy: false
     }
   },
@@ -84,18 +87,19 @@ export default {
     bus.$off('show-command-palette', this.handleShow)
   },
   methods: {
-    handleShow (command) {
+    handleShow (command?: Command) {
       this.currentCommand = command || this.rootCommand
-      this.currentCommand.run()
+      const current = this.currentCommand
+      Promise.resolve(current.run?.())
         .then(() => {
-          this.availableCommands = this.currentCommand.subcommands
-          this.selectedCommandIndex = this.currentCommand.subcommandSelectedIndex
-          this.placeholderText = this.currentCommand.placeholder || this.defaultPlaceholderText
+          this.availableCommands = current.subcommands || []
+          this.selectedCommandIndex = current.subcommandSelectedIndex ?? -1
+          this.placeholderText = current.placeholder || this.defaultPlaceholderText
           this.query = ''
           this.showCommandPalette = true
           bus.$emit('editor-blur')
           this.$nextTick(() => {
-            if (this.$refs.search) {
+            if (this.$refs.search instanceof HTMLElement) {
               this.$refs.search.focus()
             }
           })
@@ -112,12 +116,12 @@ export default {
       this.selectedCommandIndex = -1
       this.query = ''
       this.availableCommands = []
-      if (this.currentCommand.unload) {
+      if (this.currentCommand?.unload) {
         this.currentCommand.unload()
       }
       this.currentCommand = null
     },
-    handleBeforeInput (event) {
+    handleBeforeInput (event: KeyboardEvent) {
       const { availableCommands, selectedCommandIndex } = this
       switch (event.key) {
         case 'ArrowUp': {
@@ -130,8 +134,9 @@ export default {
           }
 
           const items = this.$refs['command-items']
-          if (items && items.length > 0) {
-            this.$refs['command-items'][this.selectedCommandIndex].scrollIntoView({ block: 'end' })
+          const item = Array.isArray(items) && items[this.selectedCommandIndex]
+          if (item instanceof Element) {
+            item.scrollIntoView({ block: 'end' })
           }
           break
         }
@@ -145,14 +150,15 @@ export default {
           }
 
           const items = this.$refs['command-items']
-          if (items && items.length > 0) {
-            this.$refs['command-items'][this.selectedCommandIndex].scrollIntoView({ block: 'end' })
+          const item = Array.isArray(items) && items[this.selectedCommandIndex]
+          if (item instanceof Element) {
+            item.scrollIntoView({ block: 'end' })
           }
           break
         }
       }
     },
-    handleInput (event) {
+    handleInput (event: KeyboardEvent) {
       if (event.isComposing) {
         return
       }
@@ -183,7 +189,7 @@ export default {
         }
       }
     },
-    search (commandId = null) {
+    search (commandId: string | null = null) {
       const { availableCommands, selectedCommandIndex } = this
       if (commandId) {
         // Command selected from dropdown.
@@ -200,6 +206,7 @@ export default {
     },
     updateCommands () {
       const { currentCommand, query } = this
+      if (!currentCommand) return
       const queryString = query.trim()
 
       // Allow to handle search result by command (e.g. quick search).
@@ -225,15 +232,16 @@ export default {
 
       // Default handler
       if (!queryString) {
-        this.availableCommands = currentCommand.subcommands
+        this.availableCommands = (currentCommand.subcommands || [])
       } else {
-        this.availableCommands = currentCommand.subcommands
+        this.availableCommands = (currentCommand.subcommands || [])
           .filter(c => c.description.toLowerCase().indexOf(queryString.toLowerCase()) !== -1)
       }
       this.selectedCommandIndex = this.availableCommands.length ? 0 : -1
     },
-    executeCommand (commandId) {
+    executeCommand (commandId: string) {
       const { availableCommands, currentCommand } = this
+      if (!currentCommand) return
       const command = availableCommands.find(c => c.id === commandId)
       if (!command) {
         log.error(`Cannot find command "${commandId}".`)
@@ -257,12 +265,12 @@ export default {
           this.updateCommands()
         } else {
           this.showCommandPalette = false
-          execute()
+          execute?.()
         }
       }
     }
   }
-}
+})
 </script>
 
 <style scoped>

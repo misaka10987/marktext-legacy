@@ -26,18 +26,19 @@
   </div>
 </template>
 
-<script>
-import { mapState } from 'vuex'
+<script lang="ts">
+import { defineComponent } from 'vue'
+import { mapState } from '@/store/mapState'
 import bus from '../../bus'
 import MarkTextLogo from '../../assets/images/logo.png'
 
-export default {
+export default defineComponent({
   data () {
-    this.name = 'MarkText'
-    this.copyright = `Copyright © 2017-${new Date().getFullYear()} Luo Ran`
-    this.copyrightContributors = `Copyright © 2018-${new Date().getFullYear()} MarkText Contributors`
-    this.logo = MarkTextLogo
     return {
+      name: 'MarkText',
+      copyright: `Copyright © 2017-${new Date().getFullYear()} Luo Ran`,
+      copyrightContributors: `Copyright © 2018-${new Date().getFullYear()} MarkText Contributors`,
+      logo: MarkTextLogo,
       showAboutDialog: false
     }
   },
@@ -58,7 +59,7 @@ export default {
       bus.$emit('editor-blur')
     }
   }
-}
+})
 </script>
 
 <style>

@@ -6,8 +6,9 @@
   </div>
 </template>
 
-<script>
-export default {
+<script lang="ts">
+import { defineComponent } from 'vue'
+export default defineComponent({
   props: {
     size: {
       type: Number,
@@ -24,7 +25,7 @@ export default {
       }
     }
   }
-}
+})
 </script>
 
 <style scoped>

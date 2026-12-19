@@ -80,21 +80,24 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import type { Folder as TreeFolder } from '@/store/treeCtrl'
+import type { DocumentState } from '@/store/help'
+import { defineComponent, type PropType } from 'vue'
 import Folder from './treeFolder.vue'
 import File from './treeFile.vue'
 import OpenedFile from './treeOpenedTab.vue'
-import { mapState } from 'vuex'
+import { mapState } from '@/store/mapState'
 import bus from '../../bus'
 import { createFileOrDirectoryMixins } from '../../mixins'
 import FolderIcon from '@/assets/icons/undraw_folder.svg'
 
-export default {
+export default defineComponent({
   mixins: [createFileOrDirectoryMixins],
   data () {
-    this.depth = 0
-    this.FolderIcon = FolderIcon
     return {
+      depth: 0,
+      FolderIcon,
       showDirectories: true,
       showNewInput: false,
       showOpenedFiles: true,
@@ -103,13 +106,13 @@ export default {
   },
   props: {
     projectTree: {
+      type: Object as PropType<TreeFolder | null>,
       validator: function (value) {
         return typeof value === 'object'
       },
       required: true
     },
-    openedFiles: Array,
-    tabs: Array
+    tabs: Array as PropType<DocumentState[]>
   },
   components: {
     Folder,
@@ -127,7 +130,7 @@ export default {
       // hide rename or create input if needed
       document.addEventListener('click', event => {
         const target = event.target
-        if (target.tagName !== 'INPUT') {
+        if (!(target instanceof HTMLInputElement)) {
           this.$store.dispatch('CHANGE_ACTIVE_ITEM', {})
           this.$store.commit('CREATE_PATH', {})
           this.$store.commit('SET_RENAME_CACHE', null)
@@ -135,7 +138,7 @@ export default {
       })
       document.addEventListener('contextmenu', event => {
         const target = event.target
-        if (target.tagName !== 'INPUT') {
+        if (!(target instanceof HTMLInputElement)) {
           this.$store.commit('CREATE_PATH', {})
           this.$store.commit('SET_RENAME_CACHE', null)
         }
@@ -152,7 +155,7 @@ export default {
     openFolder () {
       this.$store.dispatch('ASK_FOR_OPEN_PROJECT')
     },
-    saveAll (isClose) {
+    saveAll (isClose: boolean) {
       this.$store.dispatch('ASK_FOR_SAVE_ALL', isClose)
     },
     createFile () {
@@ -166,7 +169,7 @@ export default {
       this.showDirectories = !this.showDirectories
     }
   }
-}
+})
 </script>
 
 <style scoped>

@@ -97,18 +97,20 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import type { Folder } from '@/store/treeCtrl'
+import type { DocumentState } from '@/store/help'
+import { defineComponent, type PropType } from 'vue'
 import { ipcRenderer } from 'electron'
 import { getCurrentWindow, Menu as RemoteMenu } from '@electron/remote'
-import { mapState } from 'vuex'
-import { minimizePath, restorePath, maximizePath, closePath } from '../../assets/window-controls.js'
+import { mapState } from '@/store/mapState'
+import { minimizePath, restorePath, maximizePath, closePath } from '../../assets/window-controls'
 import { PATH_SEPARATOR } from '../../config'
 import { isOsx } from '@/util'
 
-export default {
+export default defineComponent({
   data () {
-    this.isOsx = isOsx
-    this.HASH = {
+    const HASH = {
       word: {
         short: 'W',
         full: 'word'
@@ -126,14 +128,16 @@ export default {
         full: '(with space)character'
       }
     }
-    this.windowIconMinimize = minimizePath
-    this.windowIconRestore = restorePath
-    this.windowIconMaximize = maximizePath
-    this.windowIconClose = closePath
     return {
+      isOsx,
+      HASH,
+      windowIconMinimize: minimizePath,
+      windowIconRestore: restorePath,
+      windowIconMaximize: maximizePath,
+      windowIconClose: closePath,
       isFullScreen: getCurrentWindow().isFullScreen(),
       isMaximized: getCurrentWindow().isMaximized(),
-      show: 'word'
+      show: 'word' as keyof typeof HASH
     }
   },
   created () {
@@ -143,11 +147,11 @@ export default {
     ipcRenderer.on('mt::window-leave-full-screen', this.onLeaveFullScreen)
   },
   props: {
-    project: Object,
+    project: Object as PropType<Folder>,
     filename: String,
     pathname: String,
     active: Boolean,
-    wordCount: Object,
+    wordCount: Object as PropType<DocumentState['wordCount']>,
     platform: String,
     isSaved: Boolean
   },
@@ -168,12 +172,12 @@ export default {
   watch: {
     filename: function (value) {
       // Set filename when hover on dock
-      const hasOpenFolder = this.project && this.project.name
+      const hasOpenFolder = this.project?.name
       let title = ''
       if (value) {
-        title = hasOpenFolder ? `${value} - ${this.project.name}` : `${value} - MarkText`
+        title = hasOpenFolder ? `${value} - ${hasOpenFolder}` : `${value} - MarkText`
       } else {
-        title = hasOpenFolder ? this.project.name : 'MarkText'
+        title = hasOpenFolder || 'MarkText'
       }
 
       document.title = title
@@ -181,7 +185,7 @@ export default {
   },
   methods: {
     handleWordClick () {
-      const ITEMS = ['word', 'paragraph', 'character', 'all']
+      const ITEMS: (keyof typeof this.HASH)[] = ['word', 'paragraph', 'character', 'all']
       const len = ITEMS.length
       let index = ITEMS.indexOf(this.show)
       index += 1
@@ -216,7 +220,7 @@ export default {
 
     handleMenuClick () {
       const win = getCurrentWindow()
-      RemoteMenu.getApplicationMenu().popup({ window: win, x: 23, y: 20 })
+      RemoteMenu.getApplicationMenu()?.popup({ window: win, x: 23, y: 20 })
     },
 
     rename () {
@@ -244,7 +248,7 @@ export default {
     ipcRenderer.off('window-enter-full-screen', this.onEnterFullScreen)
     ipcRenderer.off('window-leave-full-screen', this.onLeaveFullScreen)
   }
-}
+})
 </script>
 
 <style scoped>

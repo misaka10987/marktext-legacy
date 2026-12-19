@@ -66,11 +66,12 @@
   </div>
 </template>
 
-<script>
+<script lang="ts">
+import { defineComponent } from 'vue'
 import { shell } from 'electron'
 import bus from '../../bus'
 
-export default {
+export default defineComponent({
   data () {
     return {
       showTweetDialog: false,
@@ -90,10 +91,11 @@ export default {
       this.value = ''
       bus.$emit('editor-blur')
       this.$nextTick(() => {
-        this.$refs.textarea.focus()
+        const input = this.$refs.textarea
+        if (input instanceof HTMLElement) input.focus()
       })
     },
-    faceClick (name) {
+    faceClick (name: string) {
       this.selectedFace = name
     },
     reportViaGithub () {
@@ -104,7 +106,7 @@ export default {
       if (!value) return
       const origin = 'https://twitter.com/intent/tweet'
 
-      const params = {
+      const params: Record<string, string> = {
         via: 'marktextme',
         url: encodeURI('https://github.com/marktext/marktext/'),
         text: value
@@ -116,7 +118,7 @@ export default {
       this.showTweetDialog = false
     }
   }
-}
+})
 </script>
 
 <style>

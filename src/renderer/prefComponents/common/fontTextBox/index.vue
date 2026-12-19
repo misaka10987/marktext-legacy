@@ -13,14 +13,15 @@
       @select="handleSelect"
     >
       <i class="el-icon-arrow-down el-input__icon" slot="suffix"></i>
-      <template slot-scope="{ item }">
+      <template v-slot:default="{ item }">
         <div class="family">{{ item }}</div>
       </template>
     </el-autocomplete>
   </section>
 </template>
 
-<script>
+<script lang="ts">
+import { defineComponent, type PropType } from 'vue'
 import { shell } from 'electron'
 
 // Example of fontmanager-redux objects:
@@ -45,18 +46,18 @@ import { shell } from 'electron'
 //     monospace: false
 // }
 
-export default {
+export default defineComponent({
   data () {
-    this.defaultValue = this.value
     return {
-      fontFamilies: [],
+      defaultValue: this.value,
+      fontFamilies: [] as string[],
       selectValue: this.value
     }
   },
   props: {
     description: String,
     value: String,
-    onChange: Function,
+    onChange: { type: Function as PropType<(value: string) => void>, required: true },
     more: String,
     disable: {
       type: Boolean,
@@ -78,7 +79,7 @@ export default {
   },
 
   methods: {
-    querySearch (queryString, callback) {
+    querySearch (queryString: string, callback: (values: string[]) => void) {
       const fontFamilies = this.fontFamilies
       const results = queryString && this.defaultValue !== queryString
         ? fontFamilies.filter(f => f.toLowerCase().indexOf(queryString.toLowerCase()) === 0)
@@ -86,7 +87,7 @@ export default {
       callback(results)
     },
 
-    handleSelect (value) {
+    handleSelect (value: string) {
       if (/^[^\s]+((-|\s)*[^\s])*$/.test(value)) {
         this.selectValue = value
         this.onChange(value)
@@ -108,7 +109,7 @@ export default {
       .map(f => f.family)
     this.fontFamilies = [...new Set(buf)].sort((a, b) => a.localeCompare(b))
   }
-}
+})
 </script>
 
 <style>

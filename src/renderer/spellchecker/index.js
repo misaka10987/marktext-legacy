@@ -155,9 +155,9 @@ export class SpellChecker {
    * @param {string} lang 4-letter language ISO-code.
    * @param {boolean} automaticallyIdentifyLanguages Whether we should try to identify the typed language.
    * @param {boolean} isPassiveMode Should we highlight misspelled words?
-   * @param {[HTMLElement]} container The optional container to attach the automatic spell detection when
+   * @param {HTMLElement|null} container The optional container to attach the automatic spell detection when
    *                                  using Hunspell. Default `document.body`.
-   * @returns {string} Returns current spell checker language.
+   * @returns {Promise<string>} Returns current spell checker language.
    */
   async init (lang = '', automaticallyIdentifyLanguages = false, isPassiveMode = false, container = null) {
     if (this.isEnabled) {
@@ -222,9 +222,9 @@ export class SpellChecker {
    * NOTE: Using `undefined` will use the existing values.
    * NOTE: When spell checker is already enabled this method has no effect.
    *
-   * @param {[string]} lang 4-letter language ISO-code.
-   * @param {[boolean]} automaticallyIdentifyLanguages Whether we should try to identify the typed language.
-   * @param {[boolean]} isPassiveMode Should we highlight misspelled words?
+   * @param {string} [lang] 4-letter language ISO-code.
+   * @param {boolean} [automaticallyIdentifyLanguages] Whether we should try to identify the typed language.
+   * @param {boolean} [isPassiveMode] Should we highlight misspelled words?
    */
   async enableSpellchecker (lang = undefined, automaticallyIdentifyLanguages = undefined, isPassiveMode = undefined) {
     if (this.isEnabled) {
@@ -390,7 +390,7 @@ export class SpellChecker {
    * NOTE: This function can throw an exception.
    *
    * @param {string} lang The language code
-   * @returns {string|null} Return the language on success or null.
+   * @returns {Promise<string|null>} Return the language on success or null.
    */
   async switchLanguage (lang) {
     if (!this.isEnabled) {
@@ -422,7 +422,7 @@ export class SpellChecker {
    * Get corrections.
    *
    * @param {string} word The word to get suggestion for.
-   * @returns {string[]} A array of suggestions.
+   * @returns {Promise<string[]>} An array of suggestions.
    */
   async getWordSuggestion (word) {
     if (!this.isMisspelled(word)) {
@@ -494,7 +494,7 @@ export class SpellChecker {
   /**
    * @private
    * @param {string} lang The language code
-   * @returns {string|null} Return the language on success or null.
+   * @returns {Promise<string|null>} Return the language on success or null.
    */
   async _switchLanguage (lang) {
     const result = await this.provider.switchLanguage(lang)
@@ -507,7 +507,7 @@ export class SpellChecker {
   /**
    * Try to recover the spell checker's invalid state.
    *
-   * @returns {string|null} Return the language on success or null.
+   * @returns {Promise<string|null>} Return the language on success or null.
    */
   async _tryRecover () {
     const lang = this.fallbackLang

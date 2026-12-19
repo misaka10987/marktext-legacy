@@ -14,15 +14,17 @@
     </div>
 </template>
 
-<script>
-import { mapState } from 'vuex'
+<script lang="ts">
+import type { DocumentState } from '@/store/help'
+import { defineComponent, type PropType } from 'vue'
+import { mapState } from '@/store/mapState'
 import { tabsMixins } from '../../mixins'
 
-export default {
+export default defineComponent({
   mixins: [tabsMixins],
   props: {
     file: {
-      type: Object,
+      type: Object as PropType<DocumentState>,
       required: true
     }
   },
@@ -31,7 +33,7 @@ export default {
       currentFile: state => state.editor.currentFile
     })
   }
-}
+})
 </script>
 
 <style scoped>
