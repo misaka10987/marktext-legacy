@@ -109,3 +109,25 @@ test('Source mode and preview preserve changes in both directions', async () => 
     await expect.poll(() => readFile(file, 'utf8')).toContain(changed)
   })
 })
+
+test('Word count stays inside the editor when the sidebar collapses', async () => {
+  test.skip(process.platform === 'darwin', 'macOS uses the right toolbar')
+  await withEditor(async (app, page) => {
+    await app.evaluate(({ BrowserWindow }) => {
+      const { webContents } = BrowserWindow.getAllWindows()[0]
+      webContents.send('mt::user-preference', { titleBarStyle: 'custom' })
+      webContents.send('mt::set-view-layout', { showSideBar: true })
+    })
+    const counter = page.locator('.left-toolbar .word-count')
+    const sidebar = page.locator('.side-bar')
+    await expect(counter).toBeVisible()
+    await expect(sidebar).toBeVisible()
+    const files = sidebar.locator('.left-column li').first()
+    for (const expanded of [true, false]) {
+      if (await sidebar.locator('.right-column').isVisible() !== expanded) await files.click()
+      await expect(sidebar.locator('.right-column')).toBeVisible({ visible: expanded })
+      const bounds = await sidebar.boundingBox()
+      expect((await counter.boundingBox()).x).toBeGreaterThanOrEqual(bounds.x + bounds.width)
+    }
+  })
+})
